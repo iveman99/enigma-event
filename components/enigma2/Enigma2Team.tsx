@@ -19,7 +19,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "iVeman", 
     role: "Technical Head", 
-    linkedin: "https://www.linkedin.com/in/veman-chippa", 
+    linkedin: "https://www.linkedin.com/in/veman-chippa/", 
     image: "/images/team/veman.png" 
   },
   { 
@@ -37,7 +37,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "Ankita Goyal", 
     role: "Decor & Aesthetics Head", 
-    linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247", 
+    linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247/", 
     image: "/images/team/ankita.png" 
   },
   { 
@@ -47,9 +47,9 @@ const ROW_1_MEMBERS: TeamMember[] = [
     image: "/images/team/aryan.png" 
   },
   { 
-    name: "Pranay Kokan", 
+    name: "Pranay Kokane", 
     role: "Creative Direction", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/pranay-kokane-20351b261", 
     image: "/images/team/pranay.png" 
   },
   { 
@@ -61,13 +61,13 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "Sumana Sarkar", 
     role: "Event Operations", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/sumana19", 
     image: "/images/team/sumana.png" 
   },
   { 
     name: "Siddhi Gadkar", 
     role: "Event Operations", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/siddhi-gadkar-600732360", 
     image: "/images/team/siddhi.png" 
   },
 ];
@@ -82,13 +82,13 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Prajwal Sonawane", 
     role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/prajwal-sonawane-696114289", 
     image: "/images/team/prajwal.png" 
   },
   { 
     name: "Priyanka Kunchikorve", 
     role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/priyanka-kunchikorve-531318304", 
     image: "/images/team/priyanka.png" 
   },
   { 
@@ -100,7 +100,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Aniket Dhuri", 
     role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/aniket-dhuri-3b017025a", 
     image: "/images/team/aniket.png" 
   },
   { 
@@ -118,7 +118,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Nikita Tiwari", 
     role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/nikita-tiwari-a91026285", 
     image: "/images/team/nikita.png" 
   },
 ];
