@@ -10,15 +10,15 @@ import TextDecrypt from "../ui/TextDecrypt";
 import { useState, useEffect, useRef } from "react";
 
 const volunteers = [
-    { name: "iVeman", role: "Technical Head", linkedin: "https://www.linkedin.com/in/veman-chippa", image: "/images/team/iveman.jpeg" },
-    { name: "Mayur Shewale", role: "Finance Head", linkedin: "https://www.linkedin.com/in/mayur-shewale312003/", image: "/images/team/mayur-2027.jpg" },
-    { name: "Deeksha Singh", role: "Marketing & PR Head", linkedin: "https://www.linkedin.com/in/deeksha-singh-951024376/", image: "/images/team/Deeksha.jpeg" },
-    { name: "Ankita Goyal", role: "Decor Head", linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247", image: "/images/team/Ankita.jpeg" },
-    { name: "Aryan Palekar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", image: "/images/team/Aryan.jpeg" },
-    { name: "Aditya Pawar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/Aditya.jpeg" },
-    { name: "Prajwal Sonawane", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/Prajwal.jpeg" },
-    { name: "Nikita Tiwari", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/Nikita.jpeg" },
-    { name: "Priyanka Kunchikorve", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/Priyanka.jpeg" },
+    { name: "iVeman", role: "Technical Head", linkedin: "https://www.linkedin.com/in/veman-chippa", image: "/images/team/veman.png" },
+    { name: "Mayur Shewale", role: "Finance Head", linkedin: "https://www.linkedin.com/in/mayur-shewale312003/", image: "/images/team/mayur.png" },
+    { name: "Deeksha Singh", role: "Marketing & PR Head", linkedin: "https://www.linkedin.com/in/deeksha-singh-951024376/", image: "/images/team/deeksha.png" },
+    { name: "Ankita Goyal", role: "Decor Head", linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247", image: "/images/team/ankita.png" },
+    { name: "Aryan Palekar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", image: "/images/team/aryan.png" },
+    { name: "Aditya Pawar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/aditya.png" },
+    { name: "Prajwal Sonawane", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/prajwal.png" },
+    { name: "Nikita Tiwari", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/nikita.png" },
+    { name: "Priyanka Kunchikorve", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/priyanka.png" },
 ];
 
 export default function Team() {

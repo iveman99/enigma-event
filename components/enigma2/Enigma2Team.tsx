@@ -20,57 +20,51 @@ const ROW_1_MEMBERS: TeamMember[] = [
     name: "iVeman", 
     role: "Technical Head", 
     linkedin: "https://www.linkedin.com/in/veman-chippa", 
-    image: "/images/team/iveman.jpeg", 
+    image: "/images/team/veman.png", 
     lead: true 
   },
   { 
     name: "Mayur Shewale", 
     role: "Finance Head", 
     linkedin: "https://www.linkedin.com/in/mayur-shewale312003/", 
-    image: "/images/team/mayur-2027.jpg", 
+    image: "/images/team/mayur.png", 
     lead: true 
   },
   { 
     name: "Deeksha Singh", 
     role: "Marketing & PR Head", 
     linkedin: "https://www.linkedin.com/in/deeksha-singh-951024376/", 
-    image: "/images/team/Deeksha.jpeg" 
+    image: "/images/team/deeksha.png" 
   },
   { 
     name: "Ankita Goyal", 
     role: "Decor & Aesthetics Head", 
     linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247", 
-    image: "/images/team/Ankita.jpeg" 
+    image: "/images/team/ankita.png" 
   },
   { 
     name: "Aryan Palekar", 
     role: "Operations Lead", 
     linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", 
-    image: "/images/team/Aryan.jpeg" 
+    image: "/images/team/aryan.png" 
   },
   { 
     name: "Pranay Kokan", 
     role: "Creative Direction", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Pranay.jpeg" 
+    image: "/images/team/pranay.png" 
   },
   { 
-    name: "Pranav", 
+    name: "Subh", 
     role: "Media & Production", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Pranav.jpeg" 
-  },
-  { 
-    name: "Siddhi Gadkar", 
-    role: "Event Operations", 
-    linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Siddhi.jpeg" 
+    image: "/images/team/subh.png" 
   },
   { 
     name: "Sumana Sarkar", 
     role: "Event Operations", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Sumana.jpeg" 
+    image: "/images/team/sumana.png" 
   },
 ];
 
@@ -79,49 +73,49 @@ const ROW_2_MEMBERS: TeamMember[] = [
     name: "Aditya Pawar", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Aditya.jpeg" 
+    image: "/images/team/aditya.png" 
   },
   { 
     name: "Prajwal Sonawane", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Prajwal.jpeg" 
+    image: "/images/team/prajwal.png" 
   },
   { 
     name: "Priyanka Kunchikorve", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Priyanka.jpeg" 
+    image: "/images/team/priyanka.png" 
   },
   { 
     name: "Vivek Aghera", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Vivek.jpeg" 
+    image: "/images/team/vivek.png" 
   },
   { 
     name: "Aniket Dhuri", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Aniket.jpeg" 
+    image: "/images/team/aniket.png" 
   },
   { 
     name: "Sejal Singh", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Sejal.jpeg" 
+    image: "/images/team/sejal.png" 
   },
   { 
     name: "Gaurav", 
     role: "Venue Operations", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Gaurav.jpeg" 
+    image: "/images/team/gaurav.png" 
   },
   { 
     name: "Nikita Tiwari", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Nikita.jpeg" 
+    image: "/images/team/nikita.png" 
   },
 ];
 
