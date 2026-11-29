@@ -64,6 +64,12 @@ const ROW_1_MEMBERS: TeamMember[] = [
     linkedin: "https://www.linkedin.com/", 
     image: "/images/team/sumana.png" 
   },
+  { 
+    name: "Siddhi Gadkar", 
+    role: "Event Operations", 
+    linkedin: "https://www.linkedin.com/", 
+    image: "/images/team/siddhi.png" 
+  },
 ];
 
 const ROW_2_MEMBERS: TeamMember[] = [
