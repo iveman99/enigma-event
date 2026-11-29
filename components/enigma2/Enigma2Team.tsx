@@ -134,7 +134,7 @@ export default function Enigma2Team() {
     return (
       <div
         key={`${member.name}-${index}`}
-        className="flex-shrink-0 w-[130px] sm:w-[150px] md:w-[calc(100vw/8)] p-1 sm:p-1.5 md:p-2"
+        className="flex-shrink-0 w-[145px] sm:w-[165px] md:w-[calc(100vw/8)] min-w-[145px] p-1 sm:p-1.5 md:p-2"
       >
         <div className="w-full aspect-[3/4] relative rounded-2xl overflow-hidden bg-gradient-to-b from-[#0f1422] to-[#070912] border border-white/15 hover:border-amber-400/90 shadow-xl transition-all duration-300 group cursor-default hover:shadow-[0_0_20px_rgba(245,158,11,0.3)]">
           {/* Precision Corner Standoff Brackets */}
@@ -185,13 +185,15 @@ export default function Enigma2Team() {
             <div className="min-w-0 flex-1 overflow-hidden space-y-0.5">
               <h4 
                 title={member.name}
-                className="font-bold text-[10px] sm:text-[11px] lg:text-xs text-white group-hover:text-amber-300 transition-colors block w-full whitespace-nowrap overflow-hidden text-ellipsis leading-tight"
+                style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                className="font-bold text-[10.5px] sm:text-xs text-white group-hover:text-amber-300 transition-colors block w-full leading-tight"
               >
                 {member.name}
               </h4>
               <p 
                 title={member.role}
-                className="text-[8px] sm:text-[9px] font-mono text-gray-300 tracking-tight block w-full whitespace-nowrap overflow-hidden text-ellipsis leading-tight"
+                style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                className="text-[8.5px] sm:text-[9.5px] font-mono text-gray-300 tracking-tight block w-full leading-tight"
               >
                 {member.role}
               </p>

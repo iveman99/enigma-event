@@ -69,8 +69,11 @@ export default function Team() {
                                         )}
                                     </div>
 
-                                    <h4 className="text-xl font-display font-bold text-white mb-2 group-hover:text-neon-cyan transition-colors">
-                                        <TextDecrypt text={member.name} />
+                                    <h4 
+                                        className="text-xl font-display font-bold text-white mb-2 group-hover:text-neon-cyan transition-colors"
+                                        style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                                    >
+                                        <TextDecrypt text={member.name} className="whitespace-nowrap" />
                                     </h4>
                                     <p className="text-sm font-mono text-neon-cyan/80 uppercase tracking-widest mb-6">{member.role}</p>
 
