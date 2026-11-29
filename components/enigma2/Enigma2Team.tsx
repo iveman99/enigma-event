@@ -183,12 +183,18 @@ export default function Enigma2Team() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none z-10" />
 
           {/* FLOATING GLASSMORHPIC NAME PILL */}
-          <div className="absolute bottom-1.5 left-1.5 right-1.5 z-20 p-1.5 sm:p-2 rounded-xl bg-[#090d16]/90 border border-white/15 backdrop-blur-md flex items-center justify-between gap-1 group-hover:border-amber-400/60 group-hover:bg-[#0e1424]/95 transition-all">
-            <div className="space-y-0.5 min-w-0 flex-1">
-              <h4 className="font-[family-name:var(--font-orbitron)] font-bold text-[10px] sm:text-[11px] lg:text-xs text-white group-hover:text-amber-300 transition-colors truncate leading-tight">
+          <div className="absolute bottom-1.5 left-1.5 right-1.5 z-20 h-11 sm:h-12 px-2 rounded-xl bg-[#090d16]/92 border border-white/15 backdrop-blur-md flex items-center justify-between gap-1.5 group-hover:border-amber-400/60 group-hover:bg-[#0e1424]/95 transition-all">
+            <div className="min-w-0 flex-1 overflow-hidden space-y-0.5">
+              <h4 
+                title={member.name}
+                className="font-bold text-[10px] sm:text-[11px] lg:text-xs text-white group-hover:text-amber-300 transition-colors block w-full whitespace-nowrap overflow-hidden text-ellipsis leading-tight"
+              >
                 {member.name}
               </h4>
-              <p className="text-[8px] sm:text-[9px] font-mono text-gray-300 tracking-tight truncate leading-tight">
+              <p 
+                title={member.role}
+                className="text-[8px] sm:text-[9px] font-mono text-gray-300 tracking-tight block w-full whitespace-nowrap overflow-hidden text-ellipsis leading-tight"
+              >
                 {member.role}
               </p>
             </div>
