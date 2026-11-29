@@ -100,10 +100,10 @@ const ROW_2_MEMBERS: TeamMember[] = [
     image: "/images/team/Vivek.jpeg" 
   },
   { 
-    name: "Nikhil Rane", 
+    name: "Aniket Dhuri", 
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Nikhil.jpeg" 
+    image: "/images/team/Aniket.jpeg" 
   },
   { 
     name: "Sejal Singh", 
@@ -118,10 +118,10 @@ const ROW_2_MEMBERS: TeamMember[] = [
     image: "/images/team/Gaurav.jpeg" 
   },
   { 
-    name: "Manish Talreja", 
-    role: "Web Operations", 
+    name: "Nikita Tiwari", 
+    role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/Manish.jpeg" 
+    image: "/images/team/Nikita.jpeg" 
   },
 ];
 
