@@ -20,15 +20,13 @@ const ROW_1_MEMBERS: TeamMember[] = [
     name: "iVeman", 
     role: "Technical Head", 
     linkedin: "https://www.linkedin.com/in/veman-chippa", 
-    image: "/images/team/veman.png", 
-    lead: true 
+    image: "/images/team/veman.png" 
   },
   { 
     name: "Mayur Shewale", 
     role: "Finance Head", 
     linkedin: "https://www.linkedin.com/in/mayur-shewale312003/", 
-    image: "/images/team/mayur.png", 
-    lead: true 
+    image: "/images/team/mayur.png" 
   },
   { 
     name: "Deeksha Singh", 
