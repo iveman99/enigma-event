@@ -102,7 +102,7 @@ export default function Enigma2Footer() {
 
               <div className="flex items-center gap-2">
                 <a
-                  href="https://www.instagram.com/udcs.mumbaiuniversity"
+                  href="https://www.instagram.com/udcs_mumbaiuniversity"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-amber-400/60 flex items-center justify-center text-gray-300 hover:text-amber-300 transition-all hover:scale-105 shadow-md"

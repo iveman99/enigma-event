@@ -32,7 +32,7 @@ In Organiser desk → Payment & events:
 - Close all registrations or individual events with the same controls when needed.
 
 Prices are set by the server/database: ₹99 solo, ₹149 for a whole team.
-Compile The Vibes accepts 1–3 people; Decode The Hunt 2–3; the other two are solo.
+Prompt and Play accepts 1–3 people; The Last Key 2–3; the other two are solo.
 The Arcade exhibition is not part of this payment workflow.
 
 ## Daily review

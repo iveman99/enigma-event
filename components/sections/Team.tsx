@@ -15,7 +15,7 @@ const volunteers = [
     { name: "Deeksha Singh", role: "Marketing & PR Head", linkedin: "https://www.linkedin.com/in/deeksha-singh-951024376/", image: "/images/team/deeksha.png" },
     { name: "Ankita Goyal", role: "Decor Head", linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247/", image: "/images/team/ankita.png" },
     { name: "Aryan Palekar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", image: "/images/team/aryan.png" },
-    { name: "Aditya Pawar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/", image: "/images/team/aditya.png" },
+    { name: "Aditya Pawar", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/aditya72004", image: "/images/team/aditya.png" },
     { name: "Prajwal Sonawane", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/prajwal-sonawane-696114289", image: "/images/team/prajwal.png" },
     { name: "Nikita Tiwari", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/nikita-tiwari-a91026285", image: "/images/team/nikita.png" },
     { name: "Priyanka Kunchikorve", role: "Core Volunteer", linkedin: "https://www.linkedin.com/in/priyanka-kunchikorve-531318304", image: "/images/team/priyanka.png" },

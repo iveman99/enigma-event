@@ -78,7 +78,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "compile-vibes-cup",
       trackId: "compile-vibes",
-      title: "Compile The Vibes",
+      title: "Prompt and Play",
       category: "Coding",
       x: 38,
       y: 28,
@@ -112,7 +112,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "decode-hunt-cup",
       trackId: "decode-hunt",
-      title: "Decode The Hunt",
+      title: "The Last Key",
       category: "Problem Solving",
       x: 58,
       y: 55,
@@ -129,7 +129,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "fifa-addicts-cup",
       trackId: "fifa-addicts",
-      title: "FIFA Console Esports",
+      title: "Zero Mercy BGMI",
       category: "Gaming",
       x: 57,
       y: 38,
@@ -479,7 +479,7 @@ export default function Enigma2AcrylicShowcase({
                                   className="text-[7px] font-mono font-bold uppercase tracking-tighter"
                                   style={{ color: cup.accentColor }}
                                 >
-                                  COMPILE
+                                  PROMPT
                                 </span>
                               </div>
                             )}
@@ -498,7 +498,7 @@ export default function Enigma2AcrylicShowcase({
                                   className="text-[7px] font-mono font-bold uppercase tracking-tighter mt-1"
                                   style={{ color: cup.accentColor }}
                                 >
-                                  {cup.trackId === "blind-dates" ? "BLIND DATE" : "ESPORTS"}
+                                  {cup.trackId === "blind-dates" ? "BLIND DATE" : "BGMI"}
                                 </span>
                               </div>
                             )}
@@ -516,7 +516,7 @@ export default function Enigma2AcrylicShowcase({
                                   className="text-[7px] font-mono font-bold uppercase tracking-tighter mt-1"
                                   style={{ color: cup.accentColor }}
                                 >
-                                  DECODE
+                                  LAST KEY
                                 </span>
                               </div>
                             )}
@@ -647,10 +647,10 @@ export default function Enigma2AcrylicShowcase({
             </span>
             <div className="flex flex-wrap gap-1.5 justify-center lg:justify-start">
               {[
-                { id: "compile-vibes", label: "Compile Vibes", color: "text-cyan-300 border-cyan-500/40 bg-cyan-950/30" },
+                { id: "compile-vibes", label: "Prompt & Play", color: "text-cyan-300 border-cyan-500/40 bg-cyan-950/30" },
                 { id: "blind-dates", label: "Blind Date", color: "text-fuchsia-300 border-fuchsia-500/40 bg-fuchsia-950/30" },
-                { id: "decode-hunt", label: "Decode Hunt", color: "text-purple-300 border-purple-500/40 bg-purple-950/30" },
-                { id: "fifa-addicts", label: "FIFA Esports", color: "text-emerald-300 border-emerald-500/40 bg-emerald-950/30" },
+                { id: "fifa-addicts", label: "Zero Mercy BGMI", color: "text-emerald-300 border-emerald-500/40 bg-emerald-950/30" },
+                { id: "decode-hunt", label: "The Last Key", color: "text-purple-300 border-purple-500/40 bg-purple-950/30" },
               ].map((trk) => (
                 <button
                   key={trk.id}

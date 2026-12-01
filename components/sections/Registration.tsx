@@ -26,7 +26,7 @@ const scheduleData = {
         },
         {
             time: "10:00 AM - 01:00 PM",
-            title: "Compile the Vibes",
+            title: "Prompt and Play",
             category: "Coding",
             description: "3 Hours Coding Sprint.",
             color: "text-neon-blue"
@@ -40,14 +40,14 @@ const scheduleData = {
         },
         {
             time: "02:00 PM - 03:00 PM",
-            title: "FIFA Addicts",
+            title: "Zero Mercy BGMI",
             category: "Gaming",
-            description: "EA Sports FIFA Mobile Arena.",
+            description: "BGMI Esports Arena.",
             color: "text-neon-magenta"
         },
         {
             time: "03:00 PM - 04:15 PM",
-            title: "Decode the Hunt",
+            title: "The Last Key",
             category: "Problem Solving",
             description: "75 Minutes Campus Hunt.",
             color: "text-neon-cyan"

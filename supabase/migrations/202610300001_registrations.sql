@@ -65,7 +65,7 @@ begin
   if not settings.enabled or not(p_event=any(settings.open_events)) then raise exception 'REGISTRATIONS_CLOSED'; end if;
   if jsonb_typeof(p_members) <> 'array' then raise exception 'INVALID_TEAM'; end if;
   team_size := jsonb_array_length(p_members)+1;
-  event_name := case p_event when 'compile-vibes' then 'Compile The Vibes' when 'blind-dates' then 'Blind Date with Code' when 'decode-hunt' then 'Decode The Hunt' when 'fifa-addicts' then 'FIFA Addicts' else null end;
+  event_name := case p_event when 'compile-vibes' then 'Prompt and Play' when 'blind-dates' then 'Blind Date with Code' when 'decode-hunt' then 'The Last Key' when 'fifa-addicts' then 'Zero Mercy BGMI' else null end;
   if event_name is null or team_size>3 or (p_event in ('blind-dates','fifa-addicts') and team_size<>1) or (p_event='decode-hunt' and team_size<2) or (team_size>1 and length(trim(p_team))<2) then raise exception 'INVALID_TEAM'; end if;
   if p_receipt !~ ('^' || p_actor::text || '/receipt/[a-f0-9-]{36}\.jpg$') then raise exception 'INVALID_RECEIPT'; end if;
   -- Serialise submissions by the same student, including first insert races.

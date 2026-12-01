@@ -61,7 +61,7 @@ export default function Enigma2SocialSidebar() {
       >
         <div className="techfest-dock rounded-2xl py-3 px-1.5 flex flex-col items-center gap-3.5 w-[46px] shadow-2xl">
           <a
-            href="https://www.instagram.com/udcs.mumbaiuniversity"
+            href="https://www.instagram.com/udcs_mumbaiuniversity"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}

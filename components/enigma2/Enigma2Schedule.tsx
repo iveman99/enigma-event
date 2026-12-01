@@ -53,8 +53,8 @@ const MILESTONES: Milestone[] = [
   {
     id: "hack",
     time: "10:00 AM",
-    title: "Compile Vibes",
-    description: "AI Vibe-Coding Hackathon",
+    title: "Prompt and Play",
+    description: "AI Prompt & Build Sprint",
     cx: 630,
     cy: 300,
     stalkTop: 128,
@@ -83,8 +83,8 @@ const MILESTONES: Milestone[] = [
   {
     id: "fifa",
     time: "02:00 PM",
-    title: "FIFA & Cryptic",
-    description: "Esports & Campus Hunt",
+    title: "BGMI & The Last Key",
+    description: "Zero Mercy BGMI & Hunt",
     cx: 920,
     cy: 340,
     stalkTop: 236,

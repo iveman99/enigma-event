@@ -76,7 +76,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Aditya Pawar", 
     role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/aditya72004", 
     image: "/images/team/aditya.png" 
   },
   { 

@@ -11,7 +11,7 @@ const events = [
     // Day 1 - Mar 11
     {
         id: "compile-vibes",
-        title: "Compile The Vibes ",
+        title: "Prompt and Play",
         day: "Day 1",
         date: "Mar 11",
         category: "Coding",
@@ -67,7 +67,7 @@ const events = [
     },
     {
         id: "decode-hunt",
-        title: "Decode The Hunt",
+        title: "The Last Key",
         day: "Day 1",
         date: "Mar 11",
         category: "Problem Solving",
@@ -94,21 +94,21 @@ const events = [
     },
     {
         id: "fifa-addicts",
-        title: "FIFA Addicts",
+        title: "Zero Mercy BGMI",
         day: "Day 1",
         date: "Mar 11",
         category: "Gaming",
         badge: "Solo",
         icon: Gamepad,
         color: "text-neon-green",
-        description: "Enter the EA Sports FIFA Mobile arena. No second chances.",
-        fullDescription: "Enter the EA Sports FIFA Mobile arena. No second chances. Battle through thrilling knockout rounds where every match is do-or-die. Outsmart, outplay, and outlast your opponents, because only one gamer will claim the crown.",
+        description: "Enter the BGMI battleground. No second chances.",
+        fullDescription: "Enter the BGMI battleground. No second chances. Battle through thrilling knockout rounds where every match is do-or-die. Outsmart, outplay, and outlast your opponents, because only one gamer will claim the crown.",
         rules: [
-            "Solo entry only, Head-to-Head (H2H) mode.",
-            "Each match is 5 minutes (real-time).",
-            "Knockout format - winner advances, loser gets eliminated.",
-            "Ties decided by higher ball possession.",
-            "No backpassing or time-wasting; violation leads to disqualification.",
+            "Solo entry only; custom room competitive mode.",
+            "Standard battle royale / TDM knockout format.",
+            "Knockout format - top survivors advance, others get eliminated.",
+            "Points awarded based on eliminations and match placement.",
+            "No emulators, third-party tools, or teaming; violation leads to disqualification.",
             "Total Duration: 90 Minutes."
         ],
         fee: "Free",

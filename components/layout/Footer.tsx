@@ -63,7 +63,7 @@ export default function Footer() {
                         <Linkedin size={24} className="group-hover:scale-110 transition-transform" />
                     </a>
                     <a
-                        href="https://www.instagram.com/udcs.mumbaiuniversity"
+                        href="https://www.instagram.com/udcs_mumbaiuniversity"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-gray-400 hover:text-neon-magenta transition-colors p-3 border border-transparent hover:border-neon-magenta/30 rounded-full hover:bg-neon-magenta/5 group"

@@ -53,7 +53,7 @@ export default function Enigma2PrizePool() {
             <h3 className="text-3xl font-display font-bold text-white">₹25,000</h3>
             <p className="text-xs font-mono text-amber-300 uppercase tracking-wider font-semibold">Flagship Coding Circuits</p>
             <p className="text-xs text-gray-400 leading-relaxed font-sans">
-              Awarded across Compile The Vibes, Blind Date with Code, and Decode The Hunt finalists.
+              Awarded across Prompt and Play, Blind Date with Code, and The Last Key finalists.
             </p>
           </div>
 
@@ -75,7 +75,7 @@ export default function Enigma2PrizePool() {
             <h3 className="text-3xl font-display font-bold text-white">₹19,000</h3>
             <p className="text-xs font-mono text-amber-300 uppercase tracking-wider font-semibold">Esports & Spot Bounties</p>
             <p className="text-xs text-gray-400 leading-relaxed font-sans">
-              Esports championship in FIFA Addicts, plus best prototype accolades and spot honors.
+              Esports championship in Zero Mercy BGMI, plus best prototype accolades and spot honors.
             </p>
           </div>
         </div>

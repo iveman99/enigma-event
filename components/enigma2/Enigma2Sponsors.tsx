@@ -90,7 +90,7 @@ export default function Enigma2Sponsors() {
       bgGradient: "bg-gradient-to-br from-emerald-950/30 via-[#0e121c]/90 to-[#070910]/95",
       status: "OPEN FOR COLLABORATION",
       description:
-        "Sponsor the high-octane FIFA Mobile esports tournament arena, livestream production, and competitor rewards.",
+        "Sponsor the high-octane Zero Mercy BGMI esports tournament arena, livestream production, and competitor rewards.",
       perks: [
         "Official Esports Arena Title Branding",
         "Tournament Broadcast Screen Overlays & Shoutouts",

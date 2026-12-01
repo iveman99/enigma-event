@@ -204,7 +204,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
           </h2>
 
           <p className="text-gray-300 font-sans text-sm sm:text-base leading-relaxed">
-            Four distinct cyber proving grounds crafted to test raw algorithmic reflexes, AI prompt orchestration, cryptic deduction, and high-stakes console esports.
+            Four distinct cyber proving grounds crafted to test raw algorithmic reflexes, AI prompt orchestration, cryptic deduction, and high-stakes BGMI mobile esports.
           </p>
 
           {/* Category Filter Pills */}
