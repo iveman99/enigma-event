@@ -55,10 +55,10 @@ export default function Enigma2Partners() {
       className="py-24 sm:py-28 scroll-mt-20 relative overflow-hidden bg-[#05070c] select-none text-gray-100"
     >
       {/* Top Divider */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-cyan-300/75 via-cyan-400/35 to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-l from-cyan-300/75 via-cyan-400/35 to-transparent pointer-events-none" />
 
       {/* ================================================================= */}
-      {/* LEFT-SIDE STADIUM FLOODLIGHT SYSTEM (LIGHTS ENTIRE ARENA & 60DB)  */}
+      {/* RIGHT-SIDE STADIUM FLOODLIGHT SYSTEM (AVOIDS WASHING OUT LOGO)    */}
       {/* ================================================================= */}
       <motion.div
         aria-hidden="true"
@@ -76,62 +76,62 @@ export default function Enigma2Partners() {
               "linear-gradient(rgba(186, 230, 253, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(186, 230, 253, 0.14) 1px, transparent 1px)",
             backgroundSize: "56px 56px",
             maskImage:
-              "radial-gradient(ellipse 90% 80% at 15% 15%, black 20%, transparent 78%)",
+              "radial-gradient(ellipse 90% 80% at 85% 15%, black 20%, transparent 78%)",
           }}
         />
 
-        {/* Blazing Stadium Tower Source Flare (Top-Left Gantry) */}
+        {/* Blazing Stadium Tower Source Flare (Top-Right Gantry) */}
         <div
-          className="absolute -top-20 -left-20 w-[440px] h-[440px] rounded-full blur-[60px]"
+          className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full blur-[60px]"
           style={{
             background:
               "radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(186,230,253,0.62) 24%, rgba(56,189,248,0.28) 54%, transparent 78%)",
           }}
         />
 
-        {/* Focused Hot Floodlight Head Inside Corner */}
+        {/* Focused Hot Floodlight Head Inside Top-Right Corner */}
         <div
-          className="absolute top-2 left-2 w-24 h-24 rounded-full blur-[18px]"
+          className="absolute top-2 right-2 w-24 h-24 rounded-full blur-[18px]"
           style={{
             background:
               "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.55) 45%, transparent 75%)",
           }}
         />
 
-        {/* Wide Volumetric Stadium Cone Sweeping Across Entire Section */}
+        {/* Wide Volumetric Stadium Cone Sweeping Diagonally Across Entire Arena */}
         <motion.div
           initial={{ opacity: 0, scale: 0.84 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
           style={{
-            transformOrigin: "top left",
+            transformOrigin: "top right",
             background:
-              "conic-gradient(from 102deg at 0% 0%, transparent 0deg, rgba(186,230,253,0.3) 12deg, rgba(255,255,255,0.38) 24deg, rgba(56,189,248,0.34) 38deg, rgba(251,191,36,0.14) 52deg, transparent 68deg)",
+              "conic-gradient(from 192deg at 100% 0%, transparent 0deg, rgba(186,230,253,0.28) 14deg, rgba(255,255,255,0.36) 28deg, rgba(56,189,248,0.32) 44deg, rgba(251,191,36,0.14) 56deg, transparent 70deg)",
           }}
-          className="absolute -top-8 -left-8 w-[150vw] max-w-[1900px] h-[1150px] blur-[22px]"
+          className="absolute -top-8 -right-8 w-[150vw] max-w-[1900px] h-[1150px] blur-[22px]"
         />
 
-        {/* Focused High-Intensity Stadium Shaft Directly Targeting 60db Stage */}
+        {/* Focused High-Intensity Stadium Shaft From Right Across Stage */}
         <motion.div
           initial={{ opacity: 0, scale: 0.86 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           style={{
-            transformOrigin: "top left",
+            transformOrigin: "top right",
             background:
-              "conic-gradient(from 114deg at 0% 0%, transparent 0deg, rgba(224,242,254,0.46) 8deg, rgba(255,255,255,0.54) 16deg, rgba(56,189,248,0.3) 25deg, transparent 34deg)",
+              "conic-gradient(from 210deg at 100% 0%, transparent 0deg, rgba(224,242,254,0.42) 9deg, rgba(255,255,255,0.5) 17deg, rgba(56,189,248,0.28) 26deg, transparent 36deg)",
           }}
-          className="absolute -top-6 -left-6 w-[140vw] max-w-[1650px] h-[980px] blur-[14px]"
+          className="absolute -top-6 -right-6 w-[140vw] max-w-[1650px] h-[980px] blur-[14px]"
         />
 
         {/* Illuminated Arena Floor Pool Under Showcase */}
         <div
-          className="absolute top-[56%] left-[48%] -translate-x-1/2 -translate-y-1/2 w-[960px] h-[440px] rounded-full blur-[130px]"
+          className="absolute top-[58%] left-[52%] -translate-x-1/2 -translate-y-1/2 w-[960px] h-[440px] rounded-full blur-[130px]"
           style={{
             background:
-              "radial-gradient(ellipse, rgba(125,211,252,0.28) 0%, rgba(56,189,248,0.16) 45%, transparent 75%)",
+              "radial-gradient(ellipse, rgba(125,211,252,0.24) 0%, rgba(56,189,248,0.14) 45%, transparent 75%)",
           }}
         />
       </motion.div>
@@ -183,20 +183,20 @@ export default function Enigma2Partners() {
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
             style={{
-              boxShadow: "inset 1.5px 1.5px 0 rgba(224, 242, 254, 0.28)",
+              boxShadow: "inset -1.5px 1.5px 0 rgba(224, 242, 254, 0.28)",
             }}
             className="relative rounded-[26.5px] bg-[#080e1a]/92 backdrop-blur-2xl p-6 sm:p-9 space-y-6 overflow-hidden"
           >
             {/* Precision Corner Accent Brackets */}
-            <div className="absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t-2 border-l-2 border-cyan-200/60 pointer-events-none z-20 rounded-tl-sm" />
-            <div className="absolute bottom-3.5 right-3.5 w-3.5 h-3.5 border-b-2 border-r-2 border-amber-300/40 pointer-events-none z-20 rounded-br-sm" />
+            <div className="absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyan-200/60 pointer-events-none z-20 rounded-tr-sm" />
+            <div className="absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b-2 border-l-2 border-amber-300/40 pointer-events-none z-20 rounded-bl-sm" />
 
-            {/* Left-Side Floodlight Sheen Across Card & 60db Logo */}
+            {/* Right-Side Floodlight Sheen (Keeps Left Logo Crisp & High-Contrast) */}
             <div
               aria-hidden="true"
               style={{
                 background:
-                  "radial-gradient(560px circle at 6% 15%, rgba(224, 242, 254, 0.3), rgba(56, 189, 248, 0.15) 38%, transparent 72%)",
+                  "radial-gradient(560px circle at 92% 16%, rgba(186, 230, 253, 0.22), rgba(56, 189, 248, 0.1) 42%, transparent 72%)",
               }}
               className="pointer-events-none absolute inset-0"
             />
@@ -216,17 +216,16 @@ export default function Enigma2Partners() {
               <div className="flex items-start sm:items-center gap-4 sm:gap-5">
                 <div
                   style={{
-                    boxShadow:
-                      "inset 1px 1px 0 rgba(255,255,255,0.45), 0 0 48px rgba(125,211,252,0.38)",
+                    boxShadow: "0 0 36px rgba(56, 189, 248, 0.22)",
                   }}
-                  className="relative rounded-2xl bg-white/[0.11] border border-cyan-200/50 px-4 py-3 shrink-0"
+                  className="relative rounded-2xl bg-[#030711] border border-cyan-300/40 px-4 py-3 shrink-0"
                 >
                   <Image
                     src="/images/partners/60db-logo.png"
                     alt="60db.ai"
                     width={136}
                     height={69}
-                    className="h-10 sm:h-12 w-auto object-contain drop-shadow-[0_0_22px_rgba(255,255,255,0.7)]"
+                    className="h-10 sm:h-12 w-auto object-contain brightness-110 contrast-110"
                   />
                 </div>
 

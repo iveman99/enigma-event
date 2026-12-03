@@ -40,10 +40,10 @@ export default function SixtyDbPartnerPage() {
   return (
     <ExperienceFrame>
       <div className="relative mx-auto max-w-4xl">
-        {/* Left-Side Stadium Floodlight Illuminating Showcase Above Backdrop */}
+        {/* Right-Side Stadium Floodlight Illuminating Showcase Above Backdrop */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           <div
-            className="absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full blur-[65px]"
+            className="absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full blur-[65px]"
             style={{
               background:
                 "radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(186,230,253,0.48) 28%, rgba(56,189,248,0.2) 58%, transparent 80%)",
@@ -51,19 +51,19 @@ export default function SixtyDbPartnerPage() {
           />
           <div
             style={{
-              transformOrigin: "top left",
+              transformOrigin: "top right",
               background:
-                "conic-gradient(from 102deg at 0% 0%, transparent 0deg, rgba(186,230,253,0.24) 12deg, rgba(255,255,255,0.28) 24deg, rgba(56,189,248,0.26) 38deg, rgba(251,191,36,0.1) 52deg, transparent 68deg)",
+                "conic-gradient(from 192deg at 100% 0%, transparent 0deg, rgba(186,230,253,0.24) 14deg, rgba(255,255,255,0.28) 28deg, rgba(56,189,248,0.26) 44deg, rgba(251,191,36,0.12) 56deg, transparent 70deg)",
             }}
-            className="absolute -top-8 -left-8 w-[150vw] max-w-[1900px] h-[1100px] blur-[22px]"
+            className="absolute -top-8 -right-8 w-[150vw] max-w-[1900px] h-[1100px] blur-[22px]"
           />
           <div
             style={{
-              transformOrigin: "top left",
+              transformOrigin: "top right",
               background:
-                "conic-gradient(from 114deg at 0% 0%, transparent 0deg, rgba(224,242,254,0.34) 8deg, rgba(255,255,255,0.4) 16deg, rgba(56,189,248,0.2) 25deg, transparent 34deg)",
+                "conic-gradient(from 210deg at 100% 0%, transparent 0deg, rgba(224,242,254,0.34) 9deg, rgba(255,255,255,0.4) 17deg, rgba(56,189,248,0.2) 26deg, transparent 36deg)",
             }}
-            className="absolute -top-6 -left-6 w-[140vw] max-w-[1650px] h-[950px] blur-[14px]"
+            className="absolute -top-6 -right-6 w-[140vw] max-w-[1650px] h-[950px] blur-[14px]"
           />
         </div>
 
@@ -82,17 +82,16 @@ export default function SixtyDbPartnerPage() {
               <div className="flex items-center gap-4">
                 <div
                   style={{
-                    boxShadow:
-                      "inset 1px 1px 0 rgba(255,255,255,0.4), 0 0 40px rgba(125,211,252,0.3)",
+                    boxShadow: "0 0 36px rgba(56, 189, 248, 0.22)",
                   }}
-                  className="rounded-2xl border border-cyan-200/45 bg-white/[0.1] px-4 py-3"
+                  className="rounded-2xl border border-cyan-300/40 bg-[#030711] px-4 py-3"
                 >
                   <Image
                     src="/images/partners/60db-logo.png"
                     alt="60db.ai"
                     width={140}
                     height={71}
-                    className="h-10 w-auto object-contain drop-shadow-[0_0_18px_rgba(255,255,255,0.55)]"
+                    className="h-10 w-auto object-contain brightness-110 contrast-110"
                     priority
                   />
                 </div>
