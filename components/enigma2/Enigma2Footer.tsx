@@ -163,6 +163,16 @@ export default function Enigma2Footer() {
               </li>
               <li>
                 <a 
+                  href="#partners" 
+                  className="flex items-center gap-2 hover:text-white transition-colors group"
+                >
+                  <ChevronRight size={12} className="text-emerald-400/50 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" />
+                  <span>Partners &amp; Sponsors</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">60DB.AI</span>
+                </a>
+              </li>
+              <li>
+                <a 
                   href="#team" 
                   className="flex items-center gap-2 hover:text-white transition-colors group"
                 >

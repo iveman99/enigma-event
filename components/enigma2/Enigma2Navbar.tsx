@@ -49,8 +49,9 @@ export default function Enigma2Navbar({
 
   const navItems = [
     { name: "ABOUT", href: "#about", badge: null },
-    { name: "COMPETITIONS", href: "#events", badge: "₹44K POOL" },
+    { name: "COMPETITIONS", href: "#events", badge: "₹25K+ POOL" },
     { name: "SCHEDULE", href: "#schedule", badge: null },
+    { name: "PARTNERS", href: "#partners", badge: "60DB.AI" },
     { name: "LOCATION", href: "#location", badge: null },
     { name: "TEAM", href: "#team", badge: null },
     { name: "1.0 REWIND", href: "#legacy", badge: "VAULT" },

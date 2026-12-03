@@ -8,6 +8,7 @@ import Enigma2About from "@/components/enigma2/Enigma2About";
 import Enigma2Events from "@/components/enigma2/Enigma2Events";
 import Enigma2Schedule from "@/components/enigma2/Enigma2Schedule";
 import Enigma2Contact from "@/components/enigma2/Enigma2Contact";
+import Enigma2Partners from "@/components/enigma2/Enigma2Partners";
 import Enigma2AfterEvent from "@/components/enigma2/Enigma2AfterEvent";
 import Enigma2Team from "@/components/enigma2/Enigma2Team";
 import Enigma2LegacyGallery from "@/components/enigma2/Enigma2LegacyGallery";
@@ -97,6 +98,8 @@ function Enigma2Content() {
         <Enigma2About />
         <Enigma2Events onSelectEventForRegister={(eventId) => handleOpenRegister(eventId)} />
         <Enigma2Schedule />
+        {/* Official Partners & Sponsors */}
+        <Enigma2Partners />
         {/* Enigma 2.0 Location Slide */}
         <Enigma2Contact />
         {/* Post-event feedback and photo sharing */}

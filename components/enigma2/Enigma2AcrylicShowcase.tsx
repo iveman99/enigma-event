@@ -216,7 +216,7 @@ export default function Enigma2AcrylicShowcase({
       bodyColor: "#cc6644",
       patternType: "crest",
       accentColor: "#f9f6ef",
-      prize: "₹44K POOL",
+      prize: "₹25K+ POOL",
     },
     // 10. Top right cup with pastel yellow & purple landscape
     {
