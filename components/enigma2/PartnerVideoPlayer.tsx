@@ -7,10 +7,14 @@ interface PartnerVideoPlayerProps {
   src: string;
 }
 
+const PREVIEW_SECONDS = 5;
+
 export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [isPausedAtPreviewEnd, setIsPausedAtPreviewEnd] = useState(false);
+  const [inPreviewMode, setInPreviewMode] = useState(true);
+  const [previewProgress, setPreviewProgress] = useState(0);
   const userInteractedRef = useRef(false);
 
   useEffect(() => {
@@ -23,9 +27,14 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
     });
 
     const handleTimeUpdate = () => {
-      if (!userInteractedRef.current && video.currentTime >= 5) {
-        video.pause();
-        setIsPausedAtPreviewEnd(true);
+      if (!userInteractedRef.current) {
+        const pct = Math.min((video.currentTime / PREVIEW_SECONDS) * 100, 100);
+        setPreviewProgress(pct);
+        if (video.currentTime >= PREVIEW_SECONDS) {
+          video.pause();
+          setIsPausedAtPreviewEnd(true);
+          setInPreviewMode(false);
+        }
       }
     };
 
@@ -37,8 +46,9 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
     const video = videoRef.current;
     if (!video) return;
     userInteractedRef.current = true;
+    setInPreviewMode(false);
     setIsPausedAtPreviewEnd(false);
-    if (video.currentTime >= 5 && video.paused) {
+    if (video.currentTime >= PREVIEW_SECONDS && video.paused) {
       video.currentTime = 0;
     }
     video.muted = false;
@@ -50,6 +60,7 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
     const video = videoRef.current;
     if (!video) return;
     userInteractedRef.current = true;
+    setInPreviewMode(false);
     setIsPausedAtPreviewEnd(false);
     const nextMuted = !video.muted;
     video.muted = nextMuted;
@@ -60,7 +71,13 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-cyan-300/30 bg-black shadow-2xl">
+    <div
+      style={{
+        boxShadow:
+          "inset 1px 1px 0 rgba(224,242,254,0.28), 0 24px 70px rgba(0,0,0,0.7)",
+      }}
+      className="relative overflow-hidden rounded-3xl border border-cyan-200/35 bg-black"
+    >
       <video
         ref={videoRef}
         src={src}
@@ -72,6 +89,13 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
         onPlay={() => setIsPausedAtPreviewEnd(false)}
         className="aspect-video w-full bg-black object-contain"
       />
+
+      {/* Minimal 5s Preview Indicator */}
+      {inPreviewMode && !isPausedAtPreviewEnd && (
+        <div className="pointer-events-none absolute top-4 left-4 z-10 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] font-medium text-cyan-200 backdrop-blur-md">
+          5s Auto Preview
+        </div>
+      )}
 
       {/* Quick Unmute / Continue Pill */}
       {isMuted && !isPausedAtPreviewEnd && (
@@ -96,13 +120,23 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
         </button>
       )}
 
+      {/* Subtle Preview Progress Bar Along Top Edge */}
+      {inPreviewMode && !isPausedAtPreviewEnd && (
+        <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 bg-white/10">
+          <div
+            className="h-full bg-gradient-to-r from-cyan-300 to-amber-300 transition-[width] duration-150 ease-linear"
+            style={{ width: `${previewProgress}%` }}
+          />
+        </div>
+      )}
+
       {/* Shown cleanly after the 5s auto-preview pauses */}
       {isPausedAtPreviewEnd && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
           <button
             type="button"
             onClick={handlePlayWithSound}
-            className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-cyan-400 px-6 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_30px_rgba(34,211,238,0.5)] hover:bg-cyan-300 transition-all hover:scale-105 cursor-pointer"
+            className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-6 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_32px_rgba(34,211,238,0.55)] hover:brightness-105 transition-all hover:scale-105 cursor-pointer"
           >
             <Play size={14} className="fill-current" />
             <span>Watch Full Video With Sound</span>
