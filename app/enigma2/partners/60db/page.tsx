@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Gift } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import PartnerVideoPlayer from "@/components/enigma2/PartnerVideoPlayer";
 
@@ -31,7 +31,17 @@ const KEY_FEATURES = [
 export default function SixtyDbPartnerPage() {
   return (
     <ExperienceFrame>
-      <div className="mx-auto max-w-4xl space-y-10">
+      <div className="relative mx-auto max-w-4xl space-y-10">
+        {/* Stage Spotlight Illuminating 60db Showcase */}
+        <div
+          aria-hidden="true"
+          style={{
+            background:
+              "conic-gradient(from 180deg at 50% 0%, transparent 140deg, rgba(56, 189, 248, 0.2) 166deg, rgba(255, 255, 255, 0.14) 180deg, rgba(251, 191, 36, 0.12) 194deg, transparent 220deg)",
+          }}
+          className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[900px] h-[460px] blur-[32px] -z-10"
+        />
+
         <Link
           href="/enigma2#partners"
           className="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-cyan-200 transition-colors"
@@ -43,13 +53,13 @@ export default function SixtyDbPartnerPage() {
         {/* Partner Header */}
         <header className="flex flex-wrap items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3">
+            <div className="rounded-2xl border border-cyan-300/30 bg-white/[0.06] px-4 py-3 shadow-[0_0_35px_rgba(56,189,248,0.2)]">
               <Image
                 src="/images/partners/60db-logo.png"
                 alt="60db.ai"
                 width={140}
                 height={71}
-                className="h-10 w-auto object-contain"
+                className="h-10 w-auto object-contain drop-shadow-[0_0_16px_rgba(255,255,255,0.4)]"
                 priority
               />
             </div>
@@ -67,7 +77,7 @@ export default function SixtyDbPartnerPage() {
             href="https://60db.ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-cyan-400 px-5 py-2.5 font-[family-name:var(--font-orbitron)] text-xs font-bold uppercase tracking-wider text-[#050811] hover:bg-cyan-300 transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-5 py-2.5 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_25px_rgba(34,211,238,0.3)] hover:brightness-105 transition-all"
           >
             <span>Visit 60db.ai</span>
             <ArrowUpRight size={14} />
@@ -77,16 +87,53 @@ export default function SixtyDbPartnerPage() {
         {/* Auto-Playing 5s Preview Video Player */}
         <PartnerVideoPlayer src="/videos/60db-brand.mp4" />
 
-        {/* Participant Perk */}
-        <section className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-5 sm:p-6 flex items-start gap-3.5">
-          <Gift size={20} className="text-amber-300 shrink-0 mt-0.5" />
-          <div>
-            <h2 className="font-[family-name:var(--font-orbitron)] text-base sm:text-lg font-bold text-white">
-              ENIGMA 2.0 Participant Perk: $22 Creator Plan (4,00,000 Credits Free for 1 Month)
-            </h2>
-            <p className="mt-1 text-sm text-slate-200 leading-relaxed">
-              Every registered ENIGMA 2.0 participant gets 1 month free on the 60db.ai Creator plan (400,000 credits, $22 value).
-            </p>
+        {/* Cool Glassmorphic Participant Perk Card (Matches Showcase Strip) */}
+        <section className="relative rounded-3xl p-[1.5px] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-75"
+            style={{
+              background:
+                "conic-gradient(from 0deg, rgba(34,211,238,0.8) 0deg, rgba(56,189,248,0.1) 70deg, rgba(255,255,255,0.04) 150deg, rgba(251,191,36,0.75) 200deg, rgba(255,255,255,0.04) 280deg, rgba(34,211,238,0.8) 360deg)",
+            }}
+          />
+
+          <div className="relative rounded-[22.5px] bg-[#080f1c]/95 backdrop-blur-2xl p-5 sm:p-7 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-[family-name:var(--font-orbitron)] text-sm sm:text-base font-bold text-white uppercase tracking-wider">
+                ENIGMA 2.0 Participant Perk
+              </h2>
+              <span className="text-xs text-slate-300 font-sans">
+                Included free for every registered participant
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-[#0b1323]/95 py-4 px-2 text-center shadow-inner">
+              <div className="px-2">
+                <div className="font-[family-name:var(--font-orbitron)] font-black text-xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 to-amber-400">
+                  $22
+                </div>
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
+                  Creator Plan
+                </div>
+              </div>
+              <div className="px-2">
+                <div className="font-[family-name:var(--font-orbitron)] font-black text-xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400">
+                  4L Credits
+                </div>
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
+                  4,00,000 Free
+                </div>
+              </div>
+              <div className="px-2">
+                <div className="font-[family-name:var(--font-orbitron)] font-black text-xl sm:text-3xl text-white">
+                  1 Month
+                </div>
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
+                  Every Participant
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

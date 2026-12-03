@@ -27,15 +27,37 @@ export default function Enigma2Partners() {
       className="py-24 sm:py-28 relative overflow-hidden bg-[#06080d] select-none text-gray-100"
     >
       {/* Top Divider */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/45 to-transparent pointer-events-none" />
 
-      {/* Subtle Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[420px] bg-cyan-500/8 rounded-full blur-[160px] pointer-events-none" />
+      {/* Dramatic Overhead Volumetric Stage Spotlight Shining Down onto 60db */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scaleY: 0.75 }}
+        whileInView={{ opacity: 1, scaleY: 1 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        style={{
+          transformOrigin: "top center",
+          background:
+            "conic-gradient(from 180deg at 50% 0%, transparent 142deg, rgba(56, 189, 248, 0.22) 166deg, rgba(255, 255, 255, 0.16) 180deg, rgba(251, 191, 36, 0.14) 194deg, transparent 218deg)",
+        }}
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[640px] blur-[28px]"
+      />
+
+      {/* Focused Stage Pool Glow Directly Behind 60db Card */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.85 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 1.0, ease: "easeOut" }}
+        className="pointer-events-none absolute top-[52%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[340px] rounded-full bg-gradient-to-r from-cyan-400/20 via-sky-300/15 to-amber-400/15 blur-[130px]"
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-8 relative z-10 space-y-10">
         {/* Clean Header */}
         <div className="text-center space-y-2.5">
-          <h2 className="font-[family-name:var(--font-orbitron)] font-black text-3xl sm:text-5xl text-white tracking-tight">
+          <h2 className="font-[family-name:var(--font-orbitron)] font-black text-3xl sm:text-5xl text-white tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
             PARTNERS &amp;{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300">
               SPONSORS.
@@ -46,21 +68,21 @@ export default function Enigma2Partners() {
           </p>
         </div>
 
-        {/* Clean Laser-Bordered Partner Card (No Inline Video Noise) */}
+        {/* Clean Laser-Bordered Partner Card Illuminated by Stage Light */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="relative rounded-[28px] p-[1.5px] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.8)]"
+          className="relative rounded-[28px] p-[1.5px] overflow-hidden shadow-[0_25px_90px_rgba(0,0,0,0.85),0_0_65px_rgba(56,189,248,0.16)]"
         >
           {/* Smooth Perimeter Light Beam */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-75"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-85"
             style={{
               background:
-                "conic-gradient(from 0deg, rgba(34,211,238,0.8) 0deg, rgba(56,189,248,0.1) 70deg, rgba(255,255,255,0.04) 150deg, rgba(251,191,36,0.75) 200deg, rgba(255,255,255,0.04) 280deg, rgba(34,211,238,0.8) 360deg)",
+                "conic-gradient(from 0deg, rgba(34,211,238,0.85) 0deg, rgba(56,189,248,0.12) 70deg, rgba(255,255,255,0.05) 150deg, rgba(251,191,36,0.8) 200deg, rgba(255,255,255,0.05) 280deg, rgba(34,211,238,0.85) 360deg)",
             }}
           />
 
@@ -68,28 +90,42 @@ export default function Enigma2Partners() {
             ref={cardRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
-            className="relative rounded-[26.5px] bg-[#080d17]/95 backdrop-blur-2xl p-6 sm:p-9 space-y-7 overflow-hidden"
+            className="relative rounded-[26.5px] bg-[#080d17]/92 backdrop-blur-2xl p-6 sm:p-9 space-y-6 overflow-hidden"
           >
-            {/* Cursor Spotlight */}
+            {/* Entrance Top-Light Wash Inside Card onto 60db Logo */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.9, delay: 0.15 }}
+              style={{
+                background:
+                  "radial-gradient(420px circle at 18% 22%, rgba(56, 189, 248, 0.22), rgba(255, 255, 255, 0.05) 45%, transparent 72%)",
+              }}
+              className="pointer-events-none absolute inset-0"
+            />
+
+            {/* Interactive Cursor Spotlight */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
                 opacity: spotlight.active ? 1 : 0,
-                background: `radial-gradient(500px circle at ${spotlight.x}% ${spotlight.y}%, rgba(34, 211, 238, 0.12), rgba(251, 191, 36, 0.04) 45%, transparent 70%)`,
+                background: `radial-gradient(500px circle at ${spotlight.x}% ${spotlight.y}%, rgba(34, 211, 238, 0.16), rgba(251, 191, 36, 0.05) 45%, transparent 70%)`,
               }}
             />
 
             {/* Top Row: Partner Identity + Action Links */}
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-center gap-4 sm:gap-5">
-                <div className="rounded-2xl bg-white/[0.04] border border-white/15 px-4 py-3 shrink-0">
+                <div className="relative rounded-2xl bg-white/[0.06] border border-cyan-300/30 px-4 py-3 shrink-0 shadow-[0_0_30px_rgba(56,189,248,0.22)]">
                   <Image
                     src="/images/partners/60db-logo.png"
                     alt="60db.ai"
                     width={136}
                     height={69}
-                    className="h-10 sm:h-12 w-auto object-contain"
+                    className="h-10 sm:h-12 w-auto object-contain drop-shadow-[0_0_16px_rgba(255,255,255,0.45)]"
                   />
                 </div>
 
@@ -110,7 +146,7 @@ export default function Enigma2Partners() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => cyberAudio.playClick()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 text-[#050811] font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(34,211,238,0.3)] hover:brightness-105 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 text-[#050811] font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(34,211,238,0.35)] hover:brightness-105 transition-all hover:scale-[1.02]"
                 >
                   <Play size={12} className="fill-current" />
                   <span>Watch Video</span>
@@ -130,9 +166,9 @@ export default function Enigma2Partners() {
               </div>
             </div>
 
-            {/* Clean Single-Line Perk Summary */}
-            <p className="relative z-10 text-sm sm:text-base text-gray-300 font-sans">
-              Every ENIGMA 2.0 participant receives the <strong className="text-white">$22 Creator Plan</strong> with <strong className="text-cyan-300">4,00,000 credits free for 1 month</strong>.
+            {/* Clean Single-Line Intro Above Fixed Perk Strip */}
+            <p className="relative z-10 text-xs sm:text-sm text-gray-300 font-sans">
+              Included free for every registered ENIGMA 2.0 participant:
             </p>
 
             {/* Fixed 3-Column Perk Strip */}
