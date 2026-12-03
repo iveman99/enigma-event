@@ -50,7 +50,7 @@ export default function Enigma2About() {
     {
       id: "prize",
       icon: Award,
-      title: "₹44,000",
+      title: "₹25,000+",
       subtitle: "Cash Prize worth",
       color: "text-purple-400",
       iconBg: "bg-purple-500/10 border border-purple-500/25",
@@ -65,7 +65,7 @@ export default function Enigma2About() {
     { label: "BLIND DATE WITH CODE" },
     { label: "ZERO MERCY BGMI" },
     { label: "THE LAST KEY" },
-    { label: "₹44,000 PRIZE POOL" },
+    { label: "₹25,000+ PRIZE POOL" },
     { label: "16 JAN 2027" },
   ];
 
@@ -265,7 +265,7 @@ export default function Enigma2About() {
                   </span>
                 </div>
                 <div className="text-xs text-gray-400 font-sans mt-0.5">
-                  Review challenge formats, register your team, and compete for ₹44,000.
+                  Review challenge formats, register your team, and compete for ₹25,000+.
                 </div>
               </div>
             </div>

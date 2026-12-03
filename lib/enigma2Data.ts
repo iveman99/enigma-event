@@ -145,7 +145,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Innovation",
     badge: "Solo / Team",
     fee: "Free Entry",
-    prizePool: "₹44,000 Total Rewards",
+    prizePool: "₹25,000+ Total Rewards",
     shortDescription: "The exhibition floor of Enigma 2.0. Cutting-edge hardware/software project showcases, research posters, and interactive stalls.",
     fullDescription: "The open creative pavilion of Enigma 2.0 featuring three dynamic tracks: Project Showcase (AI/ML, IoT, Web3, robotics), Visual Poster Presentations, and energetic Food & Fun student-run stalls.",
     cyberTheme: "QUANTUM_EXPO_PAVILION",

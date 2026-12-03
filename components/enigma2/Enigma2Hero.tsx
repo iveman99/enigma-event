@@ -127,11 +127,11 @@ export default function Enigma2Hero({
           </motion.div>
         </div>
 
-        {/* Directly Below Our Logo: Enigma 2.0 Neon Synthwave Lockup (Pill + ₹44,000 + Tagline + Register CTA) */}
+        {/* Directly Below Our Logo: Enigma 2.0 Neon Synthwave Lockup (Pill + ₹25,000+ + Tagline + Register CTA) */}
         <div className="pointer-events-auto mt-4 sm:mt-5 ml-4 sm:ml-8 lg:ml-12 w-full max-w-[420px] sm:max-w-[500px] md:max-w-[560px]">
           <Enigma2PrizeLockup
             eventDate="16 JAN 2027"
-            targetAmount={44000}
+            targetAmount={25000}
             tagline="THE FUTURE IS YOURS TO CRACK."
             formatSubtitle="ONE DAY. MULTIPLE CHALLENGES."
             onRegister={onOpenRegister}

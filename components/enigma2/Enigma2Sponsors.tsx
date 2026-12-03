@@ -189,7 +189,7 @@ export default function Enigma2Sponsors() {
 
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-md">
               <div className="text-2xl sm:text-3xl font-[family-name:var(--font-orbitron)] font-black text-emerald-300">
-                ₹44,000
+                ₹25,000+
               </div>
               <div className="text-[11px] font-mono text-gray-400 uppercase tracking-wider mt-1">
                 Prize Vault

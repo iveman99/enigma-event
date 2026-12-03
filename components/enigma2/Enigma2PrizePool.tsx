@@ -21,7 +21,7 @@ export default function Enigma2PrizePool() {
           </h2>
 
           <p className="max-w-xl mx-auto text-gray-400 font-sans text-xs sm:text-sm">
-            ₹44,000 total rewards pool unlocked on 16 January 2027. Cash bounties, trophies, and official University of Mumbai certificates of excellence.
+            ₹25,000+ total rewards pool unlocked on 16 January 2027. Cash bounties, trophies, and official University of Mumbai certificates of excellence.
           </p>
         </div>
 
@@ -36,7 +36,7 @@ export default function Enigma2PrizePool() {
               TOTAL ACCUMULATED REWARDS POOL
             </span>
             <div className="text-6xl sm:text-8xl font-display font-black text-white tracking-tight mt-2 drop-shadow-md">
-              ₹44,000
+              ₹25,000+
             </div>
             <p className="text-xs sm:text-sm font-sans text-gray-300 mt-2">
               With <span className="text-amber-400 font-bold">₹21,000+ Direct Cash Pools</span> across Flagship Challenges

@@ -74,7 +74,7 @@ export default function Enigma2HeroTelemetry({ className = "" }: Enigma2HeroTele
             </div>
 
             <div className="text-2xl sm:text-3xl font-[family-name:var(--font-orbitron)] font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 tracking-wider leading-none drop-shadow-[0_2px_15px_rgba(251,191,36,0.4)]">
-              ₹44,000
+              ₹25,000+
             </div>
 
             <div className="mt-1 text-[8px] sm:text-[9px] font-sans font-medium text-gray-400 flex items-center gap-1.5">

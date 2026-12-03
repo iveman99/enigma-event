@@ -54,7 +54,7 @@ export default function PrizePool() {
                 </motion.div>
 
                 <h3 className="text-5xl md:text-8xl font-display font-bold text-white mb-4">
-                    ₹<Counter value={44000} />
+                    ₹<Counter value={25000} />+
                 </h3>
                 <p className="text-xl text-neon-blue font-mono uppercase tracking-[0.2em] mb-12">
                     Total Prize Pool

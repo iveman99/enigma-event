@@ -80,14 +80,14 @@ const DIGIT_MATRICES: Record<string, number[][]> = {
 
 interface Enigma2TournamentPrizeProps {
   title?: string; // e.g. "PRIZEPOOL" or "TOTAL PRIZEPOOL"
-  amount?: string; // e.g. "44000"
+  amount?: string; // e.g. "25000"
   eventDate?: string; // e.g. "16 JAN 2027"
   className?: string;
 }
 
 export default function Enigma2TournamentPrize({
   title = "PRIZEPOOL",
-  amount = "44000",
+  amount = "25000",
   eventDate = "16 JAN 2027",
   className = "",
 }: Enigma2TournamentPrizeProps) {

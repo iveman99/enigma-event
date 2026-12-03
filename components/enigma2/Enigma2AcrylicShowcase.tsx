@@ -636,7 +636,7 @@ export default function Enigma2AcrylicShowcase({
             </button>
 
             <div className="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-[11px] font-mono text-cyan-300">
-              ₹44,000 TOTAL PRIZE POOL
+              ₹25,000+ TOTAL PRIZE POOL
             </div>
           </div>
 

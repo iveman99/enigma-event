@@ -16,7 +16,7 @@ interface Enigma2PrizeLockupProps {
 
 export default function Enigma2PrizeLockup({
   eventDate = "16 JAN 2027",
-  targetAmount = 44000,
+  targetAmount = 25000,
   tagline = "THE FUTURE IS YOURS TO CRACK.",
   formatSubtitle = "ONE DAY. MULTIPLE CHALLENGES.",
   onRegister,
@@ -114,12 +114,12 @@ export default function Enigma2PrizeLockup({
             aria-hidden="true"
             className="absolute inset-0 font-[family-name:var(--font-orbitron)] font-black text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] tracking-wider text-cyan-400 blur-md opacity-75 select-none pointer-events-none"
           >
-            ₹{displayNumber.toLocaleString()}
+            ₹{displayNumber.toLocaleString()}+
           </span>
 
           {/* Foreground Radiant Cyan Scanline Text */}
           <span className="relative font-[family-name:var(--font-orbitron)] font-black text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-cyan-400 drop-shadow-[0_0_22px_rgba(6,182,212,0.8)] group-hover:drop-shadow-[0_0_35px_rgba(6,182,212,1)] transition-all inline-block">
-            ₹{displayNumber.toLocaleString()}
+            ₹{displayNumber.toLocaleString()}+
             <span
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none opacity-25 mix-blend-overlay bg-[linear-gradient(rgba(0,0,0,0)_50%,rgba(0,0,0,0.8)_50%)] bg-[length:100%_4px]"
