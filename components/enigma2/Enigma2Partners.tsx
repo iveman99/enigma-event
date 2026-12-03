@@ -9,19 +9,6 @@ import { cyberAudio } from "@/lib/audio";
 
 const SPONSOR_EMAIL = "placementcell.udcs@gmail.com";
 
-const PRODUCT_PILLS = [
-  "48 kHz Studio Audio",
-  "Vyas LLM + Smriti Memory",
-  "WebSocket & MCP API",
-];
-
-const SPONSOR_HIGHLIGHTS = [
-  "University of Mumbai · UDCS",
-  "9+ Colleges Across Mumbai",
-  "16 Jan 2027 · 1-Day Flagship",
-  "₹25,000+ Prize Pool",
-];
-
 export default function Enigma2Partners() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
@@ -237,8 +224,8 @@ export default function Enigma2Partners() {
                   <h3 className="font-[family-name:var(--font-orbitron)] font-black text-2xl sm:text-3xl text-white tracking-tight">
                     60db.ai
                   </h3>
-                  <p className="text-xs sm:text-sm text-gray-300 font-sans max-w-md leading-relaxed">
-                    Unified Voice AI platform with 500+ voices, sub-200 ms streaming, built-in memory &amp; global telephony.
+                  <p className="text-xs sm:text-sm text-gray-300 font-sans">
+                    Voice AI platform with 500+ voices, built-in memory &amp; reasoning.
                   </p>
                 </div>
               </div>
@@ -267,18 +254,6 @@ export default function Enigma2Partners() {
                   <ArrowUpRight size={13} className="text-cyan-300" />
                 </a>
               </div>
-            </div>
-
-            {/* Concrete Capabilities Strip */}
-            <div className="relative z-10 flex flex-wrap items-center gap-2">
-              {PRODUCT_PILLS.map((pill) => (
-                <span
-                  key={pill}
-                  className="rounded-full border border-cyan-400/20 bg-cyan-950/35 px-3 py-1 text-[11px] font-medium text-cyan-100/90"
-                >
-                  {pill}
-                </span>
-              ))}
             </div>
 
             {/* Clean Divider & Single-Line Intro Above Fixed Perk Strip */}
@@ -328,37 +303,25 @@ export default function Enigma2Partners() {
         </motion.div>
 
         {/* Clean Sponsor Onboarding Row */}
-        <div className="rounded-2xl border border-white/15 bg-[#0a101d]/85 px-5 sm:px-6 py-4 backdrop-blur-xl space-y-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-center sm:text-left">
-              <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
-              <p className="text-xs sm:text-sm text-gray-200 font-sans">
-                More sponsors onboarding soon. Interested in sponsoring ENIGMA 2.0?
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                cyberAudio.playClick();
-                setInquiryOpen(true);
-              }}
-              className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-black font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider hover:brightness-110 transition-all hover:scale-[1.02] cursor-pointer"
-            >
-              <span>Become a Sponsor</span>
-              <ArrowUpRight size={14} />
-            </button>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a101d]/85 px-6 py-4 backdrop-blur-xl">
+          <div className="flex items-center gap-3 text-center sm:text-left">
+            <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0" />
+            <p className="text-xs sm:text-sm text-gray-200 font-sans">
+              More sponsors onboarding soon. Interested in sponsoring ENIGMA 2.0?
+            </p>
           </div>
 
-          {/* Factual Audience Highlights for Visiting Sponsors */}
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1.5 pt-2 border-t border-white/10 text-[11px] font-mono text-slate-400">
-            {SPONSOR_HIGHLIGHTS.map((item) => (
-              <span key={item} className="inline-flex items-center gap-1.5">
-                <span className="h-1 w-1 rounded-full bg-cyan-400/70" />
-                {item}
-              </span>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              cyberAudio.playClick();
+              setInquiryOpen(true);
+            }}
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-black font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider hover:brightness-110 transition-all hover:scale-[1.02] cursor-pointer"
+          >
+            <span>Become a Sponsor</span>
+            <ArrowUpRight size={14} />
+          </button>
         </div>
       </div>
 
