@@ -32,15 +32,24 @@ export default function SixtyDbPartnerPage() {
   return (
     <ExperienceFrame>
       <div className="relative mx-auto max-w-4xl space-y-10">
-        {/* Stage Spotlight Illuminating 60db Showcase */}
-        <div
-          aria-hidden="true"
-          style={{
-            background:
-              "conic-gradient(from 180deg at 50% 0%, transparent 140deg, rgba(56, 189, 248, 0.2) 166deg, rgba(255, 255, 255, 0.14) 180deg, rgba(251, 191, 36, 0.12) 194deg, transparent 220deg)",
-          }}
-          className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-[900px] h-[460px] blur-[32px] -z-10"
-        />
+        {/* Left-Side Stadium Floodlight Illuminating Entire 60db Showcase */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+          <div
+            className="absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full blur-[70px]"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(255,255,255,0.65) 0%, rgba(125,211,252,0.45) 30%, rgba(6,182,212,0.18) 60%, transparent 80%)",
+            }}
+          />
+          <div
+            style={{
+              transformOrigin: "top left",
+              background:
+                "conic-gradient(from 102deg at 0% 0%, transparent 0deg, rgba(186,230,253,0.24) 12deg, rgba(255,255,255,0.28) 24deg, rgba(56,189,248,0.26) 38deg, rgba(251,191,36,0.1) 52deg, transparent 68deg)",
+            }}
+            className="absolute -top-8 -left-8 w-[150vw] max-w-[1900px] h-[1100px] blur-[22px]"
+          />
+        </div>
 
         <Link
           href="/enigma2#partners"
