@@ -4,38 +4,8 @@ import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Cpu, Crown, Gamepad2, Lock, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Play, Sparkles } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
-
-const OPEN_SPONSOR_NODES = [
-  {
-    code: "NODE_02 // EXCLUSIVE 1 OF 1",
-    tier: "Title Sponsor",
-    perk: "Premier naming rights, main-stage keynote & flagship jury seat.",
-    icon: Crown,
-    accent: "text-amber-300 border-amber-400/30 bg-amber-400/10",
-    hoverBorder: "hover:border-amber-400/60",
-    glow: "from-amber-500/15 via-transparent to-transparent",
-  },
-  {
-    code: "NODE_03 // INFRASTRUCTURE",
-    tier: "Tech & Cloud Partner",
-    perk: "Hackathon API tracks, developer workshops & innovation booth.",
-    icon: Cpu,
-    accent: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
-    hoverBorder: "hover:border-cyan-400/60",
-    glow: "from-cyan-500/15 via-transparent to-transparent",
-  },
-  {
-    code: "NODE_04 // ESPORTS ARENA",
-    tier: "Gaming & Arena Partner",
-    perk: "Zero Mercy BGMI arena branding, broadcast overlays & trophies.",
-    icon: Gamepad2,
-    accent: "text-emerald-300 border-emerald-400/30 bg-emerald-400/10",
-    hoverBorder: "hover:border-emerald-400/60",
-    glow: "from-emerald-500/15 via-transparent to-transparent",
-  },
-];
 
 const WAVE_BARS = [32, 68, 48, 95, 60, 86, 40, 78, 52, 90, 44, 70];
 
@@ -301,57 +271,28 @@ export default function Enigma2Partners() {
         </motion.div>
 
         {/* ============================================================== */}
-        {/* FUTURISTIC BENTO SPONSOR MATRIX (UPCOMING ALLIANCE NODES)      */}
+        {/* SLEEK SPONSOR ONBOARDING BAR                                   */}
         {/* ============================================================== */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          {OPEN_SPONSOR_NODES.map((node, idx) => (
-            <motion.a
-              key={node.tier}
-              href={`mailto:placementcell.udcs@gmail.com?subject=${encodeURIComponent(`Enigma 2.0 — ${node.tier} Inquiry`)}`}
-              onClick={() => cyberAudio.playClick()}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ delay: idx * 0.08, duration: 0.45 }}
-              className={`group relative rounded-2xl border border-white/10 ${node.hoverBorder} bg-[#090d17]/85 p-5 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-xl`}
-            >
-              {/* Subtle Corner Glow on Hover */}
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${node.glow} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}
-              />
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#090e1a]/85 px-6 py-4 backdrop-blur-xl shadow-xl">
+          <div className="flex items-center gap-3 text-center sm:text-left">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
+            </span>
+            <p className="text-xs sm:text-sm font-mono tracking-wide text-gray-300">
+              More Sponsors Onboarding Soon <span className="text-white/25 mx-1.5">•</span>{" "}
+              <span className="text-gray-400 font-sans">Want to back ENIGMA 2.0?</span>
+            </p>
+          </div>
 
-              <div className="relative z-10 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[9px] tracking-[0.2em] text-gray-400 uppercase">
-                    {node.code}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/15 text-gray-300">
-                    <Lock size={9} />
-                    <span>Open Slot</span>
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${node.accent}`}>
-                    <node.icon size={16} />
-                  </div>
-                  <h4 className="font-[family-name:var(--font-orbitron)] font-bold text-base text-white group-hover:text-cyan-200 transition-colors">
-                    {node.tier}
-                  </h4>
-                </div>
-
-                <p className="text-xs text-gray-400 font-sans leading-relaxed">
-                  {node.perk}
-                </p>
-
-                <div className="pt-1 flex items-center justify-between text-[10px] font-[family-name:var(--font-orbitron)] font-bold uppercase tracking-wider text-gray-400 group-hover:text-white transition-colors">
-                  <span>Claim Sponsorship</span>
-                  <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
-              </div>
-            </motion.a>
-          ))}
+          <a
+            href="mailto:placementcell.udcs@gmail.com?subject=Enigma%202.0%20Sponsorship%20Inquiry"
+            onClick={() => cyberAudio.playClick()}
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-black font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:brightness-110 transition-all hover:scale-[1.03]"
+          >
+            <span>Become a Sponsor</span>
+            <ArrowUpRight size={14} />
+          </a>
         </div>
       </div>
     </section>
