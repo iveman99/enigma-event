@@ -40,8 +40,10 @@ describe("registration security and payment decisions", () => {
     expect(registrationSchema.safeParse({...base, transactionReference:"001234567890"}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates"}).success).toBe(false);
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member]}).success).toBe(true);
+    expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(false);
     expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member]}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts"}).success).toBe(true);
+    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"Squad",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,amount:1,status:"approved"}).success).toBe(false);
     expect(ownsUpload(receipt,student,"receipt")).toBe(true);
     expect(ownsUpload(receipt,outsider,"receipt")).toBe(false);
@@ -54,7 +56,8 @@ describe("registration security and payment decisions", () => {
   });
   it("enforces updated team sizes and 149 fee across events", async () => {
     await expect(submit("blind-dates")).rejects.toThrow(/INVALID_TEAM/);
-    const enigtron=(await submit("blind-dates",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200001",receipt.replace("014.jpg","016.jpg"))).rows[0];
+    await expect(submit("blind-dates",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200000",receipt.replace("014.jpg","015.jpg"))).rejects.toThrow(/INVALID_TEAM/);
+    const enigtron=(await submit("blind-dates",[member, { ...member, email: "b@example.com" }],"UTR200001",receipt.replace("014.jpg","016.jpg"))).rows[0];
     expect(enigtron).toMatchObject({event_title:"Enigtron",amount:149});
     const lastKey=(await submit("decode-hunt",[member],"UTR200002",receipt.replace("014.jpg","017.jpg"))).rows[0];
     expect(lastKey).toMatchObject({event_title:"The Last Key",amount:149});

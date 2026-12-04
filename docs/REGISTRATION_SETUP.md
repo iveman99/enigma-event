@@ -32,7 +32,7 @@ In Organiser desk → Payment & events:
 - Close all registrations or individual events with the same controls when needed.
 
 Prices are set by the server/database: ₹149 per entry (solo or team).
-Prompt & Play accepts 1–3 members; Enigtron 2–4; The Last Key 1–3; Battlegrounds ENIGMA Series 1–4.
+Prompt & Play accepts 1–3 members; Enigtron 2–3; The Last Key 1–3; Battlegrounds ENIGMA Series 1–4.
 The Arcade exhibition is not part of this payment workflow.
 
 ## Daily review

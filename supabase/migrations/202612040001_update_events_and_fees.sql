@@ -80,7 +80,7 @@ begin
   if event_name is null
     or team_size < 1
     or team_size > 4
-    or (p_event in ('compile-vibes', 'decode-hunt') and team_size > 3)
+    or (p_event in ('compile-vibes', 'blind-dates', 'decode-hunt') and team_size > 3)
     or (p_event = 'blind-dates' and team_size < 2)
     or (team_size > 1 and length(trim(p_team)) < 2) then
     raise exception 'INVALID_TEAM';

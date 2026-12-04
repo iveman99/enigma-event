@@ -49,7 +49,7 @@ const events = [
         description: "Four escalating technical challenges in 180 minutes—test your speed, logic, debugging, and web dev skills.",
         fullDescription: "THE ULTIMATE 3-HOUR CODING GAUNTLET. Think Fast. Code Smart. Conquer the Levels across IT Quiz, Bug Bounty, Logic Codes, and Web Development.",
         rules: [
-            "2 to 4 members per team; bring at least one working laptop.",
+            "2 to 3 members per team; bring at least one working laptop.",
             "Every level is time-bound and scored out of 100 marks.",
             "External AI code-generation tools and plagiarism are strictly prohibited.",
             "Duration: 3 Hours (180 Minutes)."

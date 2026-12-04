@@ -98,7 +98,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Coding",
     badge: "Team",
     fee: "₹149",
-    feeNote: "₹149 entry (teams of 2 to 4 members).",
+    feeNote: "₹149 entry (teams of 2 to 3 members).",
     prizePool: "₹8,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹4,000" },
@@ -106,7 +106,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "3rd Place", amount: "₹1,500" },
     ],
     shortDescription: "Four escalating technical challenges in 180 minutes—test your speed, logic, debugging, and web development skills to emerge as the ultimate tech champion!",
-    fullDescription: "Enigtron is the flagship 3-hour coding gauntlet of ENIGMA 2.0. Teams of 2 to 4 compete across four escalating rounds—IT Quiz, Bug Bounty, Logic Codes, and Web Development—to claim the title.",
+    fullDescription: "Enigtron is the flagship 3-hour coding gauntlet of ENIGMA 2.0. Teams of 2 to 3 compete across four escalating rounds—IT Quiz, Bug Bounty, Logic Codes, and Web Development—to claim the title.",
     cyberTheme: "OPTICAL_BLACKOUT_ZERO",
     accentColor: "magenta",
     rules: [
@@ -127,7 +127,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "3 Hours (180 min)",
     minTeamSize: 2,
-    maxTeamSize: 4,
+    maxTeamSize: 3,
     coordinators: [
       { name: "Pranay Kokane", phone: "+91 88508 43581", role: "Event Coordinator" },
       { name: "Vivek Aghera", phone: "+91 93214 45584", role: "Event Coordinator" }

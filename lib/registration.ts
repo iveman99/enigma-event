@@ -7,7 +7,7 @@ export const COMPETITIONS: ReadonlyArray<{
   max: number;
 }> = [
   { id: "compile-vibes", title: "Prompt & Play", min: 1, max: 3 },
-  { id: "blind-dates", title: "Enigtron", min: 2, max: 4 },
+  { id: "blind-dates", title: "Enigtron", min: 2, max: 3 },
   { id: "decode-hunt", title: "The Last Key", min: 1, max: 3 },
   { id: "fifa-addicts", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
 ];
