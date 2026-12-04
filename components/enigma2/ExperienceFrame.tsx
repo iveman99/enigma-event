@@ -1,3 +1,4 @@
+import "@/app/enigma2/typography.css";
 import EnigmaBrand from "./EnigmaBrand";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import "./experience.css";
 
 export default function ExperienceFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative isolate min-h-screen bg-[#04070e] text-white selection:bg-cyan-300/30">
+    <div className="enigma2-type relative isolate min-h-screen bg-[#04070e] text-white selection:bg-cyan-300/30">
       {/* Subtle Celestial & Ambient Stage Backdrop */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <Image
@@ -66,7 +67,7 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
               Partners
             </Link>
             <Link
-              href="/enigma2/passes"
+              href="/passes"
               className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all"
             >
               My account ↗

@@ -115,9 +115,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void Promise.resolve().then(refreshSession).then((currentUser) => {
       if (!active) return;
       if (fromOAuth && currentUser) {
-        if (sessionStorage.getItem("enigma-account-return") === "/enigma2/passes") {
+        const returnTarget = sessionStorage.getItem("enigma-account-return");
+        if (returnTarget === "/passes" || returnTarget === "/enigma2/passes") {
           sessionStorage.removeItem("enigma-account-return");
-          window.location.replace("/enigma2/passes");
+          window.location.replace("/passes");
           return;
         }
         setOnboardingStep(currentUser.isProfileComplete ? "portfolio" : "profile");

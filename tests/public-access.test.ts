@@ -22,7 +22,7 @@ describe("public festival access", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
   it("marks the organiser shell as noindex; its API checks access", async () => {
-    for (const path of ["/enigma2/terminal", "/enigma2/terminal/export"]) {
+    for (const path of ["/terminal", "/terminal/export", "/enigma2/terminal", "/enigma2/terminal/export"]) {
       const response = await proxy(new NextRequest("https://www.enigmaudcs.in" + path));
       expect(response.status).toBe(200);
       expect(response.headers.get("x-robots-tag")).toContain("noindex");

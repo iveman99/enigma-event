@@ -77,7 +77,7 @@ function Entry({ eventId, title }: { eventId: string; title: string }) {
           </span>
         </div>
         <Link
-          href="/enigma2/passes"
+          href="/passes"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 hover:text-white transition-colors"
         >
           <span>View your registration &amp; pass</span>

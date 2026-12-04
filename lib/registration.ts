@@ -2,15 +2,40 @@ import { z } from "zod";
 
 export const COMPETITIONS: ReadonlyArray<{
   id: "compile-vibes" | "blind-dates" | "decode-hunt" | "fifa-addicts";
+  slug: string;
   title: string;
   min: number;
   max: number;
 }> = [
-  { id: "compile-vibes", title: "Prompt & Play", min: 1, max: 3 },
-  { id: "blind-dates", title: "Enigtron", min: 2, max: 3 },
-  { id: "decode-hunt", title: "The Last Key", min: 1, max: 3 },
-  { id: "fifa-addicts", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
+  { id: "compile-vibes", slug: "prompt-and-play", title: "Prompt & Play", min: 1, max: 3 },
+  { id: "blind-dates", slug: "enigtron", title: "Enigtron", min: 2, max: 3 },
+  { id: "decode-hunt", slug: "the-last-key", title: "The Last Key", min: 1, max: 3 },
+  { id: "fifa-addicts", slug: "bges", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
 ];
+
+const EVENT_ALIASES: Record<string, (typeof COMPETITIONS)[number]["id"]> = {
+  "compile-vibes": "compile-vibes",
+  "prompt-and-play": "compile-vibes",
+  "blind-dates": "blind-dates",
+  "enigtron": "blind-dates",
+  "decode-hunt": "decode-hunt",
+  "the-last-key": "decode-hunt",
+  "fifa-addicts": "fifa-addicts",
+  "bges": "fifa-addicts",
+  "battlegrounds-enigma-series": "fifa-addicts",
+};
+
+export function eventSlug(eventId: string) {
+  return COMPETITIONS.find((e) => e.id === eventId)?.slug ?? eventId;
+}
+
+export function eventPath(eventId: string) {
+  return `/events/${eventSlug(eventId)}`;
+}
+
+export function resolveEventId(slugOrId: string) {
+  return EVENT_ALIASES[slugOrId.toLowerCase()] ?? null;
+}
 export const registrationSchema = z.object({
   eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
   teamName: z.string().trim().max(80),

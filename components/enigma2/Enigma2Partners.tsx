@@ -232,7 +232,7 @@ export default function Enigma2Partners() {
 
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
-                  href="/enigma2/partners/60db"
+                  href="/partners/60db"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => cyberAudio.playClick()}
@@ -262,7 +262,7 @@ export default function Enigma2Partners() {
                 Included free for every registered ENIGMA 2.0 participant:
               </p>
               <Link
-                href="/enigma2/partners/60db#comparison-heading"
+                href="/partners/60db#comparison-heading"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => cyberAudio.playClick()}

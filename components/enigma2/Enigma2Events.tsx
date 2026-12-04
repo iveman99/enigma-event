@@ -21,6 +21,7 @@ import {
   Award
 } from "lucide-react";
 import { ENIGMA2_EVENTS, Enigma2Event } from "@/lib/enigma2Data";
+import { eventPath } from "@/lib/registration";
 import { useAuth } from "@/lib/authContext";
 import { cyberAudio } from "@/lib/audio";
 import Image from "next/image";
@@ -240,7 +241,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
                 isRegistered={isRegistered}
                 user={user}
                 onExplore={() => {
-                  window.location.assign(`/enigma2/events/${event.id}`);
+                  window.location.assign(eventPath(event.id));
                   cyberAudio.playClick();
                 }}
                 onRegister={() => {

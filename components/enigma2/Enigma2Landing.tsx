@@ -19,7 +19,7 @@ import Enigma2MyPassesModal from "@/components/enigma2/Enigma2MyPassesModal";
 import Enigma2SideNav from "@/components/enigma2/Enigma2SideNav";
 import Enigma2SocialSidebar from "@/components/enigma2/Enigma2SocialSidebar";
 import Enigma2ScrollIndicator from "@/components/enigma2/Enigma2ScrollIndicator";
-import { COMPETITIONS } from "@/lib/registration";
+import { COMPETITIONS, eventPath } from "@/lib/registration";
 import { cyberAudio } from "@/lib/audio";
 
 function Enigma2Content() {
@@ -41,7 +41,7 @@ function Enigma2Content() {
       return;
     }
     if (COMPETITIONS.some((event) => event.id === eventId)) {
-      window.location.replace(`/enigma2/events/${eventId}`);
+      window.location.replace(eventPath(eventId));
       return;
     }
     const frame = requestAnimationFrame(() => {
@@ -65,7 +65,7 @@ function Enigma2Content() {
 
   const handleOpenRegister = (eventId?: string) => {
     const event = COMPETITIONS.find((item) => item.id === eventId);
-    window.location.assign(event ? `/enigma2/events/${event.id}` : "/#events");
+    window.location.assign(event ? eventPath(event.id) : "/#events");
   };
 
   const handleOpenAuth = () => {
@@ -74,7 +74,7 @@ function Enigma2Content() {
   };
 
   const handleOpenPasses = () => {
-    window.location.assign("/enigma2/passes");
+    window.location.assign("/passes");
   };
 
   return (

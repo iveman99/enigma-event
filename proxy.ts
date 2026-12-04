@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseConfig, isAuthConfigured } from "@/lib/supabase/config";
 
+const AUTH_REFRESH_PREFIXES = ["/passes", "/terminal", "/events", "/partners", "/about", "/prize-pool", "/memories", "/after-event", "/enigma2"];
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");
   // Route handlers own auth writes; refresh only on page requests to avoid
   // racing the callback's one-time PKCE code or an in-progress OTP request.
-  if ((request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/enigma2")) && isAuthConfigured()) {
+  const pathname = request.nextUrl.pathname;
+  const shouldRefresh = pathname === "/" || AUTH_REFRESH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (shouldRefresh && isAuthConfigured()) {
     try {
       const { url, key } = getSupabaseConfig();
       const supabase = createServerClient(url, key, {
@@ -29,10 +33,10 @@ export async function proxy(request: NextRequest) {
       // still validate the session and fail closed before accessing any data.
     }
   }
-  if (request.nextUrl.pathname.startsWith("/enigma2/terminal")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (pathname.startsWith("/terminal") || pathname.startsWith("/enigma2/terminal")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
 export const config = {
-  matcher: ["/", "/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/backup", "/api/organiser", "/api/documents", "/api/registration-settings"],
+  matcher: ["/", "/passes", "/terminal", "/terminal/:path*", "/events/:path*", "/partners/:path*", "/about", "/prize-pool", "/memories", "/after-event", "/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/backup", "/api/organiser", "/api/documents", "/api/registration-settings"],
 };

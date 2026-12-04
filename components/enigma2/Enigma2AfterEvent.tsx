@@ -26,7 +26,7 @@ const forms = [
 
 function makeQr(type: string) {
   const qr = qrGenerator(0, "M");
-  qr.addData(`https://www.enigmaudcs.in/enigma2/after-event#${type}`);
+  qr.addData(`https://www.enigmaudcs.in/after-event#${type}`);
   qr.make();
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true }))}`;
 }
@@ -54,9 +54,9 @@ export default function Enigma2AfterEvent() {
                   <h3 className="mt-5 text-xl font-semibold sm:text-2xl">{title}</h3>
                   <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">{description}</p>
                   <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-200/[.06] px-3 py-1.5 text-xs font-medium text-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" />Available after the event</p>
-                  <Link href={`/enigma2/after-event#${type}`} className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-cyan-100 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200">Open details <ArrowUpRight size={15} /></Link>
+                  <Link href={`/after-event#${type}`} className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-cyan-100 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200">Open details <ArrowUpRight size={15} /></Link>
                 </div>
-                <a href={`/enigma2/after-event#${type}`} aria-label={`Scan QR code for ${title}; form opens after the event`} className="relative z-10 mt-5 flex w-full shrink-0 items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-3 transition group-hover:border-cyan-200/25 md:mt-0 md:w-auto md:flex-col md:gap-2 md:border-0 md:bg-transparent md:p-0">
+                <a href={`/after-event#${type}`} aria-label={`Scan QR code for ${title}; form opens after the event`} className="relative z-10 mt-5 flex w-full shrink-0 items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-3 transition group-hover:border-cyan-200/25 md:mt-0 md:w-auto md:flex-col md:gap-2 md:border-0 md:bg-transparent md:p-0">
                   <img src={qrSrc} alt={`QR code for Enigma 2.0 ${type}`} width={128} height={128} className="h-24 w-24 rounded-lg bg-white p-1.5 sm:h-28 sm:w-28 md:h-32 md:w-32" />
                   <span className="text-xs leading-5 text-slate-400 md:text-center">Scan to visit<br className="hidden md:block" /> after the event</span>
                 </a>

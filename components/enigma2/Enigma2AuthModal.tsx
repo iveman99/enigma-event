@@ -220,7 +220,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
               {user.college && <p className="mt-3 text-sm text-slate-300">{user.college}</p>}
             </div>
             <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/10 p-5 text-sm"><div><p className="text-xs text-slate-500">Course</p><p className="mt-1">{user.course || "Not added"}</p></div><div><p className="text-xs text-slate-500">College ID</p><p className="mt-1">{user.hasIdCard ? "Uploaded" : "Not uploaded"}</p></div></div>
-            <Link href="/enigma2/passes" onClick={onClose} className="flex items-center justify-between rounded-xl border border-cyan-300/30 bg-cyan-300/5 p-4 text-sm text-cyan-200">Passes & registration status<ArrowRight size={16}/></Link>
+            <Link href="/passes" onClick={onClose} className="flex items-center justify-between rounded-xl border border-cyan-300/30 bg-cyan-300/5 p-4 text-sm text-cyan-200">Passes & registration status<ArrowRight size={16}/></Link>
             <button type="button" className={buttonClass} onClick={() => { setError(null); setProfileStep(1); setOnboardingStep("edit"); }}>Edit profile<ArrowRight size={16} /></button>
             <button type="button" disabled={pending} onClick={() => void run(async () => { const result = await signOut(); if (result.success) { setStage("details"); setEmail(""); setPhone(""); setFirstName(""); setLastName(""); } return result; })} className="flex w-full items-center justify-center gap-2 text-sm text-slate-400 hover:text-white"><LogOut size={15} />Sign out</button>
           </div>}

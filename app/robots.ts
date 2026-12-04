@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: ['/private/', '/api/', '/enigma2/terminal'],
+            disallow: ['/private/', '/api/', '/terminal', '/enigma2/terminal'],
         },
         sitemap: 'https://www.enigmaudcs.in/sitemap.xml',
     };

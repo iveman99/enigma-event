@@ -751,7 +751,7 @@ export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGall
             ); })}
           </div>
           </div>)}
-          {!fullGallery && <div className="pt-3 text-center"><Link href="/enigma2/memories" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 rounded-full border border-cyan-300/40 bg-cyan-300 px-7 py-3.5 text-sm font-semibold text-[#061018] shadow-[0_0_30px_rgba(34,211,238,.15)] transition hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">View all photos &amp; videos<ChevronRight size={17} /></Link><p className="mt-3 text-xs text-slate-500">{GALLERY_ITEMS.length} memories · Opens in a new tab</p></div>}
+          {!fullGallery && <div className="pt-3 text-center"><Link href="/memories" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-3 rounded-full border border-cyan-300/40 bg-cyan-300 px-7 py-3.5 text-sm font-semibold text-[#061018] shadow-[0_0_30px_rgba(34,211,238,.15)] transition hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">View all photos &amp; videos<ChevronRight size={17} /></Link><p className="mt-3 text-xs text-slate-500">{GALLERY_ITEMS.length} memories · Opens in a new tab</p></div>}
 
         </div>
 

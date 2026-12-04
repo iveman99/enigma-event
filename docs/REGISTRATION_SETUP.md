@@ -12,7 +12,7 @@ Registrations start CLOSED. No additional Vercel environment variables are neede
 1. Each organiser must sign in normally on the festival website first, verifying email.
 2. In SQL Editor, run `supabase/setup-organisers.sql` after the three named accounts
    have signed in with verified email. Check that all three are returned.
-3. Sign in with one of those accounts and open `/enigma2/terminal`.
+3. Sign in with one of those accounts and open `/terminal`.
 4. To revoke an organiser, delete only that user's row from `public.organisers`
    in Supabase Table Editor. The next dashboard request will be refused.
 
