@@ -106,7 +106,7 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
 
       {/* Minimal 5s Preview Indicator */}
       {inPreviewMode && !isPausedAtPreviewEnd && (
-        <div className="pointer-events-none absolute top-4 left-4 z-10 rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[11px] font-medium text-cyan-200 backdrop-blur-md">
+        <div className="pointer-events-none absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-10 rounded-full border border-white/20 bg-black/70 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-medium text-cyan-200 backdrop-blur-md">
           5s Auto Preview
         </div>
       )}
@@ -116,9 +116,9 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
         <button
           type="button"
           onClick={toggleMute}
-          className="absolute top-4 right-4 z-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/75 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:border-cyan-300/60 hover:bg-black/90 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-10 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/25 bg-black/75 px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-medium text-white backdrop-blur-md hover:border-cyan-300/60 hover:bg-black/90 transition-all cursor-pointer"
         >
-          <VolumeX size={14} className="text-cyan-300" />
+          <VolumeX size={13} className="text-cyan-300" />
           <span>Unmute Video</span>
         </button>
       )}
@@ -127,9 +127,9 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
         <button
           type="button"
           onClick={toggleMute}
-          className="absolute top-4 right-4 z-10 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md hover:bg-black/85 transition-all cursor-pointer"
+          className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-10 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/20 bg-black/65 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-xs font-medium text-slate-200 backdrop-blur-md hover:bg-black/85 transition-all cursor-pointer"
         >
-          <Volume2 size={14} className="text-emerald-300" />
+          <Volume2 size={13} className="text-emerald-300" />
           <span>Sound On</span>
         </button>
       )}
@@ -146,13 +146,13 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
 
       {/* Shown cleanly after the 5s auto-preview pauses */}
       {isPausedAtPreviewEnd && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 backdrop-blur-[2px]">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 px-3 backdrop-blur-[2px]">
           <button
             type="button"
             onClick={handlePlayWithSound}
-            className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-6 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_32px_rgba(34,211,238,0.55)] hover:brightness-105 transition-all hover:scale-105 cursor-pointer"
+            className="pointer-events-auto inline-flex items-center gap-2 sm:gap-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-4 py-2 sm:px-6 sm:py-3 font-[family-name:var(--font-orbitron)] text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_32px_rgba(34,211,238,0.55)] hover:brightness-105 transition-all hover:scale-105 cursor-pointer"
           >
-            <Play size={14} className="fill-current" />
+            <Play size={13} className="fill-current" />
             <span>Watch Full Video With Sound</span>
           </button>
         </div>

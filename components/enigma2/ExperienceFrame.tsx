@@ -35,15 +35,15 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
 
       {/* Sleek Sticky Glass Navbar */}
       <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#050914]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <Link href="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-8 sm:py-3.5">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 hover:opacity-90 transition-opacity shrink-0">
             <EnigmaBrand compact />
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+          <nav className="flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs font-medium shrink-0">
             <Link
               href="/#events"
-              className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
+              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 sm:px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
             >
               Events
             </Link>
@@ -55,7 +55,7 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/passes"
-              className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all"
+              className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-3 sm:px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all whitespace-nowrap"
             >
               My account ↗
             </Link>

@@ -38,7 +38,7 @@ export default function Enigma2Hero({
     <section
       id="hero"
       ref={heroRef}
-      className="relative min-h-screen flex flex-col items-center justify-between overflow-hidden bg-[#07080b] pt-24 sm:pt-20 md:pt-20 pb-8 sm:pb-12"
+      className="relative min-h-screen flex flex-col items-center justify-between overflow-hidden bg-[#07080b] pt-32 sm:pt-20 md:pt-20 pb-8 sm:pb-12"
     >
       <h1 className="sr-only">Enigma 2.0 — UDCS Techfest, University of Mumbai</h1>
       {/* Epic Cinematic Background - Pure Monumental Sci-Fi Landscape (No Soldier/Character) */}
@@ -75,11 +75,11 @@ export default function Enigma2Hero({
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
-            className="relative select-none flex items-start gap-2.5 sm:gap-3.5 md:gap-5 lg:gap-6"
+            className="relative select-none flex items-start gap-1.5 sm:gap-3.5 md:gap-5 lg:gap-6"
           >
             {/* Left Logo: University of Mumbai */}
             <div className="flex flex-col items-center shrink-0 text-center hover:scale-105 transition-transform duration-300">
-              <div className="relative aspect-[192/226] h-11 sm:h-14 md:h-16 lg:h-18 drop-shadow-[0_4px_25px_rgba(0,0,0,0.85)]">
+              <div className="relative aspect-[192/226] h-10 sm:h-14 md:h-16 lg:h-18 drop-shadow-[0_4px_25px_rgba(0,0,0,0.85)]">
                 <Image
                   src="/images/logo-mu.png"
                   alt="University of Mumbai"
@@ -88,18 +88,18 @@ export default function Enigma2Hero({
                   priority
                 />
               </div>
-              <span className="font-[family-name:var(--font-orbitron)] text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-gray-200 tracking-wider leading-[1.25] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] mt-1.5 sm:mt-2 uppercase whitespace-nowrap block">
+              <span className="font-[family-name:var(--font-orbitron)] text-[6px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-gray-200 tracking-wider leading-[1.25] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] mt-1.5 sm:mt-2 uppercase whitespace-nowrap block">
                 University of<br />Mumbai
               </span>
             </div>
 
             {/* Center: ENIGMA Shifted Down so logos stay up, with 2.0 under right tail of A */}
             <div className="relative mt-4 sm:mt-5 md:mt-7 lg:mt-8 flex items-baseline leading-none">
-              <span className="enigma-broken-font font-black text-4xl sm:text-6xl md:text-7xl lg:text-[5.8rem] uppercase leading-none">
+              <span className="enigma-broken-font font-black text-[2rem] sm:text-6xl md:text-7xl lg:text-[5.8rem] uppercase leading-none">
                 ENIGM
               </span>
               <div className="relative inline-flex flex-col items-center">
-                <span className="enigma-broken-font font-black text-4xl sm:text-6xl md:text-7xl lg:text-[5.8rem] uppercase leading-none tracking-normal">
+                <span className="enigma-broken-font font-black text-[2rem] sm:text-6xl md:text-7xl lg:text-[5.8rem] uppercase leading-none tracking-normal">
                   A
                 </span>
                 {/* 2.0 placed exactly below the right tail of letter A */}
@@ -111,7 +111,7 @@ export default function Enigma2Hero({
 
             {/* Right Logo: Department of Computer Science UDCS */}
             <div className="flex flex-col items-center shrink-0 text-center hover:scale-105 transition-transform duration-300">
-              <div className="relative aspect-square h-11 sm:h-14 md:h-16 lg:h-18 drop-shadow-[0_4px_25px_rgba(0,0,0,0.85)]">
+              <div className="relative aspect-square h-10 sm:h-14 md:h-16 lg:h-18 drop-shadow-[0_4px_25px_rgba(0,0,0,0.85)]">
                 <Image
                   src="/images/logo-udcs-clean.png"
                   alt="Department of Computer Science UDCS"
@@ -120,7 +120,7 @@ export default function Enigma2Hero({
                   priority
                 />
               </div>
-              <span className="font-[family-name:var(--font-orbitron)] text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-gray-200 tracking-wider leading-[1.25] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] mt-1.5 sm:mt-2 uppercase whitespace-nowrap block">
+              <span className="font-[family-name:var(--font-orbitron)] text-[6px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-gray-200 tracking-wider leading-[1.25] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] mt-1.5 sm:mt-2 uppercase whitespace-nowrap block">
                 Department of<br />Computer Science
               </span>
             </div>
@@ -128,7 +128,7 @@ export default function Enigma2Hero({
         </div>
 
         {/* Directly Below Our Logo: Enigma 2.0 Neon Synthwave Lockup (Pill + ₹25,000+ + Tagline + Register CTA) */}
-        <div className="pointer-events-auto mt-4 sm:mt-5 ml-4 sm:ml-8 lg:ml-12 w-full max-w-[420px] sm:max-w-[500px] md:max-w-[560px]">
+        <div className="pointer-events-auto mt-4 sm:mt-5 ml-0 sm:ml-8 lg:ml-12 w-full max-w-[420px] sm:max-w-[500px] md:max-w-[560px]">
           <Enigma2PrizeLockup
             eventDate="16 JAN 2027"
             targetAmount={25000}

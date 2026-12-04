@@ -182,9 +182,46 @@ export default function Enigma2Schedule() {
             </div>
 
             {/* ============================================================== */}
-            {/* CENTER: CHAINED RINGS (NO SCROLL - FULLY RESPONSIVE VECTOR)    */}
+            {/* MOBILE VERTICAL TIMELINE (< md)                                */}
             {/* ============================================================== */}
-            <div className="mt-4 w-full relative">
+            <ol className="md:hidden mt-6 space-y-3 relative pl-4 before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-px before:bg-gradient-to-b before:from-cyan-400/70 before:via-fuchsia-400/50 before:to-amber-400/70">
+              {MILESTONES.map((item) => (
+                <li key={item.id} className="relative pl-5">
+                  <span
+                    className="absolute left-0 top-4 h-2.5 w-2.5 -translate-x-[5px] rounded-full border-2 border-[#0c101d]"
+                    style={{
+                      backgroundColor: item.color,
+                      boxShadow: `0 0 12px ${item.color}`,
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-md">
+                    <div className="min-w-0">
+                      <h3 className="font-[family-name:var(--font-orbitron)] text-sm font-bold text-white truncate">
+                        {item.title}
+                      </h3>
+                      <p className="mt-0.5 font-[family-name:var(--font-jetbrains-mono)] text-xs text-slate-300">
+                        {item.description}
+                      </p>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-full border px-2.5 py-1 font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-bold"
+                      style={{
+                        color: item.color,
+                        borderColor: `${item.color}55`,
+                        backgroundColor: `${item.color}18`,
+                      }}
+                    >
+                      {item.time}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {/* ============================================================== */}
+            {/* DESKTOP CENTER: CHAINED RINGS (md+ ONLY)                       */}
+            {/* ============================================================== */}
+            <div className="hidden md:block mt-4 w-full relative">
               <svg
                 viewBox="0 0 1200 410"
                 className="w-full h-auto block select-none"

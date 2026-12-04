@@ -70,23 +70,23 @@ export default function Enigma2Navbar({
       <UnderDevelopmentBanner />
 
       <div
-        className={`max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between ${
+        className={`max-w-[1440px] mx-auto px-3 sm:px-8 flex items-center justify-between gap-2 ${
           scrolled ? "pt-2.5 sm:pt-3" : "pt-3 sm:pt-4"
         }`}
       >
         {/* Left: Compact ENIGMA 2.0 Brand Lockup (Smoothly revealed when scrolled) */}
-        <div className="flex items-center">
+        <div className="flex items-center min-w-0">
           <Link
             href="#hero"
             onClick={() => cyberAudio.playClick()}
-            className={`flex items-center gap-2.5 sm:gap-3 transition-all duration-300 pointer-events-auto group ${
+            className={`flex items-center gap-1.5 sm:gap-3 transition-all duration-300 pointer-events-auto group ${
               scrolled
                 ? "opacity-100 translate-y-0"
                 : "opacity-0 -translate-y-2 pointer-events-none"
             }`}
           >
             {/* University of Mumbai Logo */}
-            <div className="relative aspect-[192/226] h-7 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform">
+            <div className="relative aspect-[192/226] h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
               <Image
                 src="/images/logo-mu.png"
                 alt="University of Mumbai"
@@ -98,16 +98,16 @@ export default function Enigma2Navbar({
 
             {/* ENIGMA 2.0 Wordmark */}
             <div data-enigma-brand className="flex items-baseline leading-none">
-              <span className="enigma-broken-font font-black text-lg sm:text-xl md:text-2xl uppercase tracking-wider">
+              <span className="enigma-broken-font font-black text-sm sm:text-xl md:text-2xl uppercase tracking-wider">
                 ENIGMA
               </span>
-              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[10px] sm:text-xs text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]">
+              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[9px] sm:text-xs text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]">
                 2.0
               </span>
             </div>
 
             {/* UDCS Logo */}
-            <div className="relative aspect-square h-7 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform">
+            <div className="relative aspect-square h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
               <Image
                 src="/images/logo-udcs-clean.png"
                 alt="UDCS"
@@ -122,10 +122,10 @@ export default function Enigma2Navbar({
 
 
         {/* Right: Clean User Capsule (Veman / Sign In) */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {user ? (
-            <div className="flex items-center gap-2">
-              {terminalAccess && <button onClick={() => setTerminalPrompt(true)} className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-amber-200 hover:bg-amber-400/20"><span className="hidden sm:inline">Access terminal</span><span className="sm:hidden">Terminal</span></button>}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {terminalAccess && <button onClick={() => setTerminalPrompt(true)} className="rounded-xl border border-amber-400/40 bg-amber-400/10 px-2 sm:px-3 py-1.5 sm:py-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-200 hover:bg-amber-400/20"><span className="hidden sm:inline">Access terminal</span><span className="sm:hidden">Admin</span></button>}
               <button
                 onClick={() => openProfile("portfolio")}
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono text-gray-300 transition-all cursor-pointer"
@@ -136,16 +136,16 @@ export default function Enigma2Navbar({
 
               <button
                 onClick={() => openProfile("portfolio")}
-                className="px-3.5 py-1.5 rounded-xl bg-[#131722] hover:bg-[#1c2233] border border-cyan-500/30 hover:border-cyan-400 text-white font-sans font-bold text-xs uppercase tracking-widest shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+                className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#131722] hover:bg-[#1c2233] border border-cyan-500/30 hover:border-cyan-400 text-white font-sans font-bold text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest shadow-lg transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
               >
-                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span>{user.name.split(" ")[0].toUpperCase()}</span>
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                <span className="max-w-[72px] sm:max-w-none truncate">{user.name.split(" ")[0].toUpperCase()}</span>
               </button>
 
               <button
                 onClick={() => signOut()}
                 title="Sign out"
-                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all cursor-pointer"
               >
                 <LogOut size={15} />
               </button>
@@ -153,7 +153,7 @@ export default function Enigma2Navbar({
           ) : (
             <button
               onClick={() => openProfile("choice")}
-              className="px-6 py-2 rounded-xl bg-[#131722] hover:bg-[#1a2030] border border-cyan-500/30 hover:border-cyan-400 text-white font-sans font-bold text-xs uppercase tracking-widest shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+              className="px-3.5 sm:px-6 py-2 rounded-xl bg-[#131722] hover:bg-[#1a2030] border border-cyan-500/30 hover:border-cyan-400 text-white font-sans font-bold text-xs uppercase tracking-widest shadow-lg transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
             >
               <User size={14} className="text-gray-400" />
               <span>SIGN IN</span>
@@ -174,7 +174,7 @@ export default function Enigma2Navbar({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#0c0e17]/95 backdrop-blur-2xl border-b border-white/10 px-6 py-6 mt-3 space-y-4">
+        <div className="lg:hidden max-h-[75dvh] overflow-y-auto bg-[#0c0e17]/95 backdrop-blur-2xl border-b border-white/10 px-6 py-5 mt-2 space-y-3">
           {navItems.map((item) => (
             <a
               key={item.name}

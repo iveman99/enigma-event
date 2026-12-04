@@ -179,7 +179,7 @@ export default function Enigma2AcrylicCard({
             rotateY,
             transformStyle: "preserve-3d",
           }}
-          className="relative w-full min-h-[430px] rounded-2xl"
+          className="relative w-full min-h-[380px] sm:min-h-[430px] rounded-2xl"
         >
           {/* 1. TOP ACRYLIC FACE (Tilted 90deg, forming glossy acrylic ceiling) */}
           <div
@@ -275,7 +275,7 @@ export default function Enigma2AcrylicCard({
 
           {/* 6. FRONT ACRYLIC GLASS FACE (The crystal-clear front showcase panel) */}
           <div
-            className="relative w-full h-full rounded-2xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden shadow-[20px_30px_60px_rgba(0,0,0,0.85)]"
+            className="relative w-full h-full rounded-2xl p-4 sm:p-7 flex flex-col justify-between overflow-hidden shadow-[20px_30px_60px_rgba(0,0,0,0.85)]"
             style={{
               transform: `translateZ(${halfDepth}px)`,
               background:
@@ -314,7 +314,7 @@ export default function Enigma2AcrylicCard({
             {/* Floating Internal Display Content */}
             <div className="space-y-5 relative z-10">
               {/* Top HUD Row */}
-              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-b border-white/15 pb-4">
                 <div className="flex items-center gap-2">
                   <span
                     className={`px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${theme.tagBg} border shadow-sm`}
