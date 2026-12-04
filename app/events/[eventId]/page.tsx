@@ -9,7 +9,6 @@ import {
   Clock3,
   MapPin,
   Phone,
-  PlayCircle,
   Sparkles,
   Trophy,
   Users,
@@ -17,7 +16,6 @@ import {
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
-import PartnerVideoPlayer from "@/components/enigma2/PartnerVideoPlayer";
 import { ENIGMA2_EVENTS, type Enigma2Event } from "@/lib/enigma2Data";
 import { eventPath, eventSlug, resolveEventId } from "@/lib/registration";
 
@@ -145,7 +143,7 @@ export default async function Page({
         </div>
 
         {/* Hero Section */}
-        <section className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+        <section className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
           <div className="space-y-5">
             <h1 className="font-[family-name:var(--font-orbitron)] text-3xl font-black leading-[1.12] tracking-tight sm:text-5xl xl:text-[3.4rem]">
               <span className={`text-transparent bg-clip-text bg-gradient-to-r ${theme.gradientText}`}>
@@ -177,7 +175,11 @@ export default async function Page({
             </div>
           </div>
 
-          <EventArtwork eventId={event.id} />
+          <EventArtwork
+            eventId={event.id}
+            videoUrl={event.videoUrl}
+            eventTitle={event.title}
+          />
         </section>
 
         {/* 4-Card Bento Key Specs */}
@@ -209,41 +211,6 @@ export default async function Page({
         {/* Main 2-Column Content + Sticky Registration */}
         <div className="grid items-start gap-10 lg:grid-cols-[1fr_360px]">
           <div className="space-y-10">
-            {/* Event Video Walkthrough */}
-            <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
-                    Video Walkthrough
-                  </p>
-                  <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
-                    Event Explanation
-                  </h2>
-                </div>
-                {event.videoUrl && (
-                  <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-medium text-emerald-200">
-                    Video Available
-                  </span>
-                )}
-              </div>
-
-              {event.videoUrl ? (
-                <PartnerVideoPlayer src={event.videoUrl} />
-              ) : (
-                <div className="relative flex aspect-video w-full flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-300/25 bg-[#050b16] p-6 text-center">
-                  <div className="rounded-2xl border border-cyan-300/25 bg-cyan-950/40 p-4 text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.15)]">
-                    <PlayCircle size={32} strokeWidth={1.5} />
-                  </div>
-                  <p className="mt-4 font-[family-name:var(--font-orbitron)] text-sm font-bold tracking-wide text-white">
-                    Video Explanation Coming Soon
-                  </p>
-                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
-                    A short briefing video explaining the rules, rounds, and winning strategy for {event.title} will be uploaded here soon.
-                  </p>
-                </div>
-              )}
-            </section>
-
             {/* Prize Pool Podium Breakdown */}
             {event.prizeBreakdown && event.prizeBreakdown.length > 0 && (
               <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">

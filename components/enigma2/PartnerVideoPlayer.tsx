@@ -5,17 +5,19 @@ import { Play, Volume2, VolumeX } from "lucide-react";
 
 interface PartnerVideoPlayerProps {
   src: string;
+  compact?: boolean;
 }
 
 const PREVIEW_SECONDS = 5;
 
-export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
+export default function PartnerVideoPlayer({ src, compact = false }: PartnerVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const [isPausedAtPreviewEnd, setIsPausedAtPreviewEnd] = useState(false);
   const [inPreviewMode, setInPreviewMode] = useState(true);
   const [previewProgress, setPreviewProgress] = useState(0);
   const userInteractedRef = useRef(false);
+  const previewCompletedRef = useRef(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -27,10 +29,11 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
     });
 
     const handleTimeUpdate = () => {
-      if (!userInteractedRef.current) {
+      if (!userInteractedRef.current && !previewCompletedRef.current) {
         const pct = Math.min((video.currentTime / PREVIEW_SECONDS) * 100, 100);
         setPreviewProgress(pct);
         if (video.currentTime >= PREVIEW_SECONDS) {
+          previewCompletedRef.current = true;
           video.pause();
           setIsPausedAtPreviewEnd(true);
           setInPreviewMode(false);
@@ -73,10 +76,15 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
   return (
     <div
       style={{
-        boxShadow:
-          "inset 1px 1px 0 rgba(224,242,254,0.28), 0 24px 70px rgba(0,0,0,0.7)",
+        boxShadow: compact
+          ? "0 18px 45px rgba(0,0,0,0.72)"
+          : "inset 1px 1px 0 rgba(224,242,254,0.28), 0 24px 70px rgba(0,0,0,0.7)",
       }}
-      className="relative overflow-hidden rounded-3xl border border-cyan-200/35 bg-black"
+      className={`relative overflow-hidden bg-black ${
+        compact
+          ? "rounded-2xl border border-white/15"
+          : "rounded-3xl border border-cyan-200/35"
+      }`}
     >
       <video
         ref={videoRef}
@@ -86,7 +94,13 @@ export default function PartnerVideoPlayer({ src }: PartnerVideoPlayerProps) {
         playsInline
         controls
         preload="auto"
-        onPlay={() => setIsPausedAtPreviewEnd(false)}
+        onPlay={() => {
+          setIsPausedAtPreviewEnd(false);
+          if (previewCompletedRef.current) {
+            userInteractedRef.current = true;
+            setInPreviewMode(false);
+          }
+        }}
         className="aspect-video w-full bg-black object-contain"
       />
 
