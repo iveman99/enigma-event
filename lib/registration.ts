@@ -4,12 +4,12 @@ export const COMPETITIONS = [
   { id: "compile-vibes", title: "Prompt & Play", min: 1, max: 3 },
   { id: "blind-dates", title: "Blind Date with Code", min: 1, max: 1 },
   { id: "decode-hunt", title: "The Last Key", min: 2, max: 3 },
-  { id: "fifa-addicts", title: "Zero Mercy BGMI", min: 1, max: 1 },
+  { id: "fifa-addicts", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
 ] as const;
 export const registrationSchema = z.object({
   eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
   teamName: z.string().trim().max(80),
-  members: z.array(z.object({ name: z.string().trim().min(2).max(160), email: z.email().max(254).transform(v => v.toLowerCase()), phone: z.string().trim().regex(/^\+[1-9][0-9]{7,14}$/, "Enter a phone number with country code, such as +919876543210."), college: z.string().trim().min(2).max(200) }).strict()).max(2),
+  members: z.array(z.object({ name: z.string().trim().min(2).max(160), email: z.email().max(254).transform(v => v.toLowerCase()), phone: z.string().trim().regex(/^\+[1-9][0-9]{7,14}$/, "Enter a phone number with country code, such as +919876543210."), college: z.string().trim().min(2).max(200) }).strict()).max(3),
   receiptPath: z.string().max(200),
   transactionReference: z.string().trim().regex(/^[0-9]{6,50}$/, "Enter a numeric transaction reference / UTR (6–50 digits)."),
   profileConfirmed: z.literal(true),

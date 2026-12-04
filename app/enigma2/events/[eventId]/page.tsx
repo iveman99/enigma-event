@@ -251,7 +251,7 @@ export default async function Page({
                 ? "One registration and payment per team."
                 : event.badge === "Solo"
                   ? "One registration per participant."
-                  : "Enter solo or with a team of up to three.")}
+                  : `Enter solo or with a team of up to ${event.maxTeamSize}.`)}
           </p>
           <div className="mt-6">
             <EventRegistrationEntry eventId={event.id} title={event.title} />

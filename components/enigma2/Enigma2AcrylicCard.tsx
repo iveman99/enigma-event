@@ -123,7 +123,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-emerald-300 hover:text-white border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/40",
           registerBtn: "bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-[0_0_20px_rgba(16,185,129,0.4)]",
           trackNumber: "TRACK 04",
-          summary: "High-stakes BGMI mobile esports tournament. Drop in, eliminate rivals, and survive every zone to claim the crown.",
+          summary: "BGES: The Enigmatic Way — solo or squads up to 4 battling across Erangel & Miramar on overall gameplay.",
         };
     }
   };

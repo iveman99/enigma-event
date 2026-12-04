@@ -83,8 +83,8 @@ const MILESTONES: Milestone[] = [
   {
     id: "fifa",
     time: "02:00 PM",
-    title: "BGMI & The Last Key",
-    description: "Zero Mercy BGMI & Hunt",
+    title: "BGES & The Last Key",
+    description: "Battlegrounds Series & Hunt",
     cx: 920,
     cy: 340,
     stalkTop: 236,

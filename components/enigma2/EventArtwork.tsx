@@ -3,7 +3,7 @@ const motifs = {
   "compile-vibes": { label: "PROMPT / BUILD / PLAY", word: "PROMPT", Icon: Code2, color: "#67e8f9", glow: "rgba(34,211,238,.18)" },
   "blind-dates": { label: "SCREEN OFF. LOGIC ON.", word: "CODE", Icon: EyeOff, color: "#f0abfc", glow: "rgba(217,70,239,.18)" },
   "decode-hunt": { label: "UNLOCK THE LAST KEY", word: "KEY", Icon: Compass, color: "#c4b5fd", glow: "rgba(139,92,246,.20)" },
-  "fifa-addicts": { label: "ZERO MERCY. DROP IN.", word: "BGMI", Icon: Gamepad2, color: "#86efac", glow: "rgba(34,197,94,.18)" },
+  "fifa-addicts": { label: "THE ENIGMATIC WAY.", word: "BGES", Icon: Gamepad2, color: "#86efac", glow: "rgba(34,197,94,.18)" },
 };
 export default function EventArtwork({eventId}: {eventId:string}) {
  const m=motifs[eventId as keyof typeof motifs] || motifs["compile-vibes"];

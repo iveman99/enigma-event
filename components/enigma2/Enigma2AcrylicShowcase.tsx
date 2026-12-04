@@ -129,7 +129,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "fifa-addicts-cup",
       trackId: "fifa-addicts",
-      title: "Zero Mercy BGMI",
+      title: "Battlegrounds ENIGMA Series",
       category: "Gaming",
       x: 57,
       y: 38,
@@ -140,7 +140,7 @@ export default function Enigma2AcrylicShowcase({
       bodyColor: "#f8f5ed",
       patternType: "mountain",
       accentColor: "#8f76b5",
-      prize: "₹3,000",
+      prize: "₹5,000",
     },
     // 5. Left bottom cup resting on its side with bold ENIGMA branding
     {
@@ -498,7 +498,7 @@ export default function Enigma2AcrylicShowcase({
                                   className="text-[7px] font-mono font-bold uppercase tracking-tighter mt-1"
                                   style={{ color: cup.accentColor }}
                                 >
-                                  {cup.trackId === "blind-dates" ? "BLIND DATE" : "BGMI"}
+                                  {cup.trackId === "blind-dates" ? "BLIND DATE" : "BGES"}
                                 </span>
                               </div>
                             )}
@@ -649,7 +649,7 @@ export default function Enigma2AcrylicShowcase({
               {[
                 { id: "compile-vibes", label: "Prompt & Play", color: "text-cyan-300 border-cyan-500/40 bg-cyan-950/30" },
                 { id: "blind-dates", label: "Blind Date", color: "text-fuchsia-300 border-fuchsia-500/40 bg-fuchsia-950/30" },
-                { id: "fifa-addicts", label: "Zero Mercy BGMI", color: "text-emerald-300 border-emerald-500/40 bg-emerald-950/30" },
+                { id: "fifa-addicts", label: "BGES", color: "text-emerald-300 border-emerald-500/40 bg-emerald-950/30" },
                 { id: "decode-hunt", label: "The Last Key", color: "text-purple-300 border-purple-500/40 bg-purple-950/30" },
               ].map((trk) => (
                 <button

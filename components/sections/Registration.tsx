@@ -39,10 +39,10 @@ const scheduleData = {
             color: "text-neon-green"
         },
         {
-            time: "02:00 PM - 03:00 PM",
-            title: "Zero Mercy BGMI",
+            time: "02:00 PM - 04:00 PM",
+            title: "Battlegrounds ENIGMA Series",
             category: "Gaming",
-            description: "BGMI Esports Arena.",
+            description: "BGES Esports Arena.",
             color: "text-neon-magenta"
         },
         {
