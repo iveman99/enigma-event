@@ -3,7 +3,7 @@ import { z } from "zod";
 export const COMPETITIONS = [
   { id: "compile-vibes", title: "Prompt & Play", min: 1, max: 3 },
   { id: "blind-dates", title: "Blind Date with Code", min: 1, max: 1 },
-  { id: "decode-hunt", title: "The Last Key", min: 2, max: 3 },
+  { id: "decode-hunt", title: "The Last Key", min: 1, max: 3 },
   { id: "fifa-addicts", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
 ] as const;
 export const registrationSchema = z.object({

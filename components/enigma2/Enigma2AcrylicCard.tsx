@@ -110,7 +110,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-purple-300 hover:text-white border-purple-500/30 hover:border-purple-400 bg-purple-950/40",
           registerBtn: "bg-gradient-to-r from-purple-500 to-violet-400 hover:from-purple-400 hover:to-violet-300 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]",
           trackNumber: "TRACK 03",
-          summary: "Campus-wide clue-solving race. Decrypt ciphers, find physical and digital checkpoints, and race against the clock.",
+          summary: "Something is hidden on campus… Follow Dr. Evan Cross's QR clues, recover hidden fragments, and unlock the final challenge in 2 hours.",
         };
       case "fifa-addicts":
       default:

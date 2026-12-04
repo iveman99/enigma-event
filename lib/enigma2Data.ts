@@ -120,30 +120,53 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
     id: "decode-hunt",
     title: "The Last Key",
+    tagline: "Something is hidden on campus… and not everyone will find it.",
     day: "16 Jan 2027",
     date: "16 January 2027",
+    duration: "2 Hours",
     category: "Problem Solving",
-    badge: "Team",
-    fee: "₹149 per team",
+    badge: "Solo / Team",
+    fee: "₹149",
+    feeNote: "₹149 entry (individual participation or teams of up to 3 members).",
     prizePool: "₹6,000",
-    shortDescription: "Crack the clues. Find the next checkpoint. Race across campus with your team.",
-    fullDescription: "Team up with two or three students to solve ciphers and riddles across campus. Each clue leads to the next checkpoint. The fastest team to finish wins.",
+    prizeBreakdown: [
+      { position: "1st Place", amount: "₹3,000" },
+      { position: "2nd Place", amount: "₹2,000" },
+      { position: "3rd Place", amount: "₹1,000" },
+    ],
+    shortDescription: "Something is hidden on campus… Follow the clues, beat the twists, and race your way to the finish before the others.",
+    fullDescription: "Everyone loves a mystery. But not everyone can solve one. Follow the trail of Dr. Evan Cross across UDCS Kalina — solve cryptic riddles, scan QR checkpoints, uncover three hidden image fragments, and unlock the final online challenge before anyone else.",
     cyberTheme: "CRYPTIC_MATRIX_RECON",
     accentColor: "violet",
     rules: [
-      "Team size: 2–3 students.",
-      "Linear & branching cryptic clues: each decoded anomaly reveals coordinates to the next node.",
-      "Use of smartphones and cyber decoding utilities permitted.",
-      "The fastest team to reach the final checkpoint wins.",
-      "Duration: 75 Minutes."
+      "Team Size: 1–3 players per entry (2–3 students per team recommended).",
+      "Clue Trail: Solve riddles, decode hidden messages, and follow QR checkpoints across permitted campus areas.",
+      "Challenges: Expect cryptic puzzles, 3 hidden image fragments to uncover the password, observation tasks, and twists.",
+      "Campus Rules: Stay within permitted UDCS Kalina areas; do not enter restricted rooms or disturb classes and staff.",
+      "Fair Play: Never damage, remove, or tamper with QR codes; do not share answers or run unsafe shortcuts.",
+      "Official Submission: Use only the official QR scanner and event website for clues and final challenge submission."
+    ],
+    participantNotes: [
+      "Welcome & Dr. Evan Cross storyline briefing begins at one common gathering point.",
+      "Scan QR 1–5 to uncover a username and assemble 3 broken image fragments into the password.",
+      "Use the recovered credentials on the final website login to solve the closing case.",
+      "Fastest valid database completion timestamp wins."
+    ],
+    winnerBasis: "Teams are ranked using official database completion timestamps for the final website challenge: 1st Place goes to the fastest team, followed by 2nd and 3rd fastest eligible teams. Ties are resolved via tiebreaker question or judge verification.",
+    eventFlow: [
+      { activity: "Welcome & Storyline Briefing", duration: "10 min" },
+      { activity: "Rules Briefing & Hunt Start", duration: "5 min" },
+      { activity: "QR Hunt, Riddles & Image Puzzle", duration: "75 min" },
+      { activity: "Website Login & Final Challenge", duration: "20 min" },
+      { activity: "Verify Winners & Announce Results", duration: "10 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "03:00 PM - 04:15 PM",
-    minTeamSize: 2,
+    schedule: "2 Hours · Time Will Be Displayed Soon",
+    minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
-      { name: "Aryan Palekar", phone: "+91 89282 21297", role: "Crypt Lead" },
-      { name: "Utkarsha Patil", phone: "+91 79721 34987", role: "Field Coordinator" }
+      { name: "Aryan Palekar", phone: "+91 89282 21297", role: "Event Coordinator" },
+      { name: "Siddhi Gadkar", phone: "+91 96533 29921", role: "Event Coordinator" }
     ]
   },
   {

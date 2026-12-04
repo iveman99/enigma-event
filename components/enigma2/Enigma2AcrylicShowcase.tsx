@@ -123,7 +123,7 @@ export default function Enigma2AcrylicShowcase({
       bodyColor: "#faf6ee",
       patternType: "tree",
       accentColor: "#d48b28",
-      prize: "₹3,500",
+      prize: "₹6,000",
     },
     // 4. Right upper cup with lilac mountain
     {

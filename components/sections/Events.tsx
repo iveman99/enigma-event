@@ -71,25 +71,25 @@ const events = [
         day: "Day 1",
         date: "Mar 11",
         category: "Problem Solving",
-        badge: "Team",
+        badge: "Solo / Team",
         icon: Search,
         color: "text-neon-magenta",
-        description: "A competitive team-based challenge designed to test logic, coordination, and strategic thinking.",
-        fullDescription: "A competitive team-based challenge designed to test logic, coordination, and strategic thinking. Solve clues, advance through elimination rounds, and race against time. Precision and teamwork will determine who reaches the final stage.",
+        description: "Something is hidden on campus… Follow the clues, beat the twists, and race your way to the finish.",
+        fullDescription: "Follow the trail of Dr. Evan Cross across UDCS Kalina — solve cryptic riddles, scan QR checkpoints, collect hidden image fragments, and unlock the final online challenge before anyone else.",
         rules: [
-            "Team Composition: 2-3 participants per team.",
-            "Each clue solved will lead you to the next one.",
-            "The team that completes the entire challenge in the shortest time will be declared the winner.",
-            "Duration: 75 Minutes."
+            "Participants: 1–3 players (2–3 students per team recommended).",
+            "Follow QR checkpoints, assemble 3 image fragments, and solve the final challenge.",
+            "Stay within permitted campus areas and do not tamper with clues or QR codes.",
+            "Fastest completion timestamp wins. Duration: 2 Hours."
         ],
-        fee: "Free",
+        fee: "₹149",
         prizePool: "₹6,000",
         venue: "Department of Computer Science, University of Mumbai",
         venueMapLink: "https://maps.google.com?q=19.0684708,72.8603468&entry=gps&shh=CAE&lucs=,94297699,94231188,94280568,47071704,94218641,94282134,94286869,100796589&g_st=iw",
         registrationLink: "https://forms.gle/nRRxc185qJu9JvD16",
         volunteers: [
             { name: "Aryan Palekar", phone: "+91 89282 21297" },
-            { name: "Utkarsha Patil", phone: "+91 79721 34987" }
+            { name: "Siddhi Gadkar", phone: "+91 96533 29921" }
         ]
     },
     {
