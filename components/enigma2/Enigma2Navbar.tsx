@@ -61,11 +61,33 @@ export default function Enigma2Navbar({
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[#08090d]/90 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,0.85)] py-2.5 sm:py-3"
-          : "bg-transparent py-4 sm:py-6"
+          ? "bg-[#08090d]/90 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,0.85)] pb-2.5 sm:pb-3"
+          : "bg-transparent pb-4 sm:pb-6"
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between">
+      {/* Under-Development Notice Ribbon */}
+      <div
+        role="status"
+        className="w-full border-b border-amber-400/30 bg-[#0b101b]/95 px-3 py-1.5 text-center text-[11px] sm:text-xs text-amber-100 backdrop-blur-md"
+      >
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+          <span>Website is under development. Please contact admin for any details:</span>
+          <a
+            href="mailto:veman@enigmaudcs.in"
+            onClick={() => cyberAudio.playClick()}
+            className="font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
+          >
+            veman@enigmaudcs.in
+          </a>
+        </span>
+      </div>
+
+      <div
+        className={`max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between ${
+          scrolled ? "pt-2.5 sm:pt-3" : "pt-3 sm:pt-4"
+        }`}
+      >
         {/* Left: Compact ENIGMA 2.0 Brand Lockup (Smoothly revealed when scrolled) */}
         <div className="flex items-center">
           <Link
