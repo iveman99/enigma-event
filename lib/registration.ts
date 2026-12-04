@@ -36,7 +36,10 @@ export interface EventRegistration {
 }
 export interface PaymentSettings { enabled: boolean; payee: string; upiId: string; qrUrl: string | null; qrPath?: string; events: string[] }
 export const statusLabel = { pending: "Verifying payment", approved: "Registration confirmed", rejected: "Action needed", archived: "Registration cancelled" };
-export function entryFee(size: number) { return size > 1 ? 149 : 99; }
+export function eventTitle(eventId: string, fallback = eventId) {
+  return COMPETITIONS.find((e) => e.id === eventId)?.title ?? fallback;
+}
+export function entryFee(_size?: number) { void _size; return 149; }
 export function ownsUpload(path: string, userId: string, kind: "id" | "receipt") {
   return new RegExp(`^${userId}/${kind}/[a-f0-9-]{36}\\.jpg$`).test(path);
 }

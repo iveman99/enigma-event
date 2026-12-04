@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { parsePassCode } from "@/lib/festival-pass";
+import { eventTitle } from "@/lib/registration";
 import { requireOrganiser } from "@/lib/registration-server";
 
 const inputSchema = z.discriminatedUnion("action", [
@@ -17,7 +18,7 @@ async function eventList(service: ReturnType<typeof import("@/lib/registration-s
   if (error) throw new AuthHttpError(503, "Approved events couldn't be loaded.");
   return ((data || []) as Registration[]).filter(r => [r.participant, ...(r.members || [])]
     .some(p => p.email?.toLowerCase() === email))
-    .map(r => ({ id: r.event_id, title: r.event_title, team: r.team_name }));
+    .map(r => ({ id: r.event_id, title: eventTitle(r.event_id, r.event_title), team: r.team_name }));
 }
 
 export async function GET() {

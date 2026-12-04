@@ -1,6 +1,6 @@
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { requireVerifiedSession } from "@/lib/auth/profile";
-import { registrationSchema, ownsUpload } from "@/lib/registration";
+import { registrationSchema, ownsUpload, eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, serviceClient } from "@/lib/registration-server";
 
 // Each request reads only the verified account’s own entries.
@@ -9,7 +9,11 @@ export async function GET() {
     const { user } = await requireVerifiedSession();
     const { data, error } = await serviceClient().from("event_registrations").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
     if (error) throw new AuthHttpError(503, "Event registrations are being connected. Please try again later.");
-    const registrations = (data || []).map(record => { const safe = { ...record }; delete safe.reviewed_by; return safe; });
+    const registrations = (data || []).map(record => {
+      const safe = { ...record, event_title: eventTitle(record.event_id, record.event_title) };
+      delete safe.reviewed_by;
+      return safe;
+    });
     return authJson({ success: true, registrations });
   });
 }

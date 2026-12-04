@@ -16,6 +16,8 @@ beforeAll(async () => {
     grant usage on schema public,auth to anon,authenticated,service_role;`);
   await db.exec(readFileSync(new URL("../supabase/migrations/202610290001_signup.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202610300001_registrations.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202610300002_festival_checkin.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612040001_update_events_and_fees.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
@@ -25,11 +27,11 @@ beforeAll(async () => {
 });
 afterAll(async () => { await db?.close(); });
 beforeEach(async () => { await db.exec("reset role; delete from public.registration_audit; delete from public.event_registrations; update public.payment_settings set enabled=true;"); });
-const submit = (event="blind-dates",members: unknown[]=[],reference="UTR123456",path=receipt,actor=student) => db.query<{id:string;amount:number;status:string;version:number;ticket_code:string|null}>("select * from public.submit_event_registration($1,$2,'Test Team',$3::jsonb,$4,$5)",[actor,event,JSON.stringify(members),path,reference]);
+const submit = (event="compile-vibes",members: unknown[]=[],reference="UTR123456",path=receipt,actor=student) => db.query<{id:string;event_title:string;amount:number;status:string;version:number;ticket_code:string|null}>("select * from public.submit_event_registration($1,$2,'Test Team',$3::jsonb,$4,$5)",[actor,event,JSON.stringify(members),path,reference]);
 const review = (id:string,version=1,decision="approved",actor=organiser,note="") => db.query<{status:string;ticket_code:string;version:number}>("select * from public.review_event_registration($1,$2,$3,$4,$5)",[actor,id,version,decision,note]);
 describe("registration security and payment decisions", () => {
   it("calculates solo/team fees and validates the four event team rules", () => {
-    expect(entryFee(1)).toBe(99); expect(entryFee(3)).toBe(149);
+    expect(entryFee(1)).toBe(149); expect(entryFee(4)).toBe(149);
     const base = {eventId:"compile-vibes",teamName:"",members:[],receiptPath:receipt,transactionReference:"123456789012",profileConfirmed:true};
     expect(registrationSchema.safeParse(base).success).toBe(true);
     for (const transactionReference of ["UTR123456", "123-456", "12e3456", "12345", "1".repeat(51)]) {
@@ -46,17 +48,22 @@ describe("registration security and payment decisions", () => {
   });
   it("stores a pending entry and a server-sourced participant snapshot; no pass issued", async () => {
     const {rows} = await submit();
-    expect(rows[0]).toMatchObject({amount:99,status:"pending",ticket_code:null});
+    expect(rows[0]).toMatchObject({event_title:"Prompt & Play",amount:149,status:"pending",ticket_code:null});
     const result=await db.query<{participant:{email:string}}>("select participant from public.event_registrations");
     expect(result.rows[0].participant.email).toBe("student@example.com");
   });
-  it("enforces team size and charges 149 for the entire team", async () => {
-    await expect(submit("decode-hunt")).rejects.toThrow(/INVALID_TEAM/);
-    const {rows}=await submit("decode-hunt",[member]); expect(rows[0].amount).toBe(149);
+  it("enforces updated team sizes and 149 fee across events", async () => {
+    await expect(submit("blind-dates")).rejects.toThrow(/INVALID_TEAM/);
+    const enigtron=(await submit("blind-dates",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200001",receipt.replace("014.jpg","016.jpg"))).rows[0];
+    expect(enigtron).toMatchObject({event_title:"Enigtron",amount:149});
+    const lastKey=(await submit("decode-hunt",[member],"UTR200002",receipt.replace("014.jpg","017.jpg"))).rows[0];
+    expect(lastKey).toMatchObject({event_title:"The Last Key",amount:149});
+    const bges=(await submit("fifa-addicts",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200003",receipt.replace("014.jpg","018.jpg"))).rows[0];
+    expect(bges).toMatchObject({event_title:"Battlegrounds ENIGMA Series",amount:149});
   });
   it("blocks incomplete profiles, closed registration and foreign receipts", async () => {
-    await expect(submit("blind-dates",[],"UTR123456",receipt,outsider)).rejects.toThrow(/PROFILE_INCOMPLETE/);
-    await expect(submit("blind-dates",[],"UTR123456",`${outsider}/receipt/test.jpg`)).rejects.toThrow(/INVALID_RECEIPT/);
+    await expect(submit("compile-vibes",[],"UTR123456",receipt,outsider)).rejects.toThrow(/PROFILE_INCOMPLETE/);
+    await expect(submit("compile-vibes",[],"UTR123456",`${outsider}/receipt/test.jpg`)).rejects.toThrow(/INVALID_RECEIPT/);
     await db.exec("update public.payment_settings set enabled=false");
     await expect(submit()).rejects.toThrow(/REGISTRATIONS_CLOSED/);
   });

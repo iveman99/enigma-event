@@ -2,9 +2,9 @@
 
 ## One-time database setup
 
-Run `supabase/migrations/202610300001_registrations.sql` in your existing project's
-Supabase SQL Editor, after the signup migration. Run the whole file once. It creates
-private storage, the payment settings, registrations, review audit and organiser roles.
+Run `supabase/migrations/202610300001_registrations.sql`, `202610300002_festival_checkin.sql`,
+and `202612040001_update_events_and_fees.sql` in your Supabase SQL Editor, after the signup migration.
+It creates private storage, the payment settings, registrations, review audit and organiser roles.
 Registrations start CLOSED. No additional Vercel environment variables are needed.
 
 ## Add the three organisers when their emails are ready
@@ -31,8 +31,8 @@ In Organiser desk → Payment & events:
   and that the name displayed by the payment app matches the official payee.
 - Close all registrations or individual events with the same controls when needed.
 
-Prices are set by the server/database: ₹99 solo, ₹149 for a whole team.
-Prompt and Play accepts 1–3 people; The Last Key 2–3; the other two are solo.
+Prices are set by the server/database: ₹149 per entry (solo or team).
+Prompt & Play accepts 1–3 members; Enigtron 2–4; The Last Key 1–3; Battlegrounds ENIGMA Series 1–4.
 The Arcade exhibition is not part of this payment workflow.
 
 ## Daily review

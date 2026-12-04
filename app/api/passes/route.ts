@@ -1,6 +1,7 @@
 import { authJson, authRoute, AuthHttpError } from "@/lib/auth/http";
 import { requireVerifiedSession } from "@/lib/auth/profile";
 import { serviceClient } from "@/lib/registration-server";
+import { eventTitle } from "@/lib/registration";
 import type { FestivalEvent, FestivalPass } from "@/lib/festival-pass";
 
 type Person = { name?: string; email?: string; phone?: string };
@@ -21,7 +22,7 @@ export async function GET() {
         const email = person.email?.toLowerCase();
         if (!email || (email !== ownEmail && r.user_id !== user.id)) continue;
         const entry = visible.get(email) || { person, events: [] };
-        entry.events.push({ id: r.event_id, title: r.event_title, team: r.team_name });
+        entry.events.push({ id: r.event_id, title: eventTitle(r.event_id, r.event_title), team: r.team_name });
         visible.set(email, entry);
       }
     }

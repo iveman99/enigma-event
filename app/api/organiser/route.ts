@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
+import { eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
 
 const actions = z.discriminatedUnion("action", [
@@ -27,7 +28,8 @@ export async function GET() {
       if (users.users.length < 200) break;
     }
     const profileById = new Map((profiles || []).map(p => [p.id, p]));
-    return authJson({ success: true, registrations: data, activity: (activity || []).map(a => ({ ...a, actor_name: names.get(a.actor_id) || "Account" })), settings: await paymentSettings(), students: students.map(s => ({ ...s, profile: profileById.get(s.id) || null })) });
+    const registrations = (data || []).map(r => ({ ...r, event_title: eventTitle(r.event_id, r.event_title) }));
+    return authJson({ success: true, registrations, activity: (activity || []).map(a => ({ ...a, actor_name: names.get(a.actor_id) || "Account" })), settings: await paymentSettings(), students: students.map(s => ({ ...s, profile: profileById.get(s.id) || null })) });
   });
 }
 export async function POST(request: Request) {
