@@ -78,7 +78,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "compile-vibes-cup",
       trackId: "compile-vibes",
-      title: "Prompt and Play",
+      title: "Prompt & Play",
       category: "Coding",
       x: 38,
       y: 28,

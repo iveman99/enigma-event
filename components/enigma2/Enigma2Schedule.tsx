@@ -53,8 +53,8 @@ const MILESTONES: Milestone[] = [
   {
     id: "hack",
     time: "10:00 AM",
-    title: "Prompt and Play",
-    description: "AI Prompt & Build Sprint",
+    title: "Prompt & Play",
+    description: "3-Hour AI Vibe Coding",
     cx: 630,
     cy: 300,
     stalkTop: 128,

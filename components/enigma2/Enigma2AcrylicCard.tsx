@@ -86,7 +86,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-cyan-300 hover:text-white border-cyan-500/30 hover:border-cyan-400 bg-cyan-950/40",
           registerBtn: "bg-gradient-to-r from-cyan-500 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-black shadow-[0_0_20px_rgba(6,182,212,0.4)]",
           trackNumber: "TRACK 01",
-          summary: "Build and deploy a functional prototype in 2.5 hours using smart AI prompt engineering and modern toolchains.",
+          summary: "From your first prompt to a working prototype in 3 hours — dream it, prompt it, and pitch it live.",
         };
       case "blind-dates":
         return {

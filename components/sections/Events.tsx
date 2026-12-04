@@ -11,30 +11,30 @@ const events = [
     // Day 1 - Mar 11
     {
         id: "compile-vibes",
-        title: "Prompt and Play",
+        title: "Prompt & Play",
         day: "Day 1",
-        date: "Mar 11",
+        date: "TBA",
         category: "Coding",
         badge: "Solo / Team",
         icon: Code,
         color: "text-neon-cyan",
-        description: "Vibe Coding is a fast-paced coding challenge where creativity, smart AI usage, and execution matter more than complex algorithms.",
-        fullDescription: "Vibe Coding is a fast-paced coding challenge where creativity, smart AI usage, and execution matter more than complex algorithms. Participants must build a working prototype within 2.5 hours.",
+        description: "From your first prompt to a working prototype, use AI tools to code, create and innovate!",
+        fullDescription: "Dream It. Prompt It. Make It Happen. From your first prompt to a working prototype, build and present a live demo within 3 hours using free AI coding tools.",
         rules: [
-            "Allowed Tools: AI tools (ChatGPT, Gemini, etc.), No-code / Low-code tools, Any programming language, Open-source libraries.",
-            "Copying complete existing products is not allowed.",
-            "Duration: 2.5 Hours.",
-            "Participation: Solo or Max-3 members. (Note: bring your own laptops)",
-            "Deliverable: Working prototype."
+            "Participants must bring their own laptops.",
+            "Free AI tools such as ChatGPT, Gemini and other AI coding tools are allowed.",
+            "Participants must complete their prototype within the given time (3 Hours).",
+            "The prototype must be presented to the judge; copying existing projects is not allowed.",
+            "Individual participation or teams of maximum 3 members."
         ],
-        fee: "Free",
+        fee: "₹149 / participant",
         prizePool: "₹6,000",
         venue: "Department of Computer Science, University of Mumbai",
         venueMapLink: "https://maps.google.com?q=19.0684708,72.8603468&entry=gps&shh=CAE&lucs=,94297699,94231188,94280568,47071704,94218641,94282134,94286869,100796589&g_st=iw",
         registrationLink: "https://forms.gle/QfcskSuJvwsFVUNs6",
         volunteers: [
             { name: "Ankita Goyal", phone: "+91 93233 88342" },
-            { name: "Mahesh Khairnar", phone: "+91 75885 52573" }
+            { name: "Sejal Singh", phone: "+91 93211 62218" }
         ]
     },
     {

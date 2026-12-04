@@ -1,17 +1,25 @@
 export interface Enigma2Event {
   id: string;
   title: string;
+  tagline?: string;
   day: string;
   date: string;
+  duration?: string;
   category: "Coding" | "Problem Solving" | "Gaming" | "Innovation";
   badge: "Solo" | "Team" | "Solo / Team";
   fee: string;
+  feeNote?: string;
   prizePool: string;
+  prizeBreakdown?: Array<{ position: string; amount: string }>;
   shortDescription: string;
   fullDescription: string;
   cyberTheme: string;
   accentColor: "cyan" | "magenta" | "blue" | "green" | "violet";
   rules: string[];
+  participantNotes?: string[];
+  judgingCriteria?: Array<{ criterion: string; marks: number }>;
+  winnerBasis?: string;
+  eventFlow?: Array<{ activity: string; duration: string }>;
   venue: string;
   schedule: string;
   maxTeamSize: number;
@@ -22,31 +30,62 @@ export interface Enigma2Event {
 export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
     id: "compile-vibes",
-    title: "Prompt and Play",
+    title: "Prompt & Play",
+    tagline: "The AI Vibe Coding Experience — Dream It. Prompt It. Make It Happen.",
     day: "16 Jan 2027",
-    date: "16 January 2027",
+    date: "Date & Time TBA",
+    duration: "3 Hours",
     category: "Coding",
     badge: "Solo / Team",
-    fee: "₹99 solo / ₹149 team",
+    fee: "₹149 / participant",
+    feeNote: "₹149 per participant (whether participating individually or in a team of up to 3).",
     prizePool: "₹6,000",
-    shortDescription: "Turn an idea into a working prototype with AI tools. Bring your creativity, coding skills and a clear pitch.",
-    fullDescription: "Build a working prototype in 2.5 hours using AI tools such as ChatGPT, Gemini, Claude or Cursor. Enter solo or with a team of up to three, then present your solution in a three-minute pitch.",
+    prizeBreakdown: [
+      { position: "1st Place", amount: "₹3,000" },
+      { position: "2nd Place", amount: "₹2,000" },
+      { position: "3rd Place", amount: "₹1,000" },
+    ],
+    shortDescription: "From your first prompt to a working prototype, use AI tools to code, create and innovate!",
+    fullDescription: "Dream It. Prompt It. Make It Happen. Prompt & Play is a 3-hour AI vibe coding challenge where solo creators and teams (up to 3 members) turn a surprise problem statement into a working prototype and live demo.",
     cyberTheme: "NEURAL_SYNTHESIS_V2",
     accentColor: "cyan",
     rules: [
-      "Permitted Toolchains: AI models (ChatGPT, Gemini, Claude), Low-code / No-code tools, any modern framework / language, open-source libraries.",
-      "Plagiarizing 1:1 existing open products is strictly prohibited; original architecture is required.",
-      "Duration: 2.5 Hours sprint followed by 3-minute pitch.",
-      "Participation: Solo or Team of up to 3 hackers. Bring your own laptops/chargers.",
-      "Final Deliverable: Working prototype running locally or hosted on live URL."
+      "Participants must bring their own laptops.",
+      "Free AI tools such as ChatGPT, Gemini, and other AI coding tools are allowed.",
+      "Participants must complete their prototype within the given time (3 hours).",
+      "The prototype must be presented to the judge.",
+      "Copying existing projects and presenting them as original work is not allowed.",
+      "Participants must follow the instructions given by the organisers."
+    ],
+    participantNotes: [
+      "Participants will receive the problem statement on the event day.",
+      "Participants can use free AI tools to build their prototypes.",
+      "A working prototype and live demonstration are expected.",
+      "Participants should ensure they have internet access."
+    ],
+    judgingCriteria: [
+      { criterion: "Creativity", marks: 25 },
+      { criterion: "Features & Functionality", marks: 25 },
+      { criterion: "Design & UI/UX", marks: 20 },
+      { criterion: "Presentation", marks: 15 },
+      { criterion: "Effective Use of AI Tools", marks: 15 }
+    ],
+    winnerBasis: "Judges will evaluate all participants on the 100-point scoring system above. The participant or team with the highest total score wins; in case of a tie, Creativity and Features & Functionality scores will be considered.",
+    eventFlow: [
+      { activity: "Welcome and Introduction", duration: "10 min" },
+      { activity: "Problem Statement Announcement", duration: "10 min" },
+      { activity: "Building / Development Round", duration: "110 min" },
+      { activity: "Submission and Preparation", duration: "10 min" },
+      { activity: "Project Demonstrations", duration: "40 min" },
+      { activity: "Judging and Results", duration: "10 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "10:00 AM - 01:00 PM",
+    schedule: "3 Hours · Time TBA",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
-      { name: "Ankita Goyal", phone: "+91 93233 88342", role: "Event Lead" },
-      { name: "Mahesh Khairnar", phone: "+91 75885 52573", role: "Technical Proctor" }
+      { name: "Ankita Goyal", phone: "+91 93233 88342", role: "Event Coordinator" },
+      { name: "Sejal Singh", phone: "+91 93211 62218", role: "Event Coordinator" }
     ]
   },
   {
