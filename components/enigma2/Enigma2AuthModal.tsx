@@ -17,8 +17,8 @@ interface AuthModalProps {
   initialMessage?: string;
 }
 
-const fieldClass = "w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-3 text-sm text-white outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15 disabled:opacity-50";
-const buttonClass = "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-semibold text-[#071015] transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300";
+const fieldClass = "w-full rounded-xl border border-white/15 bg-[#0c1628]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15 disabled:opacity-50";
+const buttonClass = "inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-5 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_24px_rgba(34,211,238,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 cursor-pointer";
 
 export default function Enigma2AuthModal({ isOpen, onClose, onSuccess, initialMessage }: AuthModalProps) {
   const { user } = useAuth();
@@ -127,11 +127,12 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
   const title = profileView ? "Complete your profile" : portfolio ? "Your Enigma account." : stage === "otp" ? "Check your inbox." : mode === "signup" ? "Your next challenge starts here." : "Good to see you again.";
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#03060c]/90 p-3 backdrop-blur-xl sm:p-6">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-[#02050b]/88 p-3 backdrop-blur-xl sm:p-6">
       <div aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="enigma-auth-title" tabIndex={-1}
-        className="relative my-auto grid w-full max-w-[920px] overflow-hidden rounded-[28px] border border-white/15 bg-[#0b101b] shadow-[0_30px_100px_rgba(0,0,0,0.7)] outline-none md:grid-cols-[0.8fr_1.2fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-[#0b1624] p-8 md:flex">
+        style={{ boxShadow: "inset 1px 1px 0 rgba(224,242,254,0.16), 0 32px 110px rgba(0,0,0,0.82)" }}
+        className="relative my-auto grid w-full max-w-[920px] overflow-hidden rounded-[28px] border border-cyan-300/25 bg-[#070d19] outline-none md:grid-cols-[0.82fr_1.18fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-gradient-to-b from-[#0b172c] to-[#060c18] p-8 md:flex">
           <div aria-hidden="true" className="absolute -left-20 top-12 h-72 w-72 rounded-full border border-cyan-300/25 shadow-[0_0_90px_rgba(34,211,238,0.12)]" />
           <div aria-hidden="true" className="absolute -left-8 top-24 h-48 w-48 rounded-full border border-cyan-300/15" />
           <div className="relative">

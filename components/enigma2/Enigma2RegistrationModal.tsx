@@ -1,67 +1,794 @@
 "use client";
 import "./registration.css";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Copy,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from "lucide-react";
 import { useAuth } from "@/lib/authContext";
-import { COMPETITIONS, entryFee, registrationSchema, type PaymentSettings } from "@/lib/registration";
+import {
+  COMPETITIONS,
+  entryFee,
+  registrationSchema,
+  type PaymentSettings,
+} from "@/lib/registration";
 import FlowDialog, { flowButton, flowField } from "./FlowDialog";
 import DocumentUpload from "./DocumentUpload";
-interface Props { isOpen: boolean; onClose: () => void; preselectedEventId?: string | null; onSuccess?: () => void; onOpenAuth?: () => void }
-export default function Enigma2RegistrationModal(props: Props) { return props.isOpen ? <RegistrationFlow key={props.preselectedEventId || "choose"} {...props} /> : null; }
-function RegistrationFlow({ onClose, preselectedEventId, onSuccess, onOpenAuth }: Props) {
+
+interface Props {
+  isOpen: boolean;
+  onClose: () => void;
+  preselectedEventId?: string | null;
+  onSuccess?: () => void;
+  onOpenAuth?: () => void;
+}
+
+export default function Enigma2RegistrationModal(props: Props) {
+  return props.isOpen ? (
+    <RegistrationFlow key={props.preselectedEventId || "choose"} {...props} />
+  ) : null;
+}
+
+function RegistrationFlow({
+  onClose,
+  preselectedEventId,
+  onSuccess,
+  onOpenAuth,
+}: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const { user, openProfile, myRegistrations, refreshMyRegistrations } = useAuth();
-  const [eventId, setEventId] = useState(preselectedEventId || COMPETITIONS[0].id as string);
-  const [step, setStep] = useState(1), [teamName, setTeamName] = useState("");
-  const [members, setMembers] = useState<Array<{ name: string; email: string; phone: string; college: string }>>([]);
-  const [confirmed, setConfirmed] = useState(false), [paid, setPaid] = useState(false);
+  const [eventId, setEventId] = useState(
+    preselectedEventId || (COMPETITIONS[0].id as string)
+  );
+  const [step, setStep] = useState(1);
+  const [teamName, setTeamName] = useState("");
+  const [members, setMembers] = useState<
+    Array<{ name: string; email: string; phone: string; college: string }>
+  >([]);
+  const [confirmed, setConfirmed] = useState(false);
+  const [paid, setPaid] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [receipt, setReceipt] = useState(""), [reference, setReference] = useState("");
+  const [receipt, setReceipt] = useState("");
+  const [reference, setReference] = useState("");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
-  const [error, setError] = useState(""), [busy, setBusy] = useState(false), [done, setDone] = useState(false);
-  const event = COMPETITIONS.find(e => e.id === eventId) || COMPETITIONS[0];
-  const existing = myRegistrations.find(r => r.event_id === eventId);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const event = COMPETITIONS.find((e) => e.id === eventId) || COMPETITIONS[0];
+  const existing = myRegistrations.find((r) => r.event_id === eventId);
   const ready = Boolean(user?.isRegistrationReady);
   const amount = entryFee(members.length + 1);
-  const loadSettings = async () => { setError(""); try { const r = await fetch("/api/registration-settings", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error); setSettings(d.settings); } catch (e) { setError(e instanceof Error ? e.message : "Payment instructions couldn't be loaded."); } };
-  useEffect(() => { void Promise.resolve().then(loadSettings); }, []);
-  useEffect(() => { const stage = stageRef.current; stage?.closest("[role=dialog]")?.scrollTo({ top: 0 }); if (step > 1) stage?.focus({ preventScroll: true }); }, [step]);
-  const completeProfile = () => { sessionStorage.setItem("enigma-registration-event", eventId); onClose(); openProfile("edit"); };
-  const validateDetails = () => {
-    if (!ready) { setError("Complete your profile before continuing."); return false; }
-    const parsed = registrationSchema.safeParse({ eventId, teamName, members, receiptPath: "", transactionReference: "123456", profileConfirmed: confirmed });
-    if (!parsed.success) { setError(confirmed ? parsed.error.issues[0].message : "Please confirm that your profile details are correct."); return false; }
-    if (members.some(m => m.email.toLowerCase() === user?.email.toLowerCase())) { setError("You are already included as leader. Add only your teammates."); return false; }
-    setError(""); return true;
+
+  const loadSettings = async () => {
+    setError("");
+    try {
+      const r = await fetch("/api/registration-settings", { cache: "no-store" });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setSettings(d.settings);
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Payment instructions couldn't be loaded."
+      );
+    }
   };
+
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings);
+  }, []);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    stage?.closest("[role=dialog]")?.scrollTo({ top: 0 });
+    if (step > 1) stage?.focus({ preventScroll: true });
+  }, [step]);
+
+  const completeProfile = () => {
+    sessionStorage.setItem("enigma-registration-event", eventId);
+    onClose();
+    openProfile("edit");
+  };
+
+  const selectCompetition = (nextId: string) => {
+    setEventId(nextId);
+    setMembers([]);
+    setTeamName("");
+    setPaid(false);
+    setReceipt("");
+    setReference("");
+    setConfirmed(false);
+    setError("");
+  };
+
+  const copyUpi = async () => {
+    if (!settings?.upiId) return;
+    try {
+      await navigator.clipboard.writeText(settings.upiId);
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      // Clipboard fallback unavailable
+    }
+  };
+
+  const validateDetails = () => {
+    if (!ready) {
+      setError("Complete your profile before continuing.");
+      return false;
+    }
+    const parsed = registrationSchema.safeParse({
+      eventId,
+      teamName,
+      members,
+      receiptPath: "",
+      transactionReference: "123456",
+      profileConfirmed: confirmed,
+    });
+    if (!parsed.success) {
+      setError(
+        confirmed
+          ? parsed.error.issues[0].message
+          : "Please confirm that your profile details are correct."
+      );
+      return false;
+    }
+    if (members.some((m) => m.email.toLowerCase() === user?.email.toLowerCase())) {
+      setError("You are already included as leader. Add only your teammates.");
+      return false;
+    }
+    setError("");
+    return true;
+  };
+
   const submit = async () => {
     if (busy || uploading) return;
-    if (!receipt || !reference.trim()) { setError("Upload your screenshot and enter its transaction reference / UTR."); return; }
-    setBusy(true); setError("");
-    try { const r = await fetch("/api/registrations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventId, teamName, members, receiptPath: receipt, transactionReference: reference, profileConfirmed: confirmed }) }); const d = await r.json(); if (!r.ok) throw new Error(d.error); await refreshMyRegistrations(); setDone(true); onSuccess?.(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Couldn't submit. Please try again without paying again."); }
-    finally { setBusy(false); }
+    if (!receipt || !reference.trim()) {
+      setError("Upload your screenshot and enter its transaction reference / UTR.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch("/api/registrations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventId,
+          teamName,
+          members,
+          receiptPath: receipt,
+          transactionReference: reference,
+          profileConfirmed: confirmed,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      await refreshMyRegistrations();
+      setDone(true);
+      onSuccess?.();
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Couldn't submit. Please try again without paying again."
+      );
+    } finally {
+      setBusy(false);
+    }
   };
-  return <FlowDialog immersive title={done ? "Registration submitted" : event.title} onClose={() => { if (!busy && !uploading) onClose(); }}>
-    {done ? <div className="space-y-5"><Clock3 className="text-amber-300" size={42} /><h3 className="text-xl font-semibold">We are verifying your payment.</h3><p className="text-slate-300">Your {event.title} entry has been submitted. We’ll update My registrations once the organising team checks your payment and ID card. Your place is confirmed only after approval.</p><button className={flowButton} onClick={onClose}>Done</button></div> : !user ? <div className="space-y-4"><p className="text-slate-300">Sign in once to reuse your profile across all four events.</p><button className={flowButton} onClick={() => { sessionStorage.setItem("enigma-registration-event", eventId); onClose(); onOpenAuth?.(); }}>Sign in to continue</button></div> : <div className="space-y-6">
-      <ol aria-label="Registration steps" className="eg-registration-steps">{["Your entry", "Payment", "Confirmation"].map((label, i) => <li key={label} aria-current={step === i+1 ? "step" : undefined} data-active={step === i+1} data-complete={step > i+1}><span>{step > i+1 ? <CheckCircle2 size={18} /> : `0${i+1}`}</span><div><small>STEP {i+1}</small><strong>{label}</strong></div></li>)}</ol>
-      <div className="eg-registration-summary"><span>{members.length ? `${members.length + 1} participants · Team entry` : "1 participant · Solo entry"}</span><strong>₹{amount}<small> total</small></strong></div>
-      <div key={step} ref={stageRef} tabIndex={-1} aria-label={`Registration step ${step}`} className="eg-registration-stage outline-none">
-      {step === 1 && <><label className="block text-sm text-slate-300">Choose your event<select className={flowField+" mt-2"} value={eventId} onChange={e => { setEventId(e.target.value); setMembers([]); setTeamName(""); setPaid(false); setReceipt(""); setReference(""); setConfirmed(false); setError(""); }} >{COMPETITIONS.map(e => <option key={e.id} value={e.id}>{e.title}</option>)}</select></label>
-        {existing && existing.status !== "rejected" ? <p className="rounded-xl bg-amber-300/10 p-4 text-amber-100">This event is already submitted. Check My registrations for its status.</p> : <>
-        {existing?.status === "rejected" && <p className="rounded-xl bg-rose-300/10 p-4 text-rose-100">Correction requested: {existing.review_note}. You may correct and resubmit here. Don’t pay again unless the organising team specifically asks you to.</p>}
-        <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"><div className="flex justify-between gap-3"><h3 className="flex gap-2 font-medium"><ShieldCheck size={18} className="text-cyan-200" />From your profile</h3><button className="text-sm text-cyan-200 underline" onClick={() => { completeProfile(); }}>Edit profile</button></div><p className="mt-3 text-sm text-slate-300">{user.name}<br />{user.email}<br />{user.phone}<br />{user.college || "College missing"} · {user.course || "Course missing"}</p><p className="mt-3 text-xs text-slate-400">College ID: {user.hasIdCard ? "Uploaded securely" : "Please add it to your profile"}</p>{!ready && <div role="alert" className="mt-5 rounded-2xl border-2 border-cyan-300/60 bg-cyan-300/10 p-5"><h4 className="text-lg font-semibold text-white">Complete your profile to register</h4><p className="mt-2 text-sm text-slate-200">Add your name, phone number, college, course and college ID. Your saved details will be used for every event.</p><button className={flowButton+" mt-4 w-full"} onClick={() => { completeProfile(); }}>Complete my profile<ArrowRight size={17} /></button></div>}<label className="mt-4 flex gap-3 text-sm text-slate-200"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I checked my profile. These details are correct.</label></section>
-        <p className="text-sm text-slate-400">{event.min > 1 ? `Team of ${event.min}–${event.max} members, including you.` : event.max > 1 ? `Enter solo or as a team of up to ${event.max}. You are already included as leader.` : "Solo entry. Your profile supplies all participant details."}</p>
-        {event.max > 1 && <><label className="block text-sm text-slate-300">Team name {members.length === 0 && "(only for teams)"}<input className={flowField+" mt-2"} value={teamName} maxLength={80} onChange={e => setTeamName(e.target.value)} /></label>{members.map((m,i) => <fieldset key={i} className="space-y-3 rounded-xl border border-white/10 p-4"><legend className="px-2 text-sm text-cyan-200">Teammate {i+1}</legend>{(["name","email","phone","college"] as const).map(field => <label key={field} className="block text-xs capitalize text-slate-300">{field}<input type={field === "email" ? "email" : field === "phone" ? "tel" : "text"} className={flowField+" mt-1"} maxLength={field === "name" ? 160 : field === "email" ? 254 : field === "phone" ? 16 : 200} placeholder={field === "phone" ? "+919876543210" : undefined} value={m[field]} onChange={e => setMembers(members.map((v,j) => j===i ? {...v,[field]:e.target.value} : v))} /></label>)}<p className="text-xs text-slate-400">Each teammate gets their own day pass after payment approval. They can view it by verifying this email, or you can show it from your account.</p><button className="text-sm text-rose-200" onClick={() => setMembers(members.filter((_,j) => j !== i))}>Remove teammate</button></fieldset>)}{members.length < event.max-1 && <button className="rounded-xl border border-cyan-300/30 px-4 py-2 text-sm text-cyan-200" onClick={() => setMembers([...members,{name:"",email:"",phone:"",college:user.college}])}>+ Add teammate</button>}</>}
-        <div className="flex items-center justify-between border-t border-white/10 pt-5"><p className="text-sm text-slate-300">Total entry fee <strong className="ml-2 text-2xl text-white">₹{amount}</strong><span className="block text-xs text-slate-500">{members.length ? "For the whole team" : "For one participant"}</span></p><button className={flowButton} disabled={!ready || !settings?.enabled || !settings.events.includes(eventId)} onClick={() => { if (validateDetails()) { setStep(2); setPaid(false); } }}>Continue<ArrowRight size={16} /></button></div>
-        {settings && (!settings.enabled || !settings.events.includes(eventId)) && <p className="text-sm text-amber-200">Registration for this event is currently closed.</p>}</>}
-      </>}
-      {step === 2 && <><h3 className="text-2xl font-semibold">Make your payment.</h3><p className="text-sm text-slate-400">{members.length ? `${members.length+1} participants · ₹${amount} for your whole team` : `Solo entry · ₹${amount}`}. Make one payment per event registration.</p><div className="eg-payment-grid">{settings?.qrUrl && <div className="eg-payment-qr"><img src={settings.qrUrl} alt="Official Enigma payment QR" className="w-full" /></div>}<div className="eg-payment-details"><p className="text-sm text-slate-400">Payee <strong className="block text-white">{settings?.payee}</strong></p><p className="mt-3 text-sm text-slate-400">UPI ID <strong className="block break-all text-cyan-200">{settings?.upiId}</strong></p>{settings?.upiId && <a className={flowButton} href={`upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(event.title)}`}>Pay ₹{amount} in UPI app<ArrowRight size={16} /></a>}</div></div><p className="text-xs text-slate-400">Pay using the QR or your UPI app. Save the payment screenshot and transaction reference.</p><button className="text-sm text-cyan-200 underline" onClick={() => void loadSettings()}>Refresh QR if the image has expired</button><p className="text-sm text-amber-100">Check the payee name before paying. Your entry is confirmed after payment review.</p><label className="flex gap-3 text-sm"><input type="checkbox" checked={paid} onChange={e => setPaid(e.target.checked)} />I have completed the payment and saved its receipt.</label><button className={flowButton} disabled={!paid} onClick={() => setStep(3)}>Continue to upload<ArrowRight size={16} /></button></>}
-      {step === 3 && <><h3 className="text-xl">Upload your payment screenshot</h3><p className="text-sm text-slate-400">{event.title} · ₹{amount}. Include the successful payment, amount and reference number. Your college ID is already linked from your profile.</p><DocumentUpload kind="receipt" label="Payment screenshot" uploaded={Boolean(receipt)} uploadedPath={receipt} onBusyChange={setUploading} onUploaded={setReceipt} /><label className="block text-sm text-slate-300">Transaction reference / UTR<input className={flowField+" mt-2"} type="text" inputMode="numeric" pattern="[0-9]{6,50}" autoComplete="off" maxLength={50} value={reference} onChange={e => setReference(e.target.value.replace(/\D/g, ""))} placeholder="From the successful payment details" /></label><p className="text-xs text-slate-400">By submitting, you confirm the payment details are accurate and agree to the <a className="underline" href="/terms" target="_blank" rel="noopener noreferrer">event terms</a> and <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p><button className={flowButton+" w-full"} disabled={busy || uploading || !receipt || !reference.trim()} onClick={() => void submit()}>{busy ? "Submitting…" : uploading ? "Uploading screenshot…" : "Submit registration"}<CheckCircle2 size={17} /></button></>}
-      </div>
-      {!settings && <button className="rounded-xl border border-cyan-300/30 px-4 py-3 text-sm text-cyan-200" onClick={() => void loadSettings()}>Reload payment instructions</button>}
-      {error && <p role="alert" className="rounded-xl border border-rose-300/20 bg-rose-300/10 p-3 text-sm text-rose-200">{error}</p>}
-      {step > 1 && <button className="text-sm text-slate-400" disabled={busy || uploading} onClick={() => { setStep(step-1); setError(""); }}>← Back</button>}
-    </div>}
-  </FlowDialog>;
+
+  return (
+    <FlowDialog
+      immersive
+      title={done ? "Registration Submitted" : event.title}
+      onClose={() => {
+        if (!busy && !uploading) onClose();
+      }}
+    >
+      {done ? (
+        <div className="rounded-3xl border border-amber-300/25 bg-amber-300/[0.05] p-6 sm:p-8 text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-300/35 bg-amber-300/15 text-amber-300">
+            <Clock3 size={30} />
+          </div>
+          <h3 className="font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+            We are verifying your payment.
+          </h3>
+          <p className="mx-auto max-w-lg text-sm leading-relaxed text-slate-300">
+            Your <strong className="text-white">{event.title}</strong> entry has been submitted.
+            Your day pass and ticket code will unlock inside{" "}
+            <strong className="text-cyan-200">My Account</strong> once the organising team verifies your payment and college ID.
+          </p>
+          <button type="button" className={flowButton} onClick={onClose}>
+            Done
+          </button>
+        </div>
+      ) : !user ? (
+        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 text-center space-y-5">
+          <p className="text-sm leading-relaxed text-slate-300">
+            Sign in once to reuse your verified college profile across all ENIGMA 2.0 events.
+          </p>
+          <button
+            type="button"
+            className={flowButton}
+            onClick={() => {
+              sessionStorage.setItem("enigma-registration-event", eventId);
+              onClose();
+              onOpenAuth?.();
+            }}
+          >
+            <span>Sign in to continue</span>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* 3-Step Segmented Stepper */}
+          <ol aria-label="Registration steps" className="eg-registration-steps">
+            {["Your entry", "Payment", "Confirm"].map((label, i) => (
+              <li
+                key={label}
+                aria-current={step === i + 1 ? "step" : undefined}
+                data-active={step === i + 1}
+                data-complete={step > i + 1}
+              >
+                <span>{step > i + 1 ? <CheckCircle2 size={16} /> : `0${i + 1}`}</span>
+                <div>
+                  <small>STEP {i + 1}</small>
+                  <strong>{label}</strong>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div
+            key={step}
+            ref={stageRef}
+            tabIndex={-1}
+            aria-label={`Registration step ${step}`}
+            className="eg-registration-stage outline-none"
+          >
+            {step === 1 && (
+              <>
+                {/* Sleek Interactive Event Selector */}
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-mono uppercase tracking-wider text-slate-400">
+                    Choose your event
+                  </label>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {COMPETITIONS.map((item) => {
+                      const active = item.id === eventId;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => selectCompetition(item.id)}
+                          className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
+                            active
+                              ? "border-cyan-300/60 bg-cyan-300/10 shadow-[0_0_24px_rgba(34,211,238,0.14)]"
+                              : "border-white/10 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.05]"
+                          }`}
+                        >
+                          <div>
+                            <p
+                              className={`text-sm font-semibold ${
+                                active ? "text-white" : "text-slate-200"
+                              }`}
+                            >
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 text-[11px] font-mono text-slate-400">
+                              {item.min === 1 && item.max === 1
+                                ? "Solo"
+                                : item.min > 1
+                                  ? `Team · ${item.min}–${item.max} members`
+                                  : `Solo or Team · 1–${item.max}`}
+                            </p>
+                          </div>
+                          <span
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                              active
+                                ? "border-cyan-300 bg-cyan-300 text-slate-950"
+                                : "border-white/20"
+                            }`}
+                          >
+                            {active && <Check size={12} strokeWidth={3} />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {existing && existing.status !== "rejected" ? (
+                  <p className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
+                    This event is already submitted. Check <strong>My Account</strong> for its latest status.
+                  </p>
+                ) : (
+                  <>
+                    {existing?.status === "rejected" && (
+                      <p className="rounded-2xl border border-rose-300/30 bg-rose-300/10 p-4 text-sm text-rose-100">
+                        <strong>Correction requested:</strong> {existing.review_note}. You may
+                        update and resubmit here without paying again unless requested.
+                      </p>
+                    )}
+
+                    {/* Structured Verified Profile Card */}
+                    <section className="rounded-2xl border border-white/10 bg-[#0b1526]/90 p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+                          <ShieldCheck size={17} className="text-cyan-300" />
+                          <span>Leader Profile</span>
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={completeProfile}
+                          className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-300/20 transition-colors cursor-pointer"
+                        >
+                          Edit profile
+                        </button>
+                      </div>
+
+                      <dl className="grid grid-cols-1 gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 text-xs sm:grid-cols-2">
+                        <div>
+                          <dt className="text-slate-500">Full Name</dt>
+                          <dd className="mt-0.5 font-medium text-white">{user.name}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-500">Verified Email</dt>
+                          <dd className="mt-0.5 truncate font-medium text-slate-200">
+                            {user.email}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-500">Phone</dt>
+                          <dd className="mt-0.5 font-mono text-slate-200">
+                            {user.phone || "Missing"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-500">College &amp; Course</dt>
+                          <dd className="mt-0.5 text-slate-200">
+                            {user.college || "Missing"} · {user.course || "Missing"}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="text-slate-400">College ID Card</span>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
+                            user.hasIdCard
+                              ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                              : "border border-amber-400/30 bg-amber-400/10 text-amber-200"
+                          }`}
+                        >
+                          {user.hasIdCard ? "Uploaded & Attached" : "Required before continuing"}
+                        </span>
+                      </div>
+
+                      {!ready && (
+                        <div
+                          role="alert"
+                          className="rounded-2xl border border-cyan-300/45 bg-cyan-300/10 p-4 space-y-3"
+                        >
+                          <div>
+                            <h4 className="text-sm font-semibold text-white">
+                              Complete your profile to register
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                              Add your phone, college, course, and college ID once so all event forms auto-fill.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className={flowButton + " w-full"}
+                            onClick={completeProfile}
+                          >
+                            <span>Complete my profile</span>
+                            <ArrowRight size={15} />
+                          </button>
+                        </div>
+                      )}
+
+                      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-xs text-slate-200 hover:border-white/25 transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={confirmed}
+                          onChange={(e) => setConfirmed(e.target.checked)}
+                        />
+                        <span>I checked my profile details and confirm they are accurate.</span>
+                      </label>
+                    </section>
+
+                    {/* Team & Teammates */}
+                    {event.max > 1 && (
+                      <div className="rounded-2xl border border-white/10 bg-[#0b1526]/90 p-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                            <Users size={16} className="text-cyan-300" />
+                            <span>Team &amp; Teammates</span>
+                          </div>
+                          <span className="text-xs font-mono text-slate-400">
+                            {members.length + 1} / {event.max} members
+                          </span>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-slate-400">
+                          {event.min > 1
+                            ? `Team of ${event.min}–${event.max} members required (you are included as team leader).`
+                            : `Enter solo or as a team of up to ${event.max} members (you are included as leader).`}
+                        </p>
+
+                        <label className="block text-xs text-slate-300">
+                          <span>
+                            Team Name {members.length === 0 && event.min === 1 && "(only if adding teammates)"}
+                          </span>
+                          <input
+                            className={flowField + " mt-1.5"}
+                            placeholder="e.g. Cipher Crew"
+                            value={teamName}
+                            maxLength={80}
+                            onChange={(e) => setTeamName(e.target.value)}
+                          />
+                        </label>
+
+                        {members.map((m, i) => (
+                          <fieldset
+                            key={i}
+                            className="space-y-3 rounded-2xl border border-white/10 bg-[#070f1d] p-4"
+                          >
+                            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                              <span className="font-mono text-xs font-semibold text-cyan-200">
+                                Teammate {i + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setMembers(members.filter((_, j) => j !== i))}
+                                className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-400/10 px-2.5 py-1 text-[11px] text-rose-200 hover:bg-rose-400/20 cursor-pointer"
+                              >
+                                <Trash2 size={12} />
+                                <span>Remove</span>
+                              </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                              {(["name", "email", "phone", "college"] as const).map((field) => (
+                                <label key={field} className="block text-xs capitalize text-slate-300">
+                                  <span>{field}</span>
+                                  <input
+                                    type={
+                                      field === "email"
+                                        ? "email"
+                                        : field === "phone"
+                                          ? "tel"
+                                          : "text"
+                                    }
+                                    className={flowField + " mt-1"}
+                                    maxLength={
+                                      field === "name"
+                                        ? 160
+                                        : field === "email"
+                                          ? 254
+                                          : field === "phone"
+                                            ? 16
+                                            : 200
+                                    }
+                                    placeholder={field === "phone" ? "+919876543210" : undefined}
+                                    value={m[field]}
+                                    onChange={(e) =>
+                                      setMembers(
+                                        members.map((v, j) =>
+                                          j === i ? { ...v, [field]: e.target.value } : v
+                                        )
+                                      )
+                                    }
+                                  />
+                                </label>
+                              ))}
+                            </div>
+                            <p className="text-[11px] text-slate-500">
+                              Each teammate unlocks their own verified day pass upon payment approval.
+                            </p>
+                          </fieldset>
+                        ))}
+
+                        {members.length < event.max - 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setMembers([
+                                ...members,
+                                { name: "", email: "", phone: "", college: user.college },
+                              ])
+                            }
+                            className="inline-flex items-center gap-2 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 transition-colors cursor-pointer"
+                          >
+                            <Plus size={14} />
+                            <span>Add teammate</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Checkout Summary Footer */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0b1526] p-4 sm:p-5">
+                      <div>
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                          Total Entry Fee
+                        </span>
+                        <div className="mt-0.5 flex items-baseline gap-2">
+                          <strong className="font-[family-name:var(--font-orbitron)] text-2xl font-black text-white">
+                            ₹{amount}
+                          </strong>
+                          <span className="text-xs text-slate-400">
+                            {members.length ? `for ${members.length + 1} members` : "single registration"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={flowButton}
+                        disabled={!ready || !settings?.enabled || !settings.events.includes(eventId)}
+                        onClick={() => {
+                          if (validateDetails()) {
+                            setStep(2);
+                            setPaid(false);
+                          }
+                        }}
+                      >
+                        <span>Continue to payment</span>
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+
+                    {settings && (!settings.enabled || !settings.events.includes(eventId)) && (
+                      <p className="text-xs font-medium text-amber-200">
+                        Registration for this event is currently closed.
+                      </p>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <div>
+                  <h3 className="font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    Complete Your UPI Payment
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                    {members.length
+                      ? `${members.length + 1} participants · ₹${amount} for your whole team`
+                      : `Solo entry · ₹${amount}`}{" "}
+                    · Save your payment screenshot and UTR number.
+                  </p>
+                </div>
+
+                <div className="eg-payment-grid">
+                  {settings?.qrUrl && (
+                    <div className="space-y-2 text-center">
+                      <div className="eg-payment-qr">
+                        <img
+                          src={settings.qrUrl}
+                          alt="Official Enigma payment QR"
+                          className="w-full"
+                        />
+                      </div>
+                      <span className="block text-[11px] font-mono text-slate-400">
+                        Scan with any UPI app
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="eg-payment-details">
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                        Payee Name
+                      </span>
+                      <strong className="mt-1 block text-sm font-semibold text-white">
+                        {settings?.payee}
+                      </strong>
+                    </div>
+
+                    <div className="rounded-xl border border-cyan-300/20 bg-cyan-950/25 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                          Official UPI ID
+                        </span>
+                        {settings?.upiId && (
+                          <button
+                            type="button"
+                            onClick={copyUpi}
+                            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] text-white hover:bg-white/20 cursor-pointer"
+                          >
+                            {copiedUpi ? (
+                              <>
+                                <Check size={11} className="text-emerald-300" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={11} />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                      <strong className="mt-1 block break-all font-mono text-sm text-cyan-200">
+                        {settings?.upiId}
+                      </strong>
+                    </div>
+
+                    {settings?.upiId && (
+                      <a
+                        className={flowButton}
+                        href={`upi://pay?pa=${encodeURIComponent(
+                          settings.upiId
+                        )}&pn=${encodeURIComponent(settings.payee)}&am=${amount}&cu=INR&tn=${encodeURIComponent(
+                          event.title
+                        )}`}
+                      >
+                        <span>Pay ₹{amount} in UPI app</span>
+                        <ArrowRight size={15} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+                  <span>Verify payee name before confirming transfer.</span>
+                  <button
+                    type="button"
+                    className="text-cyan-200 underline underline-offset-4 hover:text-white cursor-pointer"
+                    onClick={() => void loadSettings()}
+                  >
+                    Refresh QR
+                  </button>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.03] p-4 text-sm text-slate-200 hover:border-cyan-300/40 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={paid}
+                    onChange={(e) => setPaid(e.target.checked)}
+                  />
+                  <span>I have completed the ₹{amount} payment and saved the screenshot.</span>
+                </label>
+
+                <button
+                  type="button"
+                  className={flowButton + " w-full"}
+                  disabled={!paid}
+                  onClick={() => setStep(3)}
+                >
+                  <span>Continue to upload receipt</span>
+                  <ArrowRight size={15} />
+                </button>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <div>
+                  <h3 className="font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    Upload Payment Receipt &amp; UTR
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                    {event.title} · ₹{amount}. Ensure the amount and UTR / reference number are clearly visible.
+                  </p>
+                </div>
+
+                <DocumentUpload
+                  kind="receipt"
+                  label="Payment screenshot"
+                  uploaded={Boolean(receipt)}
+                  uploadedPath={receipt}
+                  onBusyChange={setUploading}
+                  onUploaded={setReceipt}
+                />
+
+                <label className="block text-xs text-slate-300">
+                  <span>Transaction reference / UTR (numeric digits)</span>
+                  <input
+                    className={flowField + " mt-1.5 font-mono tracking-wider"}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6,50}"
+                    autoComplete="off"
+                    maxLength={50}
+                    value={reference}
+                    onChange={(e) => setReference(e.target.value.replace(/\D/g, ""))}
+                    placeholder="e.g. 432198765432"
+                  />
+                </label>
+
+                <p className="text-xs text-slate-400">
+                  By submitting, you confirm these payment details are accurate and agree to the{" "}
+                  <a
+                    className="text-cyan-200 underline underline-offset-4"
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    event terms
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    className="text-cyan-200 underline underline-offset-4"
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    privacy policy
+                  </a>
+                  .
+                </p>
+
+                <button
+                  type="button"
+                  className={flowButton + " w-full"}
+                  disabled={busy || uploading || !receipt || !reference.trim()}
+                  onClick={() => void submit()}
+                >
+                  <span>
+                    {busy
+                      ? "Submitting…"
+                      : uploading
+                        ? "Uploading screenshot…"
+                        : "Submit registration"}
+                  </span>
+                  <CheckCircle2 size={16} />
+                </button>
+              </>
+            )}
+          </div>
+
+          {!settings && (
+            <button
+              type="button"
+              className="rounded-xl border border-cyan-300/30 px-4 py-3 text-xs font-medium text-cyan-200 cursor-pointer"
+              onClick={() => void loadSettings()}
+            >
+              Reload payment instructions
+            </button>
+          )}
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-2xl border border-rose-400/30 bg-rose-400/10 p-3.5 text-sm text-rose-200"
+            >
+              {error}
+            </p>
+          )}
+
+          {step > 1 && (
+            <button
+              type="button"
+              className="text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
+              disabled={busy || uploading}
+              onClick={() => {
+                setStep(step - 1);
+                setError("");
+              }}
+            >
+              ← Back to previous step
+            </button>
+          )}
+        </div>
+      )}
+    </FlowDialog>
+  );
 }

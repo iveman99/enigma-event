@@ -1,14 +1,79 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, PlayCircle, Trophy, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  MapPin,
+  Phone,
+  PlayCircle,
+  Sparkles,
+  Trophy,
+  Users,
+} from "lucide-react";
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
 import PartnerVideoPlayer from "@/components/enigma2/PartnerVideoPlayer";
-import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
+import { ENIGMA2_EVENTS, type Enigma2Event } from "@/lib/enigma2Data";
 
 const events = ENIGMA2_EVENTS.slice(0, 4);
+
+const ACCENT_THEMES: Record<
+  Enigma2Event["accentColor"],
+  {
+    pill: string;
+    gradientText: string;
+    glow: string;
+    iconBox: string;
+    bar: string;
+    ruleBadge: string;
+  }
+> = {
+  cyan: {
+    pill: "border-cyan-400/35 bg-cyan-950/45 text-cyan-200",
+    gradientText: "from-cyan-200 via-sky-300 to-amber-200",
+    glow: "rgba(34,211,238,0.18)",
+    iconBox: "border-cyan-400/30 bg-cyan-400/10 text-cyan-300",
+    bar: "from-cyan-400 to-sky-300",
+    ruleBadge: "border-cyan-400/30 bg-cyan-400/10 text-cyan-200",
+  },
+  magenta: {
+    pill: "border-fuchsia-400/35 bg-fuchsia-950/45 text-fuchsia-200",
+    gradientText: "from-fuchsia-200 via-pink-300 to-amber-200",
+    glow: "rgba(217,70,239,0.18)",
+    iconBox: "border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-300",
+    bar: "from-fuchsia-400 to-pink-300",
+    ruleBadge: "border-fuchsia-400/30 bg-fuchsia-400/10 text-fuchsia-200",
+  },
+  violet: {
+    pill: "border-violet-400/35 bg-violet-950/45 text-violet-200",
+    gradientText: "from-violet-200 via-purple-300 to-cyan-200",
+    glow: "rgba(139,92,246,0.2)",
+    iconBox: "border-violet-400/30 bg-violet-400/10 text-violet-300",
+    bar: "from-violet-400 to-purple-300",
+    ruleBadge: "border-violet-400/30 bg-violet-400/10 text-violet-200",
+  },
+  green: {
+    pill: "border-emerald-400/35 bg-emerald-950/45 text-emerald-200",
+    gradientText: "from-emerald-200 via-teal-300 to-amber-200",
+    glow: "rgba(16,185,129,0.18)",
+    iconBox: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
+    bar: "from-emerald-400 to-teal-300",
+    ruleBadge: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+  },
+  blue: {
+    pill: "border-sky-400/35 bg-sky-950/45 text-sky-200",
+    gradientText: "from-sky-200 via-cyan-300 to-amber-200",
+    glow: "rgba(56,189,248,0.18)",
+    iconBox: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+    bar: "from-sky-400 to-cyan-300",
+    ruleBadge: "border-sky-400/30 bg-sky-400/10 text-sky-200",
+  },
+};
 
 export function generateStaticParams() {
   return events.map((event) => ({ eventId: event.id }));
@@ -38,252 +103,425 @@ export default async function Page({
   if (!event) notFound();
   const track = events.indexOf(event) + 1;
   const totalMarks = event.judgingCriteria?.reduce((sum, item) => sum + item.marks, 0) ?? 100;
+  const theme = ACCENT_THEMES[event.accentColor] || ACCENT_THEMES.cyan;
+
+  const teamLabel =
+    event.minTeamSize === event.maxTeamSize
+      ? `${event.badge} (${event.minTeamSize})`
+      : `${event.badge} (${event.minTeamSize}–${event.maxTeamSize} members)`;
 
   return (
     <ExperienceFrame>
-      <Link href="/#events" className="text-xs text-slate-400 hover:text-cyan-200">
-        ← Back to events
-      </Link>
-
-      <section className="grid items-center gap-6 py-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-10">
-        <div>
-          <p className="text-[10px] uppercase tracking-[.3em] text-cyan-200">
-            Challenge 0{track} / {event.category}
-          </p>
-          <h1 className="mt-5 max-w-2xl font-[family-name:var(--font-orbitron)] text-4xl font-black leading-[1.12] tracking-tight sm:text-5xl xl:text-6xl">
-            {event.title}
-          </h1>
-          {event.tagline && (
-            <p className="mt-3 text-sm font-medium tracking-wide text-cyan-200/90">
-              {event.tagline}
-            </p>
-          )}
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300">
-            {event.fullDescription}
-          </p>
-          <a
-            href="#registration"
-            className="mt-7 inline-flex items-center gap-3 text-sm font-medium text-cyan-200 hover:text-white transition-colors"
+      <div className="relative space-y-10">
+        {/* Top Back Pill */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/#events"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-slate-300 hover:border-cyan-300/40 hover:text-white transition-all"
           >
-            Join the challenge
-            <ArrowUpRight size={17} />
-          </a>
+            <ArrowLeft size={13} />
+            <span>Back to events</span>
+          </Link>
+
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono uppercase tracking-[0.2em] ${theme.pill}`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            Challenge 0{track} · {event.category}
+          </span>
         </div>
-        <EventArtwork eventId={event.id} />
-      </section>
 
-      <dl className="grid grid-cols-2 gap-5 border-y border-white/15 py-6 md:grid-cols-4">
-        {[
-          { label: "Date & Time", value: event.date, Icon: CalendarDays },
-          { label: "Duration", value: event.duration || event.schedule, Icon: Clock3 },
-          {
-            label: "Participation",
-            value:
-              event.minTeamSize === event.maxTeamSize
-                ? `${event.badge} (${event.minTeamSize})`
-                : `${event.badge} (${event.minTeamSize}–${event.maxTeamSize} members)`,
-            Icon: Users,
-          },
-          { label: "Prize pool", value: event.prizePool, Icon: Trophy },
-        ].map(({ label, value, Icon }) => (
-          <div key={label}>
-            <dt className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-slate-400">
-              <Icon size={13} />
-              {label}
-            </dt>
-            <dd className="mt-2 text-sm font-medium text-white">{value}</dd>
+        {/* Hero Section */}
+        <section className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          <div className="space-y-5">
+            <h1 className="font-[family-name:var(--font-orbitron)] text-3xl font-black leading-[1.12] tracking-tight sm:text-5xl xl:text-[3.4rem]">
+              <span className={`text-transparent bg-clip-text bg-gradient-to-r ${theme.gradientText}`}>
+                {event.title}
+              </span>
+            </h1>
+
+            {event.tagline && (
+              <p className="border-l-2 border-cyan-300/60 pl-4 text-sm font-medium tracking-wide text-slate-200 sm:text-base">
+                {event.tagline}
+              </p>
+            )}
+
+            <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base sm:leading-7">
+              {event.fullDescription}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href="#registration"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-6 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_30px_rgba(34,211,238,0.35)] hover:brightness-105 transition-all hover:scale-[1.02]"
+              >
+                <span>Register Now · {event.fee}</span>
+                <ArrowUpRight size={15} />
+              </a>
+              <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-200">
+                Prize Pool: {event.prizePool}
+              </span>
+            </div>
           </div>
-        ))}
-      </dl>
 
-      <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-12">
-          {/* Event Video Explanation (Live player or placeholder until uploaded) */}
-          <section>
-            <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Video Walkthrough</p>
-            <h2 className="mt-2 text-2xl font-semibold">Event Explanation</h2>
-            <div className="mt-5">
+          <EventArtwork eventId={event.id} />
+        </section>
+
+        {/* 4-Card Bento Key Specs */}
+        <dl className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+          {[
+            { label: "Date & Time", value: event.date, Icon: CalendarDays },
+            { label: "Duration", value: event.duration || event.schedule, Icon: Clock3 },
+            { label: "Team Size", value: teamLabel, Icon: Users },
+            { label: "Prize Pool", value: event.prizePool, Icon: Trophy },
+          ].map(({ label, value, Icon }) => (
+            <div
+              key={label}
+              style={{ boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.08)" }}
+              className="rounded-2xl border border-white/10 bg-[#08101f]/90 p-4 sm:p-5 backdrop-blur-xl"
+            >
+              <dt className="flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400">
+                <span className={`rounded-lg border p-1.5 ${theme.iconBox}`}>
+                  <Icon size={14} />
+                </span>
+                <span>{label}</span>
+              </dt>
+              <dd className="mt-3 font-[family-name:var(--font-orbitron)] text-sm font-bold text-white sm:text-base">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* Main 2-Column Content + Sticky Registration */}
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-10">
+            {/* Event Video Walkthrough */}
+            <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                    Video Walkthrough
+                  </p>
+                  <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    Event Explanation
+                  </h2>
+                </div>
+                {event.videoUrl && (
+                  <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-medium text-emerald-200">
+                    Video Available
+                  </span>
+                )}
+              </div>
+
               {event.videoUrl ? (
                 <PartnerVideoPlayer src={event.videoUrl} />
               ) : (
-                <div className="relative flex aspect-video w-full flex-col items-center justify-center rounded-3xl border border-dashed border-cyan-300/25 bg-[#081220]/70 p-6 text-center">
-                  <div className="rounded-full border border-cyan-300/30 bg-cyan-950/40 p-4 text-cyan-300">
+                <div className="relative flex aspect-video w-full flex-col items-center justify-center rounded-2xl border border-dashed border-cyan-300/25 bg-[#050b16] p-6 text-center">
+                  <div className="rounded-2xl border border-cyan-300/25 bg-cyan-950/40 p-4 text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.15)]">
                     <PlayCircle size={32} strokeWidth={1.5} />
                   </div>
                   <p className="mt-4 font-[family-name:var(--font-orbitron)] text-sm font-bold tracking-wide text-white">
                     Video Explanation Coming Soon
                   </p>
-                  <p className="mt-1.5 max-w-md text-xs text-slate-400">
-                    A short briefing video explaining the rules, rounds, and winning strategy for {event.title} will be added here shortly.
+                  <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+                    A short briefing video explaining the rules, rounds, and winning strategy for {event.title} will be uploaded here soon.
                   </p>
                 </div>
               )}
-            </div>
-          </section>
-
-          {/* Prize Breakdown (when specified) */}
-          {event.prizeBreakdown && event.prizeBreakdown.length > 0 && (
-            <section>
-              <p className="text-[10px] uppercase tracking-[.25em] text-amber-300">Rewards</p>
-              <h2 className="mt-2 text-2xl font-semibold">Prize Pool Breakdown ({event.prizePool})</h2>
-              <div className="mt-5 grid grid-cols-3 gap-3">
-                {event.prizeBreakdown.map((tier) => (
-                  <div
-                    key={tier.position}
-                    className="rounded-2xl border border-white/15 bg-white/[0.03] px-4 py-4 text-center"
-                  >
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                      {tier.position}
-                    </p>
-                    <p className="mt-1.5 font-[family-name:var(--font-orbitron)] text-lg sm:text-2xl font-bold text-amber-300">
-                      {tier.amount}
-                    </p>
-                  </div>
-                ))}
-              </div>
             </section>
-          )}
 
-          {/* Rules */}
-          <section>
-            <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Before you enter</p>
-            <h2 className="mt-3 text-3xl font-semibold">Rules &amp; Guidelines.</h2>
-            <ol className="mt-6 divide-y divide-white/10">
-              {event.rules.map((rule, i) => (
-                <li key={rule} className="flex gap-5 py-5">
-                  <span className="pt-1 font-mono text-[11px] text-cyan-200/60">0{i + 1}</span>
-                  <p className="text-sm leading-7 text-slate-300">{rule}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
+            {/* Prize Pool Podium Breakdown */}
+            {event.prizeBreakdown && event.prizeBreakdown.length > 0 && (
+              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-300">
+                      Rewards Breakdown
+                    </p>
+                    <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                      Prize Pool ({event.prizePool})
+                    </h2>
+                  </div>
+                  <Trophy size={22} className="text-amber-300" />
+                </div>
 
-          {/* Extra Participant Information */}
-          {event.participantNotes && event.participantNotes.length > 0 && (
-            <section>
-              <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Event Day Notes</p>
-              <h2 className="mt-2 text-2xl font-semibold">What to expect.</h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {event.participantNotes.map((note) => (
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                  {event.prizeBreakdown.map((tier, idx) => {
+                    const podiumStyle =
+                      idx === 0
+                        ? "border-amber-400/45 bg-gradient-to-b from-amber-400/15 to-amber-500/[0.03] shadow-[0_0_35px_rgba(251,191,36,0.12)]"
+                        : idx === 1
+                          ? "border-cyan-300/35 bg-gradient-to-b from-cyan-400/10 to-white/[0.02]"
+                          : "border-white/15 bg-white/[0.03]";
+                    const amountColor =
+                      idx === 0
+                        ? "text-amber-300"
+                        : idx === 1
+                          ? "text-cyan-200"
+                          : "text-slate-100";
+
+                    return (
+                      <div
+                        key={tier.position}
+                        className={`rounded-2xl border px-4 py-5 text-center ${podiumStyle}`}
+                      >
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                          {tier.position}
+                        </p>
+                        <p
+                          className={`mt-2 font-[family-name:var(--font-orbitron)] text-2xl font-black ${amountColor}`}
+                        >
+                          {tier.amount}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Rules & Guidelines */}
+            <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                  Competition Rules
+                </p>
+                <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                  Rules &amp; Guidelines
+                </h2>
+              </div>
+
+              <ol className="space-y-3">
+                {event.rules.map((rule, i) => (
                   <li
-                    key={note}
-                    className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-slate-300"
+                    key={rule}
+                    className="flex items-start gap-4 rounded-2xl border border-white/[0.08] bg-[#0a1325]/90 p-4 hover:border-white/20 transition-colors"
                   >
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-cyan-300" />
-                    <span>{note}</span>
+                    <span
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold ${theme.ruleBadge}`}
+                    >
+                      0{i + 1}
+                    </span>
+                    <p className="text-sm leading-relaxed text-slate-200">{rule}</p>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </section>
-          )}
 
-          {/* Judging Criteria & Winner Basis */}
-          {event.judgingCriteria && event.judgingCriteria.length > 0 && (
-            <section>
-              <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Scoring System</p>
-              <h2 className="mt-2 text-2xl font-semibold">Judging Criteria ({totalMarks} Marks)</h2>
-              <div className="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.03]">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-white/10 bg-white/[0.04] text-xs font-mono uppercase tracking-wider text-slate-400">
-                    <tr>
-                      <th className="px-5 py-3">Criterion</th>
-                      <th className="px-5 py-3 text-right">Marks</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/10">
+            {/* Event Day Notes / Award Categories */}
+            {event.participantNotes && event.participantNotes.length > 0 && (
+              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-4">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                    Highlights &amp; Notes
+                  </p>
+                  <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    What to Expect
+                  </h2>
+                </div>
+
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {event.participantNotes.map((note) => (
+                    <li
+                      key={note}
+                      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0a1325]/90 p-4 text-sm leading-relaxed text-slate-200"
+                    >
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-300" />
+                      <span>{note}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* Judging Criteria With Visual Score Bars */}
+            {(event.judgingCriteria?.length || event.winnerBasis) && (
+              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                      Evaluation &amp; Scoring
+                    </p>
+                    <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                      {event.judgingCriteria?.length
+                        ? `Judging Criteria (${totalMarks} Marks)`
+                        : "Winner Selection"}
+                    </h2>
+                  </div>
+                  {event.judgingCriteria?.length ? (
+                    <span className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-200">
+                      Total: {totalMarks} pts
+                    </span>
+                  ) : null}
+                </div>
+
+                {event.judgingCriteria && event.judgingCriteria.length > 0 && (
+                  <div className="space-y-3">
                     {event.judgingCriteria.map((row) => (
-                      <tr key={row.criterion}>
-                        <td className="px-5 py-3.5 text-slate-200">{row.criterion}</td>
-                        <td className="px-5 py-3.5 text-right font-mono font-semibold text-cyan-200">
-                          {row.marks}
-                        </td>
-                      </tr>
+                      <div
+                        key={row.criterion}
+                        className="rounded-2xl border border-white/10 bg-[#0a1325]/90 p-4 space-y-2.5"
+                      >
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <span className="font-medium text-white">{row.criterion}</span>
+                          <span className="shrink-0 font-mono text-xs font-bold text-cyan-200">
+                            {row.marks} marks
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={`h-full rounded-full bg-gradient-to-r ${theme.bar}`}
+                            style={{ width: `${Math.min((row.marks / totalMarks) * 100, 100)}%` }}
+                          />
+                        </div>
+                      </div>
                     ))}
-                    <tr className="bg-cyan-400/[0.07]">
-                      <td className="px-5 py-3.5 font-semibold text-white">Total Marks</td>
-                      <td className="px-5 py-3.5 text-right font-mono font-bold text-white">
-                        {totalMarks}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              {event.winnerBasis && (
-                <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                  <strong className="text-white">Winner selection:</strong> {event.winnerBasis}
-                </p>
-              )}
-            </section>
-          )}
+                  </div>
+                )}
 
-          {/* Event Flow */}
-          {event.eventFlow && event.eventFlow.length > 0 && (
-            <section>
-              <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Run of Show</p>
-              <h2 className="mt-2 text-2xl font-semibold">Event Flow ({event.duration || "3 Hours"})</h2>
-              <div className="mt-5 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.03]">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-white/10 bg-white/[0.04] text-xs font-mono uppercase tracking-wider text-slate-400">
-                    <tr>
-                      <th className="px-5 py-3">Activity</th>
-                      <th className="px-5 py-3 text-right">Duration</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/10">
-                    {event.eventFlow.map((step) => (
-                      <tr key={step.activity}>
-                        <td className="px-5 py-3.5 text-slate-200">{step.activity}</td>
-                        <td className="px-5 py-3.5 text-right font-mono text-cyan-200">
+                {event.winnerBasis && (
+                  <div className="flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-50">
+                    <Sparkles size={17} className="mt-0.5 shrink-0 text-amber-300" />
+                    <p>
+                      <strong className="text-amber-200">Winning Basis:</strong> {event.winnerBasis}
+                    </p>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Event Flow Timeline Stepper */}
+            {event.eventFlow && event.eventFlow.length > 0 && (
+              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                    Run of Show
+                  </p>
+                  <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    Event Flow ({event.duration || event.schedule})
+                  </h2>
+                </div>
+
+                <ol className="relative space-y-3 pl-4 before:absolute before:left-[19px] before:top-3 before:bottom-3 before:w-px before:bg-gradient-to-b before:from-cyan-400/60 before:via-sky-400/30 before:to-transparent">
+                  {event.eventFlow.map((step, idx) => (
+                    <li key={step.activity} className="relative flex items-center gap-4 pl-5">
+                      <span className="absolute left-0 flex h-2.5 w-2.5 items-center justify-center rounded-full border border-cyan-300 bg-[#070f1d] shadow-[0_0_10px_rgba(34,211,238,0.6)]" />
+                      <div className="flex flex-1 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0a1325]/90 px-4 py-3.5">
+                        <span className="text-sm font-medium text-white">
+                          <span className="mr-2 font-mono text-xs text-slate-400">
+                            0{idx + 1}.
+                          </span>
+                          {step.activity}
+                        </span>
+                        <span className="rounded-full border border-cyan-300/25 bg-cyan-950/50 px-3 py-1 font-mono text-xs font-semibold text-cyan-200">
                           {step.duration}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {/* Coordinators */}
+            <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-4">
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                  Event Support
+                </p>
+                <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                  Questions? Talk to the Team.
+                </h2>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {event.coordinators.map((person) => (
+                  <a
+                    key={person.name}
+                    href={`tel:${person.phone.replace(/\s/g, "")}`}
+                    className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0a1325]/90 p-4 hover:border-cyan-300/45 hover:bg-[#0d182f] transition-all"
+                  >
+                    <div>
+                      <p className="font-semibold text-white group-hover:text-cyan-100 transition-colors">
+                        {person.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-400">{person.role}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/30 bg-cyan-950/40 px-3 py-1.5 font-mono text-xs text-cyan-200 group-hover:border-cyan-300/60">
+                      <Phone size={12} />
+                      <span>{person.phone}</span>
+                    </span>
+                  </a>
+                ))}
               </div>
             </section>
-          )}
-
-          {/* Coordinators */}
-          <section>
-            <h2 className="text-xl font-semibold">Questions? Talk to the team.</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {event.coordinators.map((person) => (
-                <a
-                  key={person.name}
-                  href={`tel:${person.phone.replace(/\s/g, "")}`}
-                  className="group border-l border-white/20 py-1 pl-5 transition hover:border-cyan-200"
-                >
-                  <p className="font-medium text-white">{person.name}</p>
-                  <p className="mt-1 text-xs text-slate-400">{person.role}</p>
-                  <p className="mt-3 text-sm text-cyan-200">{person.phone} ↗</p>
-                </a>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <aside
-          id="registration"
-          className="scroll-mt-6 rounded-3xl border border-cyan-200/20 bg-[#0d2031]/85 p-7 shadow-2xl backdrop-blur-xl lg:sticky lg:top-8"
-        >
-          <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Event entry</p>
-          <h2 className="mt-4 text-3xl font-semibold">{event.fee}</h2>
-          <p className="mt-2 text-xs leading-6 text-slate-400">
-            {event.feeNote ||
-              (event.badge === "Team"
-                ? "One registration and payment per team."
-                : event.badge === "Solo"
-                  ? "One registration per participant."
-                  : `Enter solo or with a team of up to ${event.maxTeamSize}.`)}
-          </p>
-          <div className="mt-6">
-            <EventRegistrationEntry eventId={event.id} title={event.title} />
           </div>
-          <p className="mt-6 border-t border-white/10 pt-5 text-xs leading-6 text-slate-400">
-            {event.venue}
-          </p>
-        </aside>
+
+          {/* Sticky Luxury Checkout Card */}
+          <aside
+            id="registration"
+            className="scroll-mt-24 relative rounded-[28px] p-[1.5px] overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.75)] lg:sticky lg:top-24"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(145deg, rgba(125,211,252,0.55), rgba(56,189,248,0.12) 45%, rgba(251,191,36,0.45))",
+              }}
+            />
+
+            <div
+              style={{ boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.22)" }}
+              className="relative rounded-[26.5px] bg-[#08101f]/96 p-6 sm:p-7 backdrop-blur-2xl"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
+                  Official Entry
+                </span>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-200">
+                  UPI Verified Pass
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="font-[family-name:var(--font-orbitron)] text-4xl font-black text-white">
+                  {event.fee}
+                </span>
+              </div>
+
+              <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                {event.feeNote ||
+                  (event.badge === "Team"
+                    ? "One registration and payment per team."
+                    : event.badge === "Solo"
+                      ? "One registration per participant."
+                      : `Enter solo or with a team of up to ${event.maxTeamSize}.`)}
+              </p>
+
+              <div className="mt-5 space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-xs text-slate-300">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Team Size</span>
+                  <span className="font-medium text-white">{teamLabel}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Prize Pool</span>
+                  <span className="font-semibold text-amber-300">{event.prizePool}</span>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <EventRegistrationEntry eventId={event.id} title={event.title} />
+              </div>
+
+              <p className="mt-5 flex items-start gap-2 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400">
+                <MapPin size={14} className="mt-0.5 shrink-0 text-cyan-300" />
+                <span>{event.venue}</span>
+              </p>
+            </div>
+          </aside>
+        </div>
       </div>
     </ExperienceFrame>
   );
