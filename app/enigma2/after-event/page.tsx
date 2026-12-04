@@ -27,6 +27,6 @@ export default function AfterEventPage() {
         <span className="mt-5 inline-flex items-center gap-2 text-xs font-medium text-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-300" />Available after the event</span>
       </article>)}
     </div>
-    <Link href="/enigma2" className="mt-9 inline-flex rounded-full border border-cyan-200/30 px-5 py-3 text-sm text-cyan-100 transition hover:bg-cyan-200/10">Back to Enigma 2.0</Link>
+    <Link href="/" className="mt-9 inline-flex rounded-full border border-cyan-200/30 px-5 py-3 text-sm text-cyan-100 transition hover:bg-cyan-200/10">Back to Enigma 2.0</Link>
   </div></ExperienceFrame>;
 }

@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   // Route handlers own auth writes; refresh only on page requests to avoid
   // racing the callback's one-time PKCE code or an in-progress OTP request.
-  if (request.nextUrl.pathname.startsWith("/enigma2") && isAuthConfigured()) {
+  if ((request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/enigma2")) && isAuthConfigured()) {
     try {
       const { url, key } = getSupabaseConfig();
       const supabase = createServerClient(url, key, {
@@ -34,5 +34,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/backup", "/api/organiser", "/api/documents", "/api/registration-settings"],
+  matcher: ["/", "/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/backup", "/api/organiser", "/api/documents", "/api/registration-settings"],
 };

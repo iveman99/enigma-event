@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 export default function MemoriesPage() {
   return <main className="min-h-screen bg-[#04060b] text-white">
     <header className="relative z-10 mx-auto flex max-w-[1440px] items-center justify-between gap-5 border-b border-white/10 px-6 py-5 sm:px-10">
-      <Link href="/enigma2" className="flex items-center gap-3"><EnigmaBrand /></Link>
-      <Link href="/enigma2" className="rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300 transition hover:border-cyan-300/50 hover:text-white">← Back to Techfest</Link>
+      <Link href="/" className="flex items-center gap-3"><EnigmaBrand /></Link>
+      <Link href="/" className="rounded-full border border-white/15 px-4 py-2 text-xs text-slate-300 transition hover:border-cyan-300/50 hover:text-white">← Back to Techfest</Link>
     </header>
     <h1 className="sr-only">Enigma 1.0 photo and video gallery</h1>
     <Enigma2LegacyGallery fullGallery />
-    <footer className="border-t border-white/10 px-6 py-8 text-center text-xs leading-6 text-slate-500">Department of Computer Science · University of Mumbai<br /><Link href="/enigma2" className="text-cyan-200">Discover Enigma 2.0 · 16 January 2027</Link></footer>
+    <footer className="border-t border-white/10 px-6 py-8 text-center text-xs leading-6 text-slate-500">Department of Computer Science · University of Mumbai<br /><Link href="/" className="text-cyan-200">Discover Enigma 2.0 · 16 January 2027</Link></footer>
   </main>;
 }

@@ -1,42 +1,77 @@
-import TechBackground from "@/components/ui/TechBackground";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import Events from "@/components/sections/Events";
-import TheArcade from "@/components/sections/TheArcade";
+import "@/app/enigma2/typography.css";
+import type { Metadata } from "next";
+import Enigma2Landing from "@/components/enigma2/Enigma2Landing";
 
-import Registration from "@/components/sections/Registration";
-import Team from "@/components/sections/Team";
+const title = "ENIGMA 2.0 | UDCS Techfest 2027 | University of Mumbai";
+const description =
+  "Enigma 2.0 is the official Techfest of the Department of Computer Science, University of Mumbai. Explore coding, puzzles and esports on 16 January 2027.";
 
-const jsonLd = { "@context": "https://schema.org", "@type": "WebSite", name: "Enigma 2.0 | UDCS", alternateName: "Enigma UDCS", url: "https://www.enigmaudcs.in/" };
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: "https://www.enigmaudcs.in" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    title,
+    description,
+    url: "https://www.enigmaudcs.in",
+    siteName: "Enigma 2.0 | UDCS",
+    type: "website",
+    images: [
+      {
+        url: "/images/enigma-email-header-v3.jpg",
+        width: 1200,
+        height: 252,
+        alt: "Enigma 2.0 — University of Mumbai, Department of Computer Science",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/images/enigma-email-header-v3.jpg"],
+  },
+};
+
+const event = {
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: "Enigma 2.0 — UDCS Techfest 2027",
+  description,
+  startDate: "2027-01-16",
+  endDate: "2027-01-16",
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  url: "https://www.enigmaudcs.in",
+  image: "https://www.enigmaudcs.in/images/enigma-email-header-v3.jpg",
+  location: {
+    "@type": "Place",
+    name: "Department of Computer Science, University of Mumbai",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Vidyanagari, Kalina, Santacruz (East)",
+      addressLocality: "Mumbai",
+      addressRegion: "Maharashtra",
+      postalCode: "400098",
+      addressCountry: "IN",
+    },
+  },
+  organizer: {
+    "@type": "Organization",
+    name: "Department of Computer Science, University of Mumbai",
+    url: "https://www.enigmaudcs.in",
+  },
+};
 
 export default function Home() {
   return (
-    <main className="min-h-screen relative overflow-hidden text-foreground selection:bg-neon-cyan selection:text-black">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="relative z-10 mx-auto max-w-5xl px-6 py-12 text-center">
-        <h1 className="text-3xl font-bold">Enigma 2.0 — Official Techfest of UDCS</h1>
-        <p className="mt-4">Enigma 2.0 is the official Techfest of the Department of Computer Science, University of Mumbai. Join us on 16 January 2027 for coding challenges, campus puzzles and esports.</p>
-        <nav aria-label="Enigma 2.0" className="mt-6 flex flex-wrap justify-center gap-6"><a href="/enigma2">Explore Enigma 2.0</a><a href="/enigma2/about">About</a><a href="/enigma2#events">Events</a><a href="/enigma2/prize-pool">Prize Pool</a></nav>
-      </section>
-      <div data-nosnippet>
-      <TechBackground />
-      <Navbar />
-
-      <Hero />
-      <About />
-      <Events />
-      <TheArcade />
-
-      <Registration />
-      <Team />
-
-      {/* Visual Spacer */}
-      <div className="h-20" />
-
-      <Footer />
-      </div>
-    </main>
+    <div className="enigma2-type">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(event) }}
+      />
+      <Enigma2Landing />
+    </div>
   );
 }

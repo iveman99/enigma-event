@@ -147,7 +147,7 @@ describe("OAuth and legacy access", () => {
   });
   it("does not allow callback open redirects or cancelled sign-in", async () => {
     const response = await callback(new Request("http://localhost:3000/api/auth/callback?error=cancelled&next=https://attacker.example"));
-    expect(response.headers.get("location")).toBe("http://localhost:3000/enigma2?auth_error=oauth_failed");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/?auth_error=oauth_failed");
     expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
   });
   it("rejects invalid PKCE exchanges and accepts a verified session", async () => {

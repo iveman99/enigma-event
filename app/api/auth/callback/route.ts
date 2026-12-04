@@ -6,7 +6,7 @@ import { authRoute } from "@/lib/auth/http";
 export async function GET(request: Request) {
   return authRoute(async () => {
     // Never accept caller-controlled redirect destinations or Host headers.
-    const target = new URL("/enigma2", getAppOrigin());
+    const target = new URL("/", getAppOrigin());
     const params = new URL(request.url).searchParams;
     try {
       const code = params.get("code");

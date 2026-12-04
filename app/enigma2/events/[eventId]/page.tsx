@@ -40,7 +40,7 @@ export default async function Page({
 
   return (
     <ExperienceFrame>
-      <Link href="/enigma2#events" className="text-xs text-slate-400 hover:text-cyan-200">
+      <Link href="/#events" className="text-xs text-slate-400 hover:text-cyan-200">
         ← Back to events
       </Link>
 

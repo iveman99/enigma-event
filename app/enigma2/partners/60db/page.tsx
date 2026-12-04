@@ -69,7 +69,7 @@ export default function SixtyDbPartnerPage() {
 
         <div className="relative z-10 space-y-10">
           <Link
-            href="/enigma2#partners"
+            href="/#partners"
             className="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-cyan-200 transition-colors"
           >
             <ArrowLeft size={14} />
@@ -284,7 +284,7 @@ export default function SixtyDbPartnerPage() {
                 <ArrowUpRight size={13} className="text-cyan-300" />
               </a>
               <Link
-                href="/enigma2#events"
+                href="/#events"
                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 px-5 py-2 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-black hover:brightness-110 transition-all"
               >
                 <span>Register for ENIGMA 2.0</span>
