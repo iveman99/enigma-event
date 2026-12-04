@@ -39,30 +39,29 @@ const events = [
     },
     {
         id: "blind-dates",
-        title: "Blind Date with Code",
+        title: "Enigtron",
         day: "Day 1",
         date: "Mar 11",
         category: "Coding",
-        badge: "Solo",
+        badge: "Team",
         icon: Terminal,
         color: "text-neon-magenta",
-        description: "A solo coding challenge crafted to test your logic and problem-solving abilities.",
-        fullDescription: "A solo coding challenge crafted to test your logic and problem-solving abilities. Tackle carefully curated problems under strict time constraints. Speed, precision, and clarity of thought will determine the winner.",
+        description: "Four escalating technical challenges in 180 minutes—test your speed, logic, debugging, and web dev skills.",
+        fullDescription: "THE ULTIMATE 3-HOUR CODING GAUNTLET. Think Fast. Code Smart. Conquer the Levels across IT Quiz, Bug Bounty, Logic Codes, and Web Development.",
         rules: [
-            "Solo Entry Only.",
-            "Screen Will Remain Turned Off During the Challenge.",
-            "Three Progressive Rounds with Increasing Difficulty.",
-            "Syntax Errors Will Result in Score Deductions.",
-            "Duration: 90 Minutes."
+            "2 to 4 members per team; bring at least one working laptop.",
+            "Every level is time-bound and scored out of 100 marks.",
+            "External AI code-generation tools and plagiarism are strictly prohibited.",
+            "Duration: 3 Hours (180 Minutes)."
         ],
-        fee: "Free",
-        prizePool: "₹4,500",
+        fee: "₹149",
+        prizePool: "₹8,000",
         venue: "Department of Computer Science, University of Mumbai",
         venueMapLink: "https://maps.google.com?q=19.0684708,72.8603468&entry=gps&shh=CAE&lucs=,94297699,94231188,94280568,47071704,94218641,94282134,94286869,100796589&g_st=iw",
         registrationLink: "https://forms.gle/SgtEjoAUFM8pU5YEA",
         volunteers: [
-            { name: "Mahesh Khairnar", phone: "+91 75885 52573" },
-            { name: "Kunal Mahale", phone: "+91 93708 00040" }
+            { name: "Pranay Kokane", phone: "+91 88508 43581" },
+            { name: "Vivek Aghera", phone: "+91 93214 45584" }
         ]
     },
     {

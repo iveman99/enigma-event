@@ -98,7 +98,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-fuchsia-300 hover:text-white border-fuchsia-500/30 hover:border-fuchsia-400 bg-fuchsia-950/40",
           registerBtn: "bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white shadow-[0_0_20px_rgba(217,70,239,0.4)]",
           trackNumber: "TRACK 02",
-          summary: "Tackle 3 progressive algorithmic rounds with your monitor powered down. Pure syntax memory and cognitive recursion.",
+          summary: "Flagship 3-hour coding gauntlet: conquer IT Quiz, Bug Bounty, Logic Codes, and Web Development across 4 levels.",
         };
       case "decode-hunt":
         return {

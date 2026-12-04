@@ -95,7 +95,7 @@ export default function Enigma2AcrylicShowcase({
     {
       id: "blind-dates-cup",
       trackId: "blind-dates",
-      title: "Blind Date with Code",
+      title: "Enigtron",
       category: "Coding",
       x: 35,
       y: 52,
@@ -106,7 +106,7 @@ export default function Enigma2AcrylicShowcase({
       bodyColor: "#fdfbf7",
       patternType: "mountain",
       accentColor: "#cb5a30",
-      prize: "₹4,500",
+      prize: "₹8,000",
     },
     // 3. Right cup with acacia safari tree graphic
     {
@@ -498,7 +498,7 @@ export default function Enigma2AcrylicShowcase({
                                   className="text-[7px] font-mono font-bold uppercase tracking-tighter mt-1"
                                   style={{ color: cup.accentColor }}
                                 >
-                                  {cup.trackId === "blind-dates" ? "BLIND DATE" : "BGES"}
+                                  {cup.trackId === "blind-dates" ? "ENIGTRON" : "BGES"}
                                 </span>
                               </div>
                             )}
@@ -648,7 +648,7 @@ export default function Enigma2AcrylicShowcase({
             <div className="flex flex-wrap gap-1.5 justify-center lg:justify-start">
               {[
                 { id: "compile-vibes", label: "Prompt & Play", color: "text-cyan-300 border-cyan-500/40 bg-cyan-950/30" },
-                { id: "blind-dates", label: "Blind Date", color: "text-fuchsia-300 border-fuchsia-500/40 bg-fuchsia-950/30" },
+                { id: "blind-dates", label: "Enigtron", color: "text-fuchsia-300 border-fuchsia-500/40 bg-fuchsia-950/30" },
                 { id: "fifa-addicts", label: "BGES", color: "text-emerald-300 border-emerald-500/40 bg-emerald-950/30" },
                 { id: "decode-hunt", label: "The Last Key", color: "text-purple-300 border-purple-500/40 bg-purple-950/30" },
               ].map((trk) => (

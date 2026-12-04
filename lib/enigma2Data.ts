@@ -90,31 +90,47 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   },
   {
     id: "blind-dates",
-    title: "Blind Date with Code",
+    title: "Enigtron",
+    tagline: "THE ULTIMATE 3-HOUR CODING GAUNTLET — Think Fast. Code Smart. Conquer the Levels.",
     day: "16 Jan 2027",
     date: "16 January 2027",
+    duration: "3 Hours (180 min)",
     category: "Coding",
-    badge: "Solo",
-    fee: "₹99",
-    prizePool: "₹4,500",
-    shortDescription: "Screen off. Logic on. Test your coding accuracy without seeing your code.",
-    fullDescription: "Solve coding challenges with your monitor switched off. This solo competition tests your logic, syntax and accuracy across three rounds.",
+    badge: "Team",
+    fee: "₹149",
+    feeNote: "₹149 entry (teams of 2 to 4 members).",
+    prizePool: "₹8,000",
+    prizeBreakdown: [
+      { position: "1st Place", amount: "₹4,000" },
+      { position: "2nd Place", amount: "₹2,500" },
+      { position: "3rd Place", amount: "₹1,500" },
+    ],
+    shortDescription: "Four escalating technical challenges in 180 minutes—test your speed, logic, debugging, and web development skills to emerge as the ultimate tech champion!",
+    fullDescription: "Enigtron is the flagship 3-hour coding gauntlet of ENIGMA 2.0. Teams of 2 to 4 compete across four escalating rounds—IT Quiz, Bug Bounty, Logic Codes, and Web Development—to claim the title.",
     cyberTheme: "OPTICAL_BLACKOUT_ZERO",
     accentColor: "magenta",
     rules: [
-      "Solo entry only.",
-      "Monitors will be powered off / blacked out during each coding challenge phase.",
-      "3 progressive rounds of increasing algorithmic complexity.",
-      "Syntax errors, missed semicolons/indentation, and failing test cases will cause deductions.",
-      "Total Challenge Duration: 90 Minutes."
+      "Teams must bring at least one working laptop with necessary coding environments/IDEs pre-installed.",
+      "Every level is time-bound; teams must submit their answers/code before the timer for that stage runs out.",
+      "Use of external AI code-generation tools (such as ChatGPT, Gemini, or GitHub Copilot) is strictly prohibited unless explicitly permitted for a specific round.",
+      "Plagiarism, copying code from other teams, or using pre-built templates/repositories will lead to immediate disqualification.",
+      "Internet access is allowed only for standard documentation or during the Web Development level as specified by the organizers.",
+      "Decisions made by the judges and event coordinators are final and binding."
     ],
+    judgingCriteria: [
+      { criterion: "Level 1 — IT Quiz (Accuracy & Speed)", marks: 20 },
+      { criterion: "Level 2 — Bug Bounty (Debugging Precision)", marks: 25 },
+      { criterion: "Level 3 — Logic Codes (Algorithmic Efficiency)", marks: 25 },
+      { criterion: "Level 4 — Web Development (UI/UX, Functionality & Presentation)", marks: 30 }
+    ],
+    winnerBasis: "Judges and evaluators will score all teams across the 4 levels on the 100-point system. The highest cumulative score wins. In case of a tie, higher combined scores in Level 3 (Logic Codes) and Level 4 (Web Development)—followed by earlier submission timestamps—will decide the winner.",
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "01:00 PM - 02:00 PM",
-    minTeamSize: 1,
-    maxTeamSize: 1,
+    schedule: "3 Hours (180 min)",
+    minTeamSize: 2,
+    maxTeamSize: 4,
     coordinators: [
-      { name: "Mahesh Khairnar", phone: "+91 75885 52573", role: "Event Lead" },
-      { name: "Kunal Mahale", phone: "+91 93708 00040", role: "Proctor" }
+      { name: "Pranay Kokane", phone: "+91 88508 43581", role: "Event Coordinator" },
+      { name: "Vivek Aghera", phone: "+91 93214 45584", role: "Event Coordinator" }
     ]
   },
   {

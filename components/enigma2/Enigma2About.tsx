@@ -62,7 +62,7 @@ export default function Enigma2About() {
   // Sliding marquee items: 4 events, 1 prize pool, and 1 event date
   const marqueeItems = [
     { label: "PROMPT & PLAY" },
-    { label: "BLIND DATE WITH CODE" },
+    { label: "ENIGTRON" },
     { label: "BGES · BATTLEGROUNDS" },
     { label: "THE LAST KEY" },
     { label: "₹25,000+ PRIZE POOL" },

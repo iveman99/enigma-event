@@ -32,10 +32,10 @@ const scheduleData = {
             color: "text-neon-blue"
         },
         {
-            time: "01:00 PM - 02:00 PM",
-            title: "Blind Date with Code",
+            time: "01:00 PM - 04:00 PM",
+            title: "Enigtron",
             category: "Coding",
-            description: "1 Hour Coding Challenge.",
+            description: "3-Hour Coding Gauntlet.",
             color: "text-neon-green"
         },
         {
