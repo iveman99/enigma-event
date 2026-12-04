@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Trophy, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CheckCircle2, Clock3, PlayCircle, Trophy, Users } from "lucide-react";
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
+import PartnerVideoPlayer from "@/components/enigma2/PartnerVideoPlayer";
 import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
 
 const events = ENIGMA2_EVENTS.slice(0, 4);
@@ -97,6 +98,29 @@ export default async function Page({
 
       <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1fr_340px]">
         <div className="space-y-12">
+          {/* Event Video Explanation (Live player or placeholder until uploaded) */}
+          <section>
+            <p className="text-[10px] uppercase tracking-[.25em] text-cyan-200">Video Walkthrough</p>
+            <h2 className="mt-2 text-2xl font-semibold">Event Explanation</h2>
+            <div className="mt-5">
+              {event.videoUrl ? (
+                <PartnerVideoPlayer src={event.videoUrl} />
+              ) : (
+                <div className="relative flex aspect-video w-full flex-col items-center justify-center rounded-3xl border border-dashed border-cyan-300/25 bg-[#081220]/70 p-6 text-center">
+                  <div className="rounded-full border border-cyan-300/30 bg-cyan-950/40 p-4 text-cyan-300">
+                    <PlayCircle size={32} strokeWidth={1.5} />
+                  </div>
+                  <p className="mt-4 font-[family-name:var(--font-orbitron)] text-sm font-bold tracking-wide text-white">
+                    Video Explanation Coming Soon
+                  </p>
+                  <p className="mt-1.5 max-w-md text-xs text-slate-400">
+                    A short briefing video explaining the rules, rounds, and winning strategy for {event.title} will be added here shortly.
+                  </p>
+                </div>
+              )}
+            </div>
+          </section>
+
           {/* Prize Breakdown (when specified) */}
           {event.prizeBreakdown && event.prizeBreakdown.length > 0 && (
             <section>

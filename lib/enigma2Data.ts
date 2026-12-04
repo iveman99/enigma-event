@@ -20,6 +20,7 @@ export interface Enigma2Event {
   judgingCriteria?: Array<{ criterion: string; marks: number }>;
   winnerBasis?: string;
   eventFlow?: Array<{ activity: string; duration: string }>;
+  videoUrl?: string;
   venue: string;
   schedule: string;
   maxTeamSize: number;
@@ -176,6 +177,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { activity: "Website Login & Final Challenge", duration: "20 min" },
       { activity: "Verify Winners & Announce Results", duration: "10 min" }
     ],
+    videoUrl: "/videos/events/last-key.mp4",
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "2 Hours · Time Will Be Displayed Soon",
     minTeamSize: 1,
