@@ -38,7 +38,7 @@ export default function Enigma2Hero({
     <section
       id="hero"
       ref={heroRef}
-      className="relative min-h-screen flex flex-col items-center justify-between overflow-hidden bg-[#07080b] pt-12 sm:pt-12 md:pt-14 pb-8 sm:pb-12"
+      className="relative min-h-screen flex flex-col items-center justify-between overflow-hidden bg-[#07080b] pt-24 sm:pt-20 md:pt-20 pb-8 sm:pb-12"
     >
       <h1 className="sr-only">Enigma 2.0 — UDCS Techfest, University of Mumbai</h1>
       {/* Epic Cinematic Background - Pure Monumental Sci-Fi Landscape (No Soldier/Character) */}

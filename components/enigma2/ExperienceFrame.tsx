@@ -2,6 +2,7 @@ import "@/app/enigma2/typography.css";
 import EnigmaBrand from "./EnigmaBrand";
 import Image from "next/image";
 import Link from "next/link";
+import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 import "./experience.css";
 
 export default function ExperienceFrame({ children }: { children: React.ReactNode }) {
@@ -30,21 +31,7 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
       </div>
 
       {/* Top Under-Development Ribbon */}
-      <div
-        role="status"
-        className="relative z-30 w-full border-b border-amber-400/25 bg-[#090e19]/95 px-3 py-1.5 text-center text-[11px] sm:text-xs text-amber-100 backdrop-blur-md"
-      >
-        <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-          <span>Website is under development. Please contact admin for any details:</span>
-          <a
-            href="mailto:veman@enigmaudcs.in"
-            className="font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
-          >
-            veman@enigmaudcs.in
-          </a>
-        </span>
-      </div>
+      <UnderDevelopmentBanner className="relative z-30" />
 
       {/* Sleek Sticky Glass Navbar */}
       <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#050914]/80 backdrop-blur-xl">

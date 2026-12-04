@@ -6,6 +6,7 @@ import { User, Volume2, VolumeX, Menu, X, ArrowUpRight, LogOut, Ticket, ShieldCh
 import Image from "next/image";
 import { useAuth } from "@/lib/authContext";
 import { cyberAudio } from "@/lib/audio";
+import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 
 interface Enigma2NavbarProps {
   onOpenAuth: () => void;
@@ -66,22 +67,7 @@ export default function Enigma2Navbar({
       }`}
     >
       {/* Under-Development Notice Ribbon */}
-      <div
-        role="status"
-        className="w-full border-b border-amber-400/30 bg-[#0b101b]/95 px-3 py-1.5 text-center text-[11px] sm:text-xs text-amber-100 backdrop-blur-md"
-      >
-        <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-          <span>Website is under development. Please contact admin for any details:</span>
-          <a
-            href="mailto:veman@enigmaudcs.in"
-            onClick={() => cyberAudio.playClick()}
-            className="font-semibold text-cyan-300 underline underline-offset-2 hover:text-cyan-200"
-          >
-            veman@enigmaudcs.in
-          </a>
-        </span>
-      </div>
+      <UnderDevelopmentBanner />
 
       <div
         className={`max-w-[1440px] mx-auto px-4 sm:px-8 flex items-center justify-between ${
