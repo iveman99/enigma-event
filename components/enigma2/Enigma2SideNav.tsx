@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Home, Calendar, MapPin, Users } from "lucide-react";
+import { Home, Calendar, Handshake, Users } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
 
 const navItems = [
   { icon: Home, label: "Home", href: "#hero", id: "hero" },
   { icon: Users, label: "About", href: "#about", id: "about" },
   { icon: Calendar, label: "Events", href: "#events", id: "events" },
-  { icon: MapPin, label: "Location", href: "#location", id: "location" },
+  { icon: Handshake, label: "Partners", href: "#partners", id: "partners" },
 ];
 
 export default function Enigma2SideNav() {
@@ -76,6 +76,7 @@ export default function Enigma2SideNav() {
             <a
               key={item.label}
               href={item.href}
+              title={item.id === "partners" ? "Partners & Sponsors" : item.label}
               onClick={(e) => {
                 e.preventDefault();
                 cyberAudio.playClick();

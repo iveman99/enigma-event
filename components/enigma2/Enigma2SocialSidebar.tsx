@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Instagram, QrCode } from "lucide-react";
+import { Instagram, MapPin, QrCode } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
 
 // Custom SVG for WhatsApp
@@ -90,6 +90,15 @@ export default function Enigma2SocialSidebar() {
             aria-label="Go to event feedback and photo sharing"
           >
             <QrCode size={19} />
+          </a>
+          <a
+            href="#location"
+            onClick={() => cyberAudio.playClick()}
+            className="text-white/80 transition-all hover:scale-110 hover:text-amber-300 p-1"
+            title="Location"
+            aria-label="Go to campus location"
+          >
+            <MapPin size={19} />
           </a>
         </div>
       </div>
