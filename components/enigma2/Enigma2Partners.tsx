@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Check, Copy, Mail, Phone, Play, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Phone, Play, X } from "lucide-react";
 import { SPONSORS, type EnigmaSponsor, type SponsorAccent } from "@/lib/partners";
 import { cyberAudio } from "@/lib/audio";
 
@@ -248,21 +248,11 @@ function SponsorShowcaseCard({
           </div>
         </div>
 
-        {/* Full About Bio (if provided) */}
-        {sponsor.about && (
-          <p className="relative z-10 text-xs sm:text-sm leading-relaxed text-slate-300/95 font-sans">
-            {sponsor.about}
-          </p>
-        )}
-
         {/* Clean Divider & Single-Line Intro Above Fixed 3-Column Strip */}
         <div className="relative z-10 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-            <p className="text-xs sm:text-sm text-gray-200 font-sans inline-flex items-center gap-2">
-              {!sponsor.featured && (
-                <ShieldCheck size={14} className={`${theme.statusText} shrink-0`} />
-              )}
-              <span>{sponsor.highlightsIntro}</span>
+            <p className="text-xs sm:text-sm text-gray-200 font-sans">
+              {sponsor.highlightsIntro}
             </p>
             {sponsor.secondaryLink && (
               <Link
@@ -306,9 +296,6 @@ function SponsorShowcaseCard({
 export default function Enigma2Partners() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-
-  const featuredSponsors = SPONSORS.filter((s) => s.featured);
-  const officialSponsors = SPONSORS.filter((s) => !s.featured);
 
   const handleCopyContact = async (id: string, value: string) => {
     cyberAudio.playClick();
@@ -426,31 +413,20 @@ export default function Enigma2Partners() {
           </p>
         </div>
 
-        {/* 1. Featured Partner Showcases (Full Width) */}
-        {featuredSponsors.length > 0 && (
-          <div className="space-y-6">
-            {featuredSponsors.map((sponsor) => (
-              <SponsorShowcaseCard key={sponsor.id} sponsor={sponsor} />
-            ))}
-          </div>
-        )}
-
-        {/* 2. Official Sponsors Grid (Auto-scales from 1 full card -> 2-col grid as more sponsors join) */}
-        {officialSponsors.length > 0 && (
-          <div
-            className={`grid gap-6 ${
-              officialSponsors.length >= 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
-            }`}
-          >
-            {officialSponsors.map((sponsor) => (
-              <SponsorShowcaseCard
-                key={sponsor.id}
-                sponsor={sponsor}
-                compactGrid={officialSponsors.length >= 2}
-              />
-            ))}
-          </div>
-        )}
+        {/* Equal Showcase Cards for Every Onboarded Sponsor */}
+        <div
+          className={`grid gap-6 ${
+            SPONSORS.length >= 3 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+          }`}
+        >
+          {SPONSORS.map((sponsor) => (
+            <SponsorShowcaseCard
+              key={sponsor.id}
+              sponsor={sponsor}
+              compactGrid={SPONSORS.length >= 3}
+            />
+          ))}
+        </div>
 
         {/* Clean Sponsor Onboarding Row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a101d]/85 px-6 py-4 backdrop-blur-xl">

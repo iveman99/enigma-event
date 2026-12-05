@@ -15,11 +15,9 @@ export interface EnigmaSponsor {
   logoWidth: number;
   logoHeight: number;
   tagline: string;
-  about?: string;
   highlightsIntro: string;
   highlights: [SponsorHighlight, SponsorHighlight, SponsorHighlight];
   accent: SponsorAccent;
-  featured?: boolean;
   detailPath?: string;
   detailCtaLabel?: string;
   secondaryLink?: {
@@ -53,7 +51,6 @@ export const SPONSORS: EnigmaSponsor[] = [
       { value: "1 Month", label: "Every Participant" },
     ],
     accent: "cyan",
-    featured: true,
     detailPath: "/partners/60db",
     detailCtaLabel: "Watch Brand Film",
     secondaryLink: {
@@ -71,9 +68,7 @@ export const SPONSORS: EnigmaSponsor[] = [
     logoWidth: 200,
     logoHeight: 56,
     tagline:
-      "Fully managed digital certification — design, personalization, automated delivery & verification.",
-    about:
-      "Zenvik is a fully managed digital certification service that simplifies certificate design, personalization, automated generation, individual email delivery, verification, and post-event support for institutions and event organizers.",
+      "Managed digital certification platform for issuance, email delivery & verification.",
     highlightsIntro: "Powering verified digital certificates for ENIGMA 2.0:",
     highlights: [
       { value: "Automated", label: "Design & Issue" },
