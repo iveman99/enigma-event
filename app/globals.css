@@ -126,15 +126,22 @@
 .animate-team-marquee {
   display: flex;
   width: max-content;
-  animation: teamMarquee 35s linear infinite;
+  animation: teamMarquee 75s linear infinite;
   will-change: transform;
 }
 
 .animate-team-marquee-reverse {
   display: flex;
   width: max-content;
-  animation: teamMarqueeReverse 35s linear infinite;
+  animation: teamMarqueeReverse 52s linear infinite;
   will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-team-marquee,
+  .animate-team-marquee-reverse {
+    animation: none;
+  }
 }
 
 html {

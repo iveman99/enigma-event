@@ -280,7 +280,7 @@ export default function Enigma2Team() {
             <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-[#07080c] to-transparent z-20 pointer-events-none" />
             <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-[#07080c] to-transparent z-20 pointer-events-none" />
 
-            <div className="flex animate-team-marquee hover:[animation-play-state:paused] group-hover/row1:[animation-play-state:paused] w-max">
+            <div className="flex animate-team-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused] group-hover/row1:[animation-play-state:paused] w-max">
               {/* Set 1 */}
               {ROW_1_MEMBERS.map((member, i) => renderMemberCard(member, i))}
               {/* Set 2: Duplicate for seamless continuous auto-scroll */}
@@ -294,7 +294,7 @@ export default function Enigma2Team() {
             <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-[#07080c] to-transparent z-20 pointer-events-none" />
             <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-[#07080c] to-transparent z-20 pointer-events-none" />
 
-            <div className="flex animate-team-marquee-reverse hover:[animation-play-state:paused] group-hover/row2:[animation-play-state:paused] w-max">
+            <div className="flex animate-team-marquee-reverse hover:[animation-play-state:paused] active:[animation-play-state:paused] group-hover/row2:[animation-play-state:paused] w-max">
               {/* Set 1 */}
               {ROW_2_MEMBERS.map((member, i) => renderMemberCard(member, i))}
               {/* Set 2: Duplicate for seamless continuous auto-scroll */}
