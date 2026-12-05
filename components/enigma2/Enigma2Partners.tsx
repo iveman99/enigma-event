@@ -4,11 +4,16 @@ import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Check, Copy, Mail, Play, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Phone, Play, ShieldCheck, X } from "lucide-react";
 import { SPONSORS, type EnigmaSponsor, type SponsorAccent } from "@/lib/partners";
 import { cyberAudio } from "@/lib/audio";
 
-const SPONSOR_EMAIL = "placementcell.udcs@gmail.com";
+const SPONSOR_EMAILS = ["veman@enigmaudcs.in", "mayur@enigmaudcs.in"] as const;
+const SPONSOR_CONTACTS = [
+  { id: "veman", label: "veman@enigmaudcs.in", tag: "Email", href: "mailto:veman@enigmaudcs.in", copyValue: "veman@enigmaudcs.in" },
+  { id: "mayur", label: "mayur@enigmaudcs.in", tag: "Email", href: "mailto:mayur@enigmaudcs.in", copyValue: "mayur@enigmaudcs.in" },
+  { id: "phone", label: "+91 88280 69553", tag: "Mayur", href: "tel:+918828069553", copyValue: "+918828069553" },
+] as const;
 
 const ACCENT_STYLES: Record<
   SponsorAccent,
@@ -300,19 +305,19 @@ function SponsorShowcaseCard({
 
 export default function Enigma2Partners() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const featuredSponsors = SPONSORS.filter((s) => s.featured);
   const officialSponsors = SPONSORS.filter((s) => !s.featured);
 
-  const handleCopyEmail = async () => {
+  const handleCopyContact = async (id: string, value: string) => {
     cyberAudio.playClick();
     try {
-      await navigator.clipboard.writeText(SPONSOR_EMAIL);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2200);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(id);
+      setTimeout(() => setCopiedKey((prev) => (prev === id ? null : prev)), 2200);
     } catch {
-      // Clipboard API unavailable in restricted contexts; user can still select text or open mailto.
+      // Clipboard API unavailable in restricted contexts; user can still select text or open link.
     }
   };
 
@@ -485,7 +490,7 @@ export default function Enigma2Partners() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-3xl border border-amber-400/35 bg-[#090f1c] p-6 sm:p-7 text-left shadow-[0_25px_80px_rgba(0,0,0,0.85)] space-y-5"
+              className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl border border-amber-400/35 bg-[#090f1c] p-5 sm:p-7 text-left shadow-[0_25px_80px_rgba(0,0,0,0.85)] space-y-4 sm:space-y-5"
             >
               <button
                 type="button"
@@ -496,16 +501,38 @@ export default function Enigma2Partners() {
                 <X size={16} />
               </button>
 
-              <div className="space-y-1.5 pr-8">
+              <div className="space-y-2 pr-8">
                 <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-amber-300">
-                  Sponsor ENIGMA 2.0
+                  Official Sponsorship &amp; Partnership Proposal
                 </span>
                 <h3 className="font-[family-name:var(--font-orbitron)] text-xl font-black text-white">
                   Partner With UDCS
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  Reach CS students from 9+ Mumbai colleges at the Department of Computer Science, University of Mumbai on 16 Jan 2027.
+                  <strong className="text-white">ENIGMA 2.0</strong> is the official one-day Tech Fest of the{" "}
+                  <strong className="text-white">Department of Computer Science (UDCS)</strong>, University of Mumbai on{" "}
+                  <strong className="text-cyan-200">16 Jan 2027</strong> — bringing together Bachelor’s &amp; Master’s tech students across Maharashtra and building on 9 colleges from the first edition.
                 </p>
+              </div>
+
+              {/* Compact University & Department Reach Summary */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-1">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+                    University of Mumbai
+                  </p>
+                  <p className="text-slate-200 font-medium">
+                    Est. 1857 · 885+ Colleges · 8,00,000+ Students
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-1">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
+                    UDCS Venue
+                  </p>
+                  <p className="text-slate-200 font-medium">
+                    Postgraduate CS &amp; Data Science · Kalina, Mumbai 400098
+                  </p>
+                </div>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2 text-xs text-slate-300">
@@ -513,48 +540,74 @@ export default function Enigma2Partners() {
                   Partnership Ways
                 </div>
                 <ul className="space-y-1.5">
-                  <li>• Official Partner &amp; On-Stage Showcase</li>
-                  <li>• Competition Track / API Credits &amp; Perks Partner</li>
-                  <li>• Prize Pool &amp; Talent Interaction Sponsor</li>
+                  <li>• Product &amp; Platform Partnerships (tools, perks &amp; practical demos)</li>
+                  <li>• Challenge Track, Stage &amp; Prize Pool Sponsorships</li>
+                  <li>• Official Digital &amp; Social Media Partner Recognition</li>
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-cyan-200 select-all truncate">
-                  {SPONSOR_EMAIL}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check size={12} className="text-emerald-300" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
+              <div className="space-y-2">
+                {SPONSOR_CONTACTS.map((contact) => (
+                  <div
+                    key={contact.id}
+                    className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3.5 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0 flex items-center gap-2.5">
+                      <span className="shrink-0 rounded-md border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-300">
+                        {contact.tag}
+                      </span>
+                      <a
+                        href={contact.href}
+                        onClick={() => cyberAudio.playClick()}
+                        className="font-mono text-xs text-cyan-200 hover:text-white underline-offset-4 hover:underline truncate"
+                      >
+                        {contact.label}
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyContact(contact.id, contact.copyValue)}
+                      className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20 transition-colors cursor-pointer"
+                    >
+                      {copiedKey === contact.id ? (
+                        <>
+                          <Check size={12} className="text-emerald-300" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
               </div>
 
-              <a
-                href={`mailto:${SPONSOR_EMAIL}?subject=${encodeURIComponent(
-                  "Enigma 2.0 Sponsorship Inquiry"
-                )}&body=${encodeURIComponent(
-                  "Hi ENIGMA 2.0 Team,\n\nWe are interested in sponsoring ENIGMA 2.0 at UDCS, University of Mumbai.\n\nCompany / Brand:\nContact Name:\nPartnership Interest (Title / Track / Perks):\n"
-                )}`}
-                onClick={() => cyberAudio.playClick()}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 px-5 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-black hover:brightness-110 transition-all"
-              >
-                <Mail size={14} />
-                <span>Open Email App</span>
-                <ArrowUpRight size={14} />
-              </a>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <a
+                  href={`mailto:${SPONSOR_EMAILS.join(",")}?subject=${encodeURIComponent(
+                    "Enigma 2.0 Sponsorship & Partnership Inquiry"
+                  )}&body=${encodeURIComponent(
+                    "Hi ENIGMA 2.0 Organizing Team,\n\nWe are interested in sponsoring ENIGMA 2.0 at UDCS, University of Mumbai (16 Jan 2027).\n\nCompany / Brand:\nContact Name:\nPartnership Interest (Product Partner / Track / Prizes):\n"
+                  )}`}
+                  onClick={() => cyberAudio.playClick()}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 px-5 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-black hover:brightness-110 transition-all"
+                >
+                  <Mail size={14} />
+                  <span>Open Email App</span>
+                  <ArrowUpRight size={14} />
+                </a>
+                <a
+                  href="tel:+918828069553"
+                  onClick={() => cyberAudio.playClick()}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-3 font-[family-name:var(--font-orbitron)] text-xs font-bold uppercase tracking-wider text-white hover:bg-white/[0.12] hover:border-cyan-300/60 transition-all"
+                >
+                  <Phone size={13} className="text-cyan-300" />
+                  <span>Call Mayur</span>
+                </a>
+              </div>
             </motion.div>
           </motion.div>
         )}
