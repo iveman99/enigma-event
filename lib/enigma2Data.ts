@@ -47,7 +47,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "3rd Place", amount: "₹1,000" },
     ],
     shortDescription: "From your first prompt to a working prototype, use AI tools to code, create and innovate!",
-    fullDescription: "Dream It. Prompt It. Make It Happen. Prompt & Play is a 3-hour AI vibe coding challenge where solo creators and teams (up to 3 members) turn a surprise problem statement into a working prototype and live demo.",
+    fullDescription: "Prompt & Play is a 3-hour AI Vibe Coding Challenge where ideas meet innovation! Use AI tools to build creative prototypes and bring them to life through a live demo.",
     cyberTheme: "NEURAL_SYNTHESIS_V2",
     accentColor: "cyan",
     rules: [
