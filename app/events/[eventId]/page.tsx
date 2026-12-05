@@ -269,7 +269,7 @@ export default async function Page({
         {/* 4-Card Bento Key Specs */}
         <dl className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
           {[
-            { label: "Date & Time", value: event.date, Icon: CalendarDays },
+            { label: "Date", value: event.date, Icon: CalendarDays },
             { label: "Duration", value: event.duration || event.schedule, Icon: Clock3 },
             { label: "Team Size", value: teamLabel, Icon: Users },
             { label: "Prize Pool", value: event.prizePool, Icon: Trophy },

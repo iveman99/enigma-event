@@ -34,7 +34,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     title: "Prompt & Play",
     tagline: "The AI Vibe Coding Experience — Dream It. Prompt It. Make It Happen.",
     day: "16 Jan 2027",
-    date: "Date & Time TBA",
+    date: "16 January 2027",
     duration: "3 Hours",
     category: "Coding",
     badge: "Solo / Team",
@@ -74,7 +74,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { activity: "Judging and Results", duration: "10 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "3 Hours · Time TBA",
+    schedule: "3 Hours",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
@@ -166,7 +166,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     videoUrl: "/videos/events/last-key.mp4",
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "2 Hours · Time Will Be Displayed Soon",
+    schedule: "2 Hours",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
