@@ -4,16 +4,114 @@ import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Check, Copy, Mail, Play, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Play, ShieldCheck, X } from "lucide-react";
+import { SPONSORS, type EnigmaSponsor, type SponsorAccent } from "@/lib/partners";
 import { cyberAudio } from "@/lib/audio";
 
 const SPONSOR_EMAIL = "placementcell.udcs@gmail.com";
 
-export default function Enigma2Partners() {
+const ACCENT_STYLES: Record<
+  SponsorAccent,
+  {
+    perimeter: string;
+    cardShadow: string;
+    logoGlow: string;
+    logoBorder: string;
+    dot: string;
+    statusText: string;
+    sheen: string;
+    spotlight: string;
+    cornerTop: string;
+    cornerBottom: string;
+    ctaPrimary: string;
+    highlightOne: string;
+    highlightTwo: string;
+  }
+> = {
+  cyan: {
+    perimeter:
+      "conic-gradient(from 0deg, rgba(186,230,253,0.95) 0deg, rgba(56,189,248,0.22) 70deg, rgba(255,255,255,0.08) 150deg, rgba(251,191,36,0.85) 200deg, rgba(255,255,255,0.08) 280deg, rgba(186,230,253,0.95) 360deg)",
+    cardShadow: "0 30px 100px rgba(0,0,0,0.85), 0 0 85px rgba(56,189,248,0.26)",
+    logoGlow: "0 0 36px rgba(56, 189, 248, 0.22)",
+    logoBorder: "border-cyan-300/40",
+    dot: "bg-emerald-400",
+    statusText: "text-emerald-300",
+    sheen:
+      "radial-gradient(560px circle at 92% 16%, rgba(186, 230, 253, 0.22), rgba(56, 189, 248, 0.1) 42%, transparent 72%)",
+    spotlight: "rgba(125, 211, 252, 0.22), rgba(251, 191, 36, 0.06)",
+    cornerTop: "border-cyan-200/60",
+    cornerBottom: "border-amber-300/40",
+    ctaPrimary:
+      "bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 text-[#050811] shadow-[0_0_25px_rgba(34,211,238,0.4)]",
+    highlightOne: "text-transparent bg-clip-text bg-gradient-to-b from-amber-200 to-amber-400",
+    highlightTwo: "text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400",
+  },
+  violet: {
+    perimeter:
+      "conic-gradient(from 0deg, rgba(196,181,253,0.95) 0deg, rgba(139,92,246,0.24) 75deg, rgba(255,255,255,0.08) 150deg, rgba(103,232,249,0.75) 210deg, rgba(255,255,255,0.08) 280deg, rgba(196,181,253,0.95) 360deg)",
+    cardShadow: "0 28px 90px rgba(0,0,0,0.85), 0 0 70px rgba(139,92,246,0.22)",
+    logoGlow: "0 0 34px rgba(167, 139, 250, 0.24)",
+    logoBorder: "border-violet-400/40",
+    dot: "bg-violet-400",
+    statusText: "text-violet-300",
+    sheen:
+      "radial-gradient(560px circle at 92% 16%, rgba(196, 181, 253, 0.2), rgba(139, 92, 246, 0.1) 42%, transparent 72%)",
+    spotlight: "rgba(167, 139, 250, 0.22), rgba(103, 232, 249, 0.06)",
+    cornerTop: "border-violet-300/60",
+    cornerBottom: "border-cyan-300/40",
+    ctaPrimary:
+      "bg-gradient-to-r from-violet-300 via-purple-300 to-cyan-200 text-[#050811] shadow-[0_0_25px_rgba(167,139,250,0.38)]",
+    highlightOne: "text-transparent bg-clip-text bg-gradient-to-b from-violet-200 to-purple-400",
+    highlightTwo: "text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400",
+  },
+  amber: {
+    perimeter:
+      "conic-gradient(from 0deg, rgba(253,230,138,0.95) 0deg, rgba(245,158,11,0.22) 70deg, rgba(255,255,255,0.08) 150deg, rgba(56,189,248,0.75) 200deg, rgba(255,255,255,0.08) 280deg, rgba(253,230,138,0.95) 360deg)",
+    cardShadow: "0 28px 90px rgba(0,0,0,0.85), 0 0 70px rgba(245,158,11,0.2)",
+    logoGlow: "0 0 34px rgba(251, 191, 36, 0.22)",
+    logoBorder: "border-amber-400/40",
+    dot: "bg-amber-400",
+    statusText: "text-amber-300",
+    sheen:
+      "radial-gradient(560px circle at 92% 16%, rgba(253, 230, 138, 0.18), rgba(245, 158, 11, 0.09) 42%, transparent 72%)",
+    spotlight: "rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.06)",
+    cornerTop: "border-amber-300/60",
+    cornerBottom: "border-cyan-300/40",
+    ctaPrimary:
+      "bg-gradient-to-r from-amber-300 via-yellow-300 to-cyan-200 text-[#050811] shadow-[0_0_25px_rgba(245,158,11,0.35)]",
+    highlightOne: "text-transparent bg-clip-text bg-gradient-to-b from-amber-200 to-amber-400",
+    highlightTwo: "text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400",
+  },
+  emerald: {
+    perimeter:
+      "conic-gradient(from 0deg, rgba(167,243,208,0.95) 0deg, rgba(16,185,129,0.22) 70deg, rgba(255,255,255,0.08) 150deg, rgba(56,189,248,0.75) 200deg, rgba(255,255,255,0.08) 280deg, rgba(167,243,208,0.95) 360deg)",
+    cardShadow: "0 28px 90px rgba(0,0,0,0.85), 0 0 70px rgba(16,185,129,0.2)",
+    logoGlow: "0 0 34px rgba(52, 211, 153, 0.22)",
+    logoBorder: "border-emerald-400/40",
+    dot: "bg-emerald-400",
+    statusText: "text-emerald-300",
+    sheen:
+      "radial-gradient(560px circle at 92% 16%, rgba(167, 243, 208, 0.18), rgba(16, 185, 129, 0.09) 42%, transparent 72%)",
+    spotlight: "rgba(52, 211, 153, 0.2), rgba(56, 189, 248, 0.06)",
+    cornerTop: "border-emerald-300/60",
+    cornerBottom: "border-cyan-300/40",
+    ctaPrimary:
+      "bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-200 text-[#050811] shadow-[0_0_25px_rgba(16,185,129,0.35)]",
+    highlightOne: "text-transparent bg-clip-text bg-gradient-to-b from-emerald-200 to-emerald-400",
+    highlightTwo: "text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400",
+  },
+};
+
+function SponsorShowcaseCard({
+  sponsor,
+  compactGrid = false,
+}: {
+  sponsor: EnigmaSponsor;
+  compactGrid?: boolean;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
-  const [inquiryOpen, setInquiryOpen] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const theme = ACCENT_STYLES[sponsor.accent];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -24,6 +122,188 @@ export default function Enigma2Partners() {
       active: true,
     });
   };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      style={{ boxShadow: theme.cardShadow }}
+      className="relative rounded-[28px] p-[1.5px] overflow-hidden"
+    >
+      {/* Smooth Perimeter Light Beam */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-95"
+        style={{ background: theme.perimeter }}
+      />
+
+      <div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
+        style={{
+          boxShadow: "inset -1.5px 1.5px 0 rgba(224, 242, 254, 0.28)",
+        }}
+        className={`relative h-full rounded-[26.5px] bg-[#080e1a]/92 backdrop-blur-2xl flex flex-col justify-between overflow-hidden ${
+          compactGrid ? "p-5 sm:p-7 space-y-5" : "p-6 sm:p-9 space-y-6"
+        }`}
+      >
+        {/* Precision Corner Accent Brackets */}
+        <div
+          className={`absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t-2 border-r-2 pointer-events-none z-20 rounded-tr-sm ${theme.cornerTop}`}
+        />
+        <div
+          className={`absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b-2 border-l-2 pointer-events-none z-20 rounded-bl-sm ${theme.cornerBottom}`}
+        />
+
+        {/* Right-Side Floodlight Sheen */}
+        <div
+          aria-hidden="true"
+          style={{ background: theme.sheen }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {/* Interactive Cursor Spotlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{
+            opacity: spotlight.active ? 1 : 0,
+            background: `radial-gradient(500px circle at ${spotlight.x}% ${spotlight.y}%, ${theme.spotlight}, transparent 70%)`,
+          }}
+        />
+
+        {/* Top Row: Partner Identity + Action Links */}
+        <div
+          className={`relative z-10 flex flex-col justify-between gap-5 ${
+            compactGrid ? "" : "md:flex-row md:items-center md:gap-6"
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+            <div
+              style={{ boxShadow: theme.logoGlow }}
+              className={`relative w-fit rounded-2xl bg-[#030711] border ${theme.logoBorder} px-4 py-3 shrink-0`}
+            >
+              <Image
+                src={sponsor.logoSrc}
+                alt={sponsor.name}
+                width={sponsor.logoWidth}
+                height={sponsor.logoHeight}
+                className="h-9 sm:h-11 w-auto object-contain brightness-110 contrast-110"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <span
+                className={`inline-flex items-center gap-2 text-[11px] font-medium ${theme.statusText}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
+                {sponsor.partnershipTitle}
+              </span>
+              <h3 className="font-[family-name:var(--font-orbitron)] font-black text-2xl sm:text-3xl text-white tracking-tight">
+                {sponsor.name}
+              </h3>
+              <p className="text-xs sm:text-sm text-gray-300 font-sans leading-relaxed">
+                {sponsor.tagline}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {sponsor.detailPath && (
+              <Link
+                href={sponsor.detailPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => cyberAudio.playClick()}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider hover:brightness-105 transition-all hover:scale-[1.02] ${theme.ctaPrimary}`}
+              >
+                <Play size={12} className="fill-current" />
+                <span>{sponsor.detailCtaLabel || "Explore"}</span>
+                <ArrowUpRight size={13} />
+              </Link>
+            )}
+
+            <a
+              href={sponsor.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => cyberAudio.playClick()}
+              className={
+                sponsor.detailPath
+                  ? "inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] hover:border-cyan-300/60 text-white font-[family-name:var(--font-orbitron)] font-bold text-xs uppercase tracking-wider transition-all"
+                  : `inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider hover:brightness-105 transition-all hover:scale-[1.02] ${theme.ctaPrimary}`
+              }
+            >
+              <span>{sponsor.websiteLabel}</span>
+              <ArrowUpRight size={13} className={sponsor.detailPath ? "text-cyan-300" : ""} />
+            </a>
+          </div>
+        </div>
+
+        {/* Full About Bio (if provided) */}
+        {sponsor.about && (
+          <p className="relative z-10 text-xs sm:text-sm leading-relaxed text-slate-300/95 font-sans">
+            {sponsor.about}
+          </p>
+        )}
+
+        {/* Clean Divider & Single-Line Intro Above Fixed 3-Column Strip */}
+        <div className="relative z-10 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+            <p className="text-xs sm:text-sm text-gray-200 font-sans inline-flex items-center gap-2">
+              {!sponsor.featured && (
+                <ShieldCheck size={14} className={`${theme.statusText} shrink-0`} />
+              )}
+              <span>{sponsor.highlightsIntro}</span>
+            </p>
+            {sponsor.secondaryLink && (
+              <Link
+                href={sponsor.secondaryLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => cyberAudio.playClick()}
+                className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-4 decoration-cyan-400/40 transition-colors"
+              >
+                {sponsor.secondaryLink.label}
+              </Link>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-[#0b111e]/90 py-4 px-2 text-center shadow-inner">
+            {sponsor.highlights.map((item, idx) => (
+              <div key={item.label} className="px-1.5 sm:px-2">
+                <div
+                  className={`font-[family-name:var(--font-orbitron)] font-black text-base sm:text-2xl ${
+                    idx === 0
+                      ? theme.highlightOne
+                      : idx === 1
+                        ? theme.highlightTwo
+                        : "text-white"
+                  }`}
+                >
+                  {item.value}
+                </div>
+                <div className="text-[8.5px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
+                  {item.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function Enigma2Partners() {
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const featuredSponsors = SPONSORS.filter((s) => s.featured);
+  const officialSponsors = SPONSORS.filter((s) => !s.featured);
 
   const handleCopyEmail = async () => {
     cyberAudio.playClick();
@@ -55,7 +335,6 @@ export default function Enigma2Partners() {
         transition={{ duration: 0.9, ease: "easeOut" }}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        {/* Subtle Architectural Grid Caught Inside Stadium Light */}
         <div
           className="absolute inset-0 opacity-[0.045]"
           style={{
@@ -67,7 +346,6 @@ export default function Enigma2Partners() {
           }}
         />
 
-        {/* Blazing Stadium Tower Source Flare (Top-Right Gantry) */}
         <div
           className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full blur-[60px]"
           style={{
@@ -76,7 +354,6 @@ export default function Enigma2Partners() {
           }}
         />
 
-        {/* Focused Hot Floodlight Head Inside Top-Right Corner */}
         <div
           className="absolute top-2 right-2 w-24 h-24 rounded-full blur-[18px]"
           style={{
@@ -85,7 +362,6 @@ export default function Enigma2Partners() {
           }}
         />
 
-        {/* Wide Volumetric Stadium Cone Sweeping Diagonally Across Entire Arena */}
         <motion.div
           initial={{ opacity: 0, scale: 0.84 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -99,7 +375,6 @@ export default function Enigma2Partners() {
           className="absolute -top-8 -right-8 w-[150vw] max-w-[1900px] h-[1150px] blur-[22px]"
         />
 
-        {/* Focused High-Intensity Stadium Shaft From Right Across Stage */}
         <motion.div
           initial={{ opacity: 0, scale: 0.86 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -113,7 +388,6 @@ export default function Enigma2Partners() {
           className="absolute -top-6 -right-6 w-[140vw] max-w-[1650px] h-[980px] blur-[14px]"
         />
 
-        {/* Illuminated Arena Floor Pool Under Showcase */}
         <div
           className="absolute top-[58%] left-[52%] -translate-x-1/2 -translate-y-1/2 w-[960px] h-[440px] rounded-full blur-[130px]"
           style={{
@@ -123,7 +397,7 @@ export default function Enigma2Partners() {
         />
       </motion.div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 md:px-14 lg:px-20 xl:px-24 relative z-10 space-y-9 sm:space-y-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 md:px-14 lg:px-20 xl:px-24 relative z-10 space-y-8 sm:space-y-9">
         {/* ENIGMA 2.0 Eyebrow + Section Headline */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-cyan-950/45 border border-cyan-400/35 backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.22)]">
@@ -143,164 +417,35 @@ export default function Enigma2Partners() {
             </span>
           </h2>
           <p className="text-sm sm:text-base text-gray-300 font-sans max-w-xl mx-auto">
-            Industry partners backing participants and builders at ENIGMA 2.0.
+            Industry partners and official sponsors backing participants, tools, and credentials at ENIGMA 2.0.
           </p>
         </div>
 
-        {/* Clean Laser-Bordered Partner Card Illuminated by Left Stadium Light */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="relative rounded-[28px] p-[1.5px] overflow-hidden shadow-[0_30px_100px_rgba(0,0,0,0.85),0_0_85px_rgba(56,189,248,0.26)]"
-        >
-          {/* Smooth Perimeter Light Beam */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-95"
-            style={{
-              background:
-                "conic-gradient(from 0deg, rgba(186,230,253,0.95) 0deg, rgba(56,189,248,0.22) 70deg, rgba(255,255,255,0.08) 150deg, rgba(251,191,36,0.85) 200deg, rgba(255,255,255,0.08) 280deg, rgba(186,230,253,0.95) 360deg)",
-            }}
-          />
-
-          <div
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={() => setSpotlight((s) => ({ ...s, active: false }))}
-            style={{
-              boxShadow: "inset -1.5px 1.5px 0 rgba(224, 242, 254, 0.28)",
-            }}
-            className="relative rounded-[26.5px] bg-[#080e1a]/92 backdrop-blur-2xl p-6 sm:p-9 space-y-6 overflow-hidden"
-          >
-            {/* Precision Corner Accent Brackets */}
-            <div className="absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyan-200/60 pointer-events-none z-20 rounded-tr-sm" />
-            <div className="absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b-2 border-l-2 border-amber-300/40 pointer-events-none z-20 rounded-bl-sm" />
-
-            {/* Right-Side Floodlight Sheen (Keeps Left Logo Crisp & High-Contrast) */}
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  "radial-gradient(560px circle at 92% 16%, rgba(186, 230, 253, 0.22), rgba(56, 189, 248, 0.1) 42%, transparent 72%)",
-              }}
-              className="pointer-events-none absolute inset-0"
-            />
-
-            {/* Interactive Cursor Spotlight */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-              style={{
-                opacity: spotlight.active ? 1 : 0,
-                background: `radial-gradient(500px circle at ${spotlight.x}% ${spotlight.y}%, rgba(125, 211, 252, 0.22), rgba(251, 191, 36, 0.06) 45%, transparent 70%)`,
-              }}
-            />
-
-            {/* Top Row: Partner Identity + Action Links */}
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-                <div
-                  style={{
-                    boxShadow: "0 0 36px rgba(56, 189, 248, 0.22)",
-                  }}
-                  className="relative rounded-2xl bg-[#030711] border border-cyan-300/40 px-4 py-3 shrink-0"
-                >
-                  <Image
-                    src="/images/partners/60db-logo.png"
-                    alt="60db.ai"
-                    width={136}
-                    height={69}
-                    className="h-10 sm:h-12 w-auto object-contain brightness-110 contrast-110"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-2 text-[11px] font-medium text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    Official Voice AI Partner
-                  </span>
-                  <h3 className="font-[family-name:var(--font-orbitron)] font-black text-2xl sm:text-3xl text-white tracking-tight">
-                    60db.ai
-                  </h3>
-                  <p className="text-xs sm:text-sm text-gray-300 font-sans">
-                    Voice AI platform with 500+ voices, built-in memory &amp; reasoning.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/partners/60db"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => cyberAudio.playClick()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 text-[#050811] font-[family-name:var(--font-orbitron)] font-black text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:brightness-105 transition-all hover:scale-[1.02]"
-                >
-                  <Play size={12} className="fill-current" />
-                  <span>Watch Brand Film</span>
-                  <ArrowUpRight size={13} />
-                </Link>
-
-                <a
-                  href="https://60db.ai"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => cyberAudio.playClick()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/20 bg-white/[0.06] hover:bg-white/[0.12] hover:border-cyan-300/60 text-white font-[family-name:var(--font-orbitron)] font-bold text-xs uppercase tracking-wider transition-all"
-                >
-                  <span>Visit 60db.ai</span>
-                  <ArrowUpRight size={13} className="text-cyan-300" />
-                </a>
-              </div>
-            </div>
-
-            {/* Clean Divider & Single-Line Intro Above Fixed Perk Strip */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
-              <p className="text-xs sm:text-sm text-gray-200 font-sans">
-                Included free for every registered ENIGMA 2.0 participant:
-              </p>
-              <Link
-                href="/partners/60db#comparison-heading"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => cyberAudio.playClick()}
-                className="text-xs font-medium text-cyan-300 hover:text-cyan-200 underline underline-offset-4 decoration-cyan-400/40 transition-colors"
-              >
-                Compare vs ElevenLabs ↗
-              </Link>
-            </div>
-
-            {/* Fixed 3-Column Perk Strip */}
-            <div className="relative z-10 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/15 bg-[#0b111e]/90 py-4 px-2 text-center shadow-inner">
-              <div className="px-2">
-                <div className="font-[family-name:var(--font-orbitron)] font-black text-lg sm:text-2xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 to-amber-400">
-                  $22
-                </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
-                  Creator Plan
-                </div>
-              </div>
-              <div className="px-2">
-                <div className="font-[family-name:var(--font-orbitron)] font-black text-lg sm:text-2xl text-transparent bg-clip-text bg-gradient-to-b from-cyan-200 to-sky-400">
-                  4L Credits
-                </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
-                  4,00,000 Free
-                </div>
-              </div>
-              <div className="px-2">
-                <div className="font-[family-name:var(--font-orbitron)] font-black text-lg sm:text-2xl text-white">
-                  1 Month
-                </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-gray-400 mt-1">
-                  Every Participant
-                </div>
-              </div>
-            </div>
+        {/* 1. Featured Partner Showcases (Full Width) */}
+        {featuredSponsors.length > 0 && (
+          <div className="space-y-6">
+            {featuredSponsors.map((sponsor) => (
+              <SponsorShowcaseCard key={sponsor.id} sponsor={sponsor} />
+            ))}
           </div>
-        </motion.div>
+        )}
+
+        {/* 2. Official Sponsors Grid (Auto-scales from 1 full card -> 2-col grid as more sponsors join) */}
+        {officialSponsors.length > 0 && (
+          <div
+            className={`grid gap-6 ${
+              officialSponsors.length >= 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+            }`}
+          >
+            {officialSponsors.map((sponsor) => (
+              <SponsorShowcaseCard
+                key={sponsor.id}
+                sponsor={sponsor}
+                compactGrid={officialSponsors.length >= 2}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Clean Sponsor Onboarding Row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a101d]/85 px-6 py-4 backdrop-blur-xl">
@@ -325,7 +470,7 @@ export default function Enigma2Partners() {
         </div>
       </div>
 
-      {/* Lightweight Sponsor Inquiry Modal (Prevents broken mailto dead-ends) */}
+      {/* Lightweight Sponsor Inquiry Modal */}
       <AnimatePresence>
         {inquiryOpen && (
           <motion.div

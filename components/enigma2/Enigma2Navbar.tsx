@@ -5,6 +5,7 @@ import Link from "next/link";
 import { User, Volume2, VolumeX, Menu, X, ArrowUpRight, LogOut, Ticket, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/lib/authContext";
+import { SPONSORS } from "@/lib/partners";
 import { cyberAudio } from "@/lib/audio";
 import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 
@@ -52,7 +53,7 @@ export default function Enigma2Navbar({
     { name: "ABOUT", href: "#about", badge: null },
     { name: "COMPETITIONS", href: "#events", badge: "₹25K+ POOL" },
     { name: "SCHEDULE", href: "#schedule", badge: null },
-    { name: "PARTNERS", href: "#partners", badge: "60DB.AI" },
+    { name: "PARTNERS", href: "#partners", badge: `${SPONSORS.length} LIVE` },
     { name: "LOCATION", href: "#location", badge: null },
     { name: "TEAM", href: "#team", badge: null },
     { name: "1.0 REWIND", href: "#legacy", badge: "VAULT" },

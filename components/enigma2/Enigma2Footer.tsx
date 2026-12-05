@@ -13,6 +13,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
+import { SPONSORS } from "@/lib/partners";
 
 export default function Enigma2Footer() {
   return (
@@ -168,7 +169,7 @@ export default function Enigma2Footer() {
                 >
                   <ChevronRight size={12} className="text-emerald-400/50 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all" />
                   <span>Partners &amp; Sponsors</span>
-                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">60DB.AI</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">{SPONSORS.length} LIVE</span>
                 </a>
               </li>
               <li>
