@@ -18,7 +18,7 @@ export async function GET() {
     const actorIds = [...new Set((activity || []).map(a => a.actor_id))];
     const { data: actors } = actorIds.length ? await service.from("profiles").select("id,first_name,last_name").in("id", actorIds) : { data: [] };
     const names = new Map((actors || []).map(a => [a.id, `${a.first_name} ${a.last_name}`.trim()]));
-    const { data: profiles, error: profilesError } = await service.from("profiles").select("id,first_name,last_name,phone,college,course,created_at,updated_at").order("created_at", { ascending: false }).limit(2000);
+    const { data: profiles, error: profilesError } = await service.from("profiles").select("id,first_name,last_name,phone,college,course,year,created_at,updated_at").order("created_at", { ascending: false }).limit(2000);
     if (profilesError) throw new AuthHttpError(503, "The student directory couldn't be loaded.");
     const students = [];
     for (let page = 1; page <= 10; page++) {

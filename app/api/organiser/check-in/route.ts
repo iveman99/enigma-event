@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
-import { parsePassCode } from "@/lib/festival-pass";
+import { parsePassCode, passCode } from "@/lib/festival-pass";
 import { eventTitle } from "@/lib/registration";
 import { requireOrganiser } from "@/lib/registration-server";
 
@@ -9,7 +9,7 @@ const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("checkin"), code: z.string().trim().max(100) }).strict(),
   z.object({ action: z.literal("reverse"), code: z.string().trim().max(100), reason: z.string().trim().min(5).max(500) }).strict(),
 ]);
-type Person = { email?: string };
+type Person = { name?: string; email?: string; phone?: string; college?: string; course?: string };
 type Registration = { event_id: string; event_title: string; team_name: string; participant: Person; members: Person[] };
 
 async function eventList(service: ReturnType<typeof import("@/lib/registration-server").serviceClient>, email: string) {
@@ -25,15 +25,87 @@ export async function GET() {
   return authRoute(async () => {
     const { service } = await requireOrganiser();
     const { data, error } = await service.from("festival_passes")
-      .select("email,display_name,checked_in_at").order("display_name").limit(2000);
+      .select("email,token,display_name,phone,checked_in_at").order("display_name").limit(2000);
     if (error) throw new AuthHttpError(503, "The attendance desk is being connected.");
     const { data: registrations, error: registrationsError } = await service.from("event_registrations")
-      .select("participant,members").eq("status", "approved").limit(2000);
+      .select("event_id,event_title,team_name,participant,members").eq("status", "approved").limit(2000);
     if (registrationsError) throw new AuthHttpError(503, "Approved events couldn't be loaded.");
-    const activeEmails = new Set<string>();
-    for (const r of (registrations || []) as Array<{ participant: Person; members: Person[] }>)
-      for (const p of [r.participant, ...(r.members || [])]) if (p.email) activeEmails.add(p.email.toLowerCase());
-    return authJson({ success: true, attendees: (data || []).filter(p => activeEmails.has(p.email)).map(p => ({ email: p.email, name: p.display_name, checkedInAt: p.checked_in_at })) });
+
+    const detailsByEmail = new Map<
+      string,
+      {
+        college: string;
+        course: string;
+        phone: string;
+        events: Array<{ id: string; title: string; team: string; role: "Leader" | "Member" }>;
+      }
+    >();
+
+    for (const r of (registrations || []) as Registration[]) {
+      const title = eventTitle(r.event_id, r.event_title);
+      const people: Array<{ person: Person; role: "Leader" | "Member" }> = [
+        { person: r.participant || {}, role: "Leader" },
+        ...(r.members || []).map((person) => ({ person, role: "Member" as const })),
+      ];
+      for (const { person, role } of people) {
+        const email = person.email?.trim().toLowerCase();
+        if (!email) continue;
+        const current = detailsByEmail.get(email) || {
+          college: "",
+          course: "",
+          phone: "",
+          events: [],
+        };
+        if (!current.college && person.college) current.college = person.college;
+        if (!current.course && person.course) current.course = person.course;
+        if (!current.phone && person.phone) current.phone = person.phone;
+        if (!current.events.some((e) => e.id === r.event_id)) {
+          current.events.push({ id: r.event_id, title, team: r.team_name || "", role });
+        }
+        detailsByEmail.set(email, current);
+      }
+    }
+
+    const seenPassEmails = new Set<string>();
+    const duplicateEmails: string[] = [];
+    const attendees = [];
+    for (const p of (data || []) as Array<{
+      email: string;
+      token?: string;
+      display_name: string;
+      phone?: string;
+      checked_in_at: string | null;
+    }>) {
+      const email = p.email.toLowerCase();
+      if (!detailsByEmail.has(email)) continue;
+      if (seenPassEmails.has(email)) {
+        duplicateEmails.push(email);
+        continue;
+      }
+      seenPassEmails.add(email);
+      const info = detailsByEmail.get(email)!;
+      attendees.push({
+        email: p.email,
+        name: p.display_name,
+        phone: p.phone || info.phone || "",
+        college: info.college,
+        course: info.course,
+        passCode: p.token ? passCode(p.token) : "",
+        checkedInAt: p.checked_in_at,
+        events: info.events,
+      });
+    }
+
+    return authJson({
+      success: true,
+      attendees,
+      duplicateAudit: {
+        uniqueApprovedEmails: detailsByEmail.size,
+        totalPasses: attendees.length,
+        missingPasses: Math.max(0, detailsByEmail.size - attendees.length),
+        duplicateEmails,
+      },
+    });
   });
 }
 
