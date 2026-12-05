@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
 import { eventPath } from "@/lib/registration";
 import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
-const title = "About ENIGMA 2.0 | UDCS Techfest, University of Mumbai";
+const title = "About & Participation Requirements | ENIGMA 2.0 · UDCS";
 const description =
-  "Learn about ENIGMA 2.0, the annual Techfest hosted by the Department of Computer Science (UDCS), University of Mumbai at Kalina Campus on 16 January 2027.";
+  "Everything required to participate in ENIGMA 2.0 at UDCS, University of Mumbai (16 Jan 2027, Kalina Campus): college ID verification, ₹149 entry, laptop/device rules, and competitions.";
+
+const REQUIREMENTS = [
+  "Open to all Bachelor's and Master's students across Mumbai, Navi Mumbai, Thane, and Maharashtra.",
+  "Carry your valid physical College ID card (plus uploaded ID during registration) for campus check-in at UDCS Kalina.",
+  "Entry fee is ₹149 per participant across Prompt & Play, Enigtron, The Last Key, and BGES.",
+  "Bring your own laptop for coding competitions (Prompt & Play and Enigtron).",
+  "Reporting time starts at 09:00 AM on 16 January 2027 at Swami Vivekanand Park, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
+];
 
 export const metadata: Metadata = {
-  title: "About ENIGMA 2.0",
+  title: "About & Requirements",
   description,
   keywords: [
     "About ENIGMA 2.0",
+    "ENIGMA 2.0 eligibility and requirements",
     "UDCS Techfest",
     "Department of Computer Science University of Mumbai",
     "Kalina Campus tech fest 2027",
@@ -39,7 +49,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   const breadcrumb = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
-    { name: "About ENIGMA 2.0", path: "/about" },
+    { name: "About & Requirements", path: "/about" },
   ]);
 
   return (
@@ -48,17 +58,29 @@ export default function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
-      <div className="mx-auto max-w-3xl space-y-8">
+      <div className="mx-auto max-w-3xl space-y-9">
         <div>
           <p className="text-xs uppercase tracking-widest text-cyan-200">Enigma 2.0 · UDCS</p>
-          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">About Enigma 2.0</h1>
+          <h1 className="mt-4 text-3xl font-bold sm:text-4xl">About &amp; Requirements</h1>
           <p className="mt-5 leading-relaxed text-slate-300">
             ENIGMA 2.0 is the official one-day Techfest of the Department of Computer Science (UDCS), University of Mumbai. Join us on 16 January 2027 at Vidyanagari, Kalina, Mumbai for coding challenges, campus puzzles, and esports.
           </p>
           <p className="mt-4 leading-relaxed text-slate-300">
-            Open to bachelor’s and master’s students across Mumbai and Maharashtra, featuring a ₹25,000+ cash prize pool, official Zenvik digital certificates, and 4,00,000 free 60db.ai credits for participants.
+            Compete for a ₹25,000+ cash prize pool while receiving official verified digital certificates powered by Zenvik and 4,00,000 free 60db.ai credits.
           </p>
         </div>
+
+        <section className="rounded-3xl border border-white/15 bg-[#08101f]/90 p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-white">What Is Required to Participate</h2>
+          <ul className="space-y-3">
+            {REQUIREMENTS.map((item) => (
+              <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-slate-200">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-300" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <section className="space-y-4">
           <h2 className="text-lg font-semibold text-white">Competitions at ENIGMA 2.0</h2>
@@ -77,8 +99,9 @@ export default function AboutPage() {
         </section>
 
         <nav className="flex flex-wrap gap-5 border-t border-white/10 pt-6 text-sm text-cyan-200">
+          <Link href="/events" className="hover:underline">Competitions</Link>
+          <Link href="/partners" className="hover:underline">Partners &amp; Sponsors</Link>
           <Link href="/prize-pool" className="hover:underline">Prize Pool</Link>
-          <Link href="/partners/60db" className="hover:underline">Official Partners</Link>
           <Link href="/memories" className="hover:underline">Enigma 1.0 Memories</Link>
           <Link href="/#location" className="hover:underline">Venue &amp; Location</Link>
         </nav>

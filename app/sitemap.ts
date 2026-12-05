@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.95,
     },
+    {
+      url: `${SITE_URL}/partners`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     ...COMPETITIONS.map((event) => ({
       url: `${SITE_URL}${eventPath(event.id)}`,
       lastModified,
@@ -26,14 +32,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     })),
     ...[
-      { path: "prize-pool", priority: 0.8 },
-      { path: "about", priority: 0.8 },
+      { path: "prize-pool", priority: 0.85 },
+      { path: "about", priority: 0.85 },
       { path: "partners/60db", priority: 0.8 },
       { path: "memories", priority: 0.7 },
-      { path: "after-event", priority: 0.5 },
-      { path: "account-information", priority: 0.3 },
-      { path: "privacy", priority: 0.3 },
-      { path: "terms", priority: 0.3 },
     ].map(({ path, priority }) => ({
       url: `${SITE_URL}/${path}`,
       lastModified,

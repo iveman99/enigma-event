@@ -42,13 +42,13 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
 
           <nav className="flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs font-medium shrink-0">
             <Link
-              href="/#events"
+              href="/events"
               className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 sm:px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
             >
               Events
             </Link>
             <Link
-              href="/#partners"
+              href="/partners"
               className="hidden sm:inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
             >
               Partners
