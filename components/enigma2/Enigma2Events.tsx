@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { 
   Code, 
@@ -32,6 +33,7 @@ interface Enigma2EventsProps {
 }
 
 export default function Enigma2Events({ onSelectEventForRegister }: Enigma2EventsProps) {
+  const router = useRouter();
   const sectionRef = useRef<HTMLDivElement>(null);
   const { user, myRegistrations } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -248,7 +250,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
                 isRegistered={isRegistered}
                 user={user}
                 onExplore={() => {
-                  window.location.assign(eventPath(event.id));
+                  router.push(eventPath(event.id));
                   cyberAudio.playClick();
                 }}
                 onRegister={() => {

@@ -20,29 +20,10 @@ export default function Enigma2Navbar({
   onOpenPasses,
   onOpenRegister,
 }: Enigma2NavbarProps) {
-  const { user, signOut, myRegistrations, openProfile } = useAuth();
+  const { user, signOut, myRegistrations, openProfile, terminalAccess } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [terminalGrantUserId, setTerminalGrantUserId] = useState<string | null>(null);
-  const terminalAccess = Boolean(user?.id && terminalGrantUserId === user.id);
   const [terminalPrompt, setTerminalPrompt] = useState(false);
-
-  useEffect(() => {
-    const uid = user?.id;
-    if (!uid) return;
-    let active = true;
-    void fetch("/api/organiser/access", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (active) setTerminalGrantUserId(d.allowed === true ? uid : null);
-      })
-      .catch(() => {
-        if (active) setTerminalGrantUserId(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
 
   useEffect(() => {
     let ticking = false;

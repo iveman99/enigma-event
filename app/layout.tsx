@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Orbitron, JetBrains_Mono, Libre_Baskerville } from "next/font/google";
 import Script from "next/script";
+import { AuthProvider } from "@/lib/authContext";
 import "./globals.css";
 
 const inter = Inter({
@@ -138,7 +139,7 @@ export default function RootLayout({
             gtag('config', 'G-ZB710FRVCL');
           `}
         </Script>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html >
   );

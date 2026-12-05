@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/lib/authContext";
 import Enigma2Navbar from "@/components/enigma2/Enigma2Navbar";
 import Enigma2Hero from "@/components/enigma2/Enigma2Hero";
@@ -24,6 +25,7 @@ import { COMPETITIONS, eventPath } from "@/lib/registration";
 import { cyberAudio } from "@/lib/audio";
 
 function Enigma2Content() {
+  const router = useRouter();
   const { showAuthModal, setShowAuthModal, openProfile, user, onboardingStep } = useAuth();
   const [registrationPrompt, setRegistrationPrompt] = useState("");
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -38,11 +40,11 @@ function Enigma2Content() {
     if (!eventId) return;
     if (eventId === "choose") {
       sessionStorage.removeItem("enigma-registration-event");
-      window.location.replace("/#events");
+      router.replace("/#events");
       return;
     }
     if (COMPETITIONS.some((event) => event.id === eventId)) {
-      window.location.replace(eventPath(eventId));
+      router.replace(eventPath(eventId));
       return;
     }
     const frame = requestAnimationFrame(() => {
@@ -54,7 +56,7 @@ function Enigma2Content() {
       setIsRegisterOpen(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [user, showAuthModal, onboardingStep, setShowAuthModal]);
+  }, [user, showAuthModal, onboardingStep, setShowAuthModal, router]);
 
   const authModalOpen = isAuthOpen || showAuthModal;
   const handleCloseAuth = () => {
@@ -66,7 +68,7 @@ function Enigma2Content() {
 
   const handleOpenRegister = (eventId?: string) => {
     const event = COMPETITIONS.find((item) => item.id === eventId);
-    window.location.assign(event ? eventPath(event.id) : "/#events");
+    router.push(event ? eventPath(event.id) : "/#events");
   };
 
   const handleOpenAuth = () => {
@@ -75,7 +77,7 @@ function Enigma2Content() {
   };
 
   const handleOpenPasses = () => {
-    window.location.assign("/passes");
+    router.push("/passes");
   };
 
   return (
