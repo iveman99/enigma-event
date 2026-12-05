@@ -149,7 +149,6 @@ export default async function Page({
   }
 
   const track = events.indexOf(event) + 1;
-  const totalMarks = event.judgingCriteria?.reduce((sum, item) => sum + item.marks, 0) ?? 100;
   const theme = ACCENT_THEMES[event.accentColor] || ACCENT_THEMES.cyan;
 
   const teamLabel =
@@ -400,59 +399,21 @@ export default async function Page({
               </section>
             )}
 
-            {/* Judging Criteria With Visual Score Bars */}
-            {(event.judgingCriteria?.length || event.winnerBasis) && (
-              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-cyan-300">
-                      Evaluation &amp; Scoring
-                    </p>
-                    <h2 className="mt-1 font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
-                      {event.judgingCriteria?.length
-                        ? `Judging Criteria (${totalMarks} Marks)`
-                        : "Winner Selection"}
-                    </h2>
-                  </div>
-                  {event.judgingCriteria?.length ? (
-                    <span className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-3 py-1 font-mono text-xs font-semibold text-cyan-200">
-                      Total: {totalMarks} pts
-                    </span>
-                  ) : null}
+            {/* Winner Selection */}
+            {event.winnerBasis && (
+              <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-4">
+                <div>
+                  <h2 className="font-[family-name:var(--font-orbitron)] text-xl font-bold text-white">
+                    Winner Selection
+                  </h2>
                 </div>
 
-                {event.judgingCriteria && event.judgingCriteria.length > 0 && (
-                  <div className="space-y-3">
-                    {event.judgingCriteria.map((row) => (
-                      <div
-                        key={row.criterion}
-                        className="rounded-2xl border border-white/10 bg-[#0a1325]/90 p-4 space-y-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-3 text-sm">
-                          <span className="font-medium text-white">{row.criterion}</span>
-                          <span className="shrink-0 font-mono text-xs font-bold text-cyan-200">
-                            {row.marks} marks
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                          <div
-                            className={`h-full rounded-full bg-gradient-to-r ${theme.bar}`}
-                            style={{ width: `${Math.min((row.marks / totalMarks) * 100, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {event.winnerBasis && (
-                  <div className="flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-50">
-                    <Sparkles size={17} className="mt-0.5 shrink-0 text-amber-300" />
-                    <p>
-                      <strong className="text-amber-200">Winning Basis:</strong> {event.winnerBasis}
-                    </p>
-                  </div>
-                )}
+                <div className="flex items-start gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-50">
+                  <Sparkles size={17} className="mt-0.5 shrink-0 text-amber-300" />
+                  <p>
+                    <strong className="text-amber-200">Winning Basis:</strong> {event.winnerBasis}
+                  </p>
+                </div>
               </section>
             )}
 

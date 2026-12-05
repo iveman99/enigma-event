@@ -64,14 +64,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       "A working prototype and live demonstration are expected.",
       "Participants should ensure they have internet access."
     ],
-    judgingCriteria: [
-      { criterion: "Creativity", marks: 25 },
-      { criterion: "Features & Functionality", marks: 25 },
-      { criterion: "Design & UI/UX", marks: 20 },
-      { criterion: "Presentation", marks: 15 },
-      { criterion: "Effective Use of AI Tools", marks: 15 }
-    ],
-    winnerBasis: "Judges will evaluate all participants on the 100-point scoring system above. The participant or team with the highest total score wins; in case of a tie, Creativity and Features & Functionality scores will be considered.",
+    winnerBasis: "Judges will evaluate all participants on overall creativity, features, design, presentation, and effective use of AI tools. In case of a tie, Creativity and Features & Functionality scores will be considered.",
     eventFlow: [
       { activity: "Welcome and Introduction", duration: "10 min" },
       { activity: "Problem Statement Announcement", duration: "10 min" },
@@ -118,13 +111,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       "Internet access is allowed only for standard documentation or during the Web Development level as specified by the organizers.",
       "Decisions made by the judges and event coordinators are final and binding."
     ],
-    judgingCriteria: [
-      { criterion: "Level 1 — IT Quiz (Accuracy & Speed)", marks: 20 },
-      { criterion: "Level 2 — Bug Bounty (Debugging Precision)", marks: 25 },
-      { criterion: "Level 3 — Logic Codes (Algorithmic Efficiency)", marks: 25 },
-      { criterion: "Level 4 — Web Development (UI/UX, Functionality & Presentation)", marks: 30 }
-    ],
-    winnerBasis: "Judges and evaluators will score all teams across the 4 levels on the 100-point system. The highest cumulative score wins. In case of a tie, higher combined scores in Level 3 (Logic Codes) and Level 4 (Web Development)—followed by earlier submission timestamps—will decide the winner.",
+    winnerBasis: "Judges and evaluators will score all teams across the 4 levels. The highest cumulative score wins. In case of a tie, higher combined performance in Level 3 (Logic Codes) and Level 4 (Web Development)—followed by earlier submission timestamps—will decide the winner.",
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "3 Hours (180 min)",
     minTeamSize: 2,
