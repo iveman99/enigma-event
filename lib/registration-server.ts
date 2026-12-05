@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { AuthConfigurationError, getSupabaseConfig } from "./supabase/config";
 import { AuthHttpError } from "./auth/http";
 import { requireVerifiedSession } from "./auth/profile";
+import { isAuthorisedOrganiserEmail } from "./organisers";
 import type { PaymentSettings } from "./registration";
 
 export const DOCUMENT_BUCKET = "enigma-documents";
@@ -13,11 +14,30 @@ export function serviceClient() {
 }
 export async function requireOrganiser() {
   const session = await requireVerifiedSession();
+  if (!isAuthorisedOrganiserEmail(session.user.email)) {
+    throw new AuthHttpError(403, "This terminal is strictly restricted to authorised ENIGMA organisers.", "not_authorised_organiser");
+  }
   const service = serviceClient();
   const { data, error } = await service.from("organisers").select("user_id").eq("user_id", session.user.id).maybeSingle();
   if (error) throw new AuthHttpError(503, "The organiser dashboard is being connected.");
   if (!data) throw new AuthHttpError(403, "This account does not have organiser access.");
   return { ...session, service };
+}
+export type TerminalAccessState =
+  | { allowed: true }
+  | { allowed: false; reason: "unauthenticated" | "forbidden" | "unavailable" };
+
+export async function getAuthorisedOrganiserAccess(): Promise<TerminalAccessState> {
+  try {
+    await requireOrganiser();
+    return { allowed: true };
+  } catch (error) {
+    if (error instanceof AuthHttpError) {
+      if (error.status === 401) return { allowed: false, reason: "unauthenticated" };
+      if (error.status === 403) return { allowed: false, reason: "forbidden" };
+    }
+    return { allowed: false, reason: "unavailable" };
+  }
 }
 export async function signedDocument(path: string) {
   const { data, error } = await serviceClient().storage.from(DOCUMENT_BUCKET).createSignedUrl(path, 120);

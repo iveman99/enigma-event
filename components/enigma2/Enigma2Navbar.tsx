@@ -23,14 +23,25 @@ export default function Enigma2Navbar({
   const { user, signOut, myRegistrations, openProfile } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [terminalAccess, setTerminalAccess] = useState(false);
+  const [terminalGrantUserId, setTerminalGrantUserId] = useState<string | null>(null);
+  const terminalAccess = Boolean(user?.id && terminalGrantUserId === user.id);
   const [terminalPrompt, setTerminalPrompt] = useState(false);
 
   useEffect(() => {
+    const uid = user?.id;
+    if (!uid) return;
     let active = true;
-    if (!user) return;
-    void fetch("/api/organiser/access", { cache: "no-store" }).then(r => r.json()).then(d => { if (active) setTerminalAccess(d.allowed === true); }).catch(() => { if (active) setTerminalAccess(false); });
-    return () => { active = false; };
+    void fetch("/api/organiser/access", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (active) setTerminalGrantUserId(d.allowed === true ? uid : null);
+      })
+      .catch(() => {
+        if (active) setTerminalGrantUserId(null);
+      });
+    return () => {
+      active = false;
+    };
   }, [user?.id]);
 
   useEffect(() => {
@@ -171,7 +182,7 @@ export default function Enigma2Navbar({
           </button>
         </div>
       </div>
-      {terminalPrompt && <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-black/80 p-4 backdrop-blur-md" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setTerminalPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="terminal-title" className="w-full max-w-md rounded-3xl border border-cyan-300/30 bg-[#0b1523] p-7 text-white shadow-[0_25px_90px_rgba(0,0,0,.8)]"><div className="flex items-start justify-between"><div className="rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-3"><ShieldCheck className="text-cyan-200" /></div><button onClick={() => setTerminalPrompt(false)} aria-label="Close" className="rounded-full border border-white/15 p-2"><X size={18} /></button></div><p className="mt-6 text-xs font-bold uppercase tracking-[.25em] text-cyan-200">Enigma 2.0 · Organiser access</p><h2 id="terminal-title" className="mt-2 text-2xl font-bold">Welcome to the terminal.</h2><p className="mt-3 text-sm leading-6 text-slate-300">This workspace contains private student details and payment records. Review each payment in your bank or UPI app before approval, record clear notes, and use only your own organiser account.</p><div className="mt-6 flex gap-3"><button onClick={() => setTerminalPrompt(false)} className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-sm">Cancel</button><Link href="/terminal" onClick={() => setTerminalPrompt(false)} className="flex-1 rounded-xl bg-cyan-300 px-4 py-3 text-center text-sm font-bold text-slate-950">Enter terminal</Link></div></section></div>}
+      {terminalPrompt && terminalAccess && <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-black/80 p-4 backdrop-blur-md" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setTerminalPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="terminal-title" className="w-full max-w-md rounded-3xl border border-cyan-300/30 bg-[#0b1523] p-7 text-white shadow-[0_25px_90px_rgba(0,0,0,.8)]"><div className="flex items-start justify-between"><div className="rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-3"><ShieldCheck className="text-cyan-200" /></div><button onClick={() => setTerminalPrompt(false)} aria-label="Close" className="rounded-full border border-white/15 p-2"><X size={18} /></button></div><p className="mt-6 text-xs font-bold uppercase tracking-[.25em] text-cyan-200">Enigma 2.0 · Organiser access</p><h2 id="terminal-title" className="mt-2 text-2xl font-bold">Welcome to the terminal.</h2><p className="mt-3 text-sm leading-6 text-slate-300">This workspace contains private student details and payment records. Review each payment in your bank or UPI app before approval, record clear notes, and use only your own organiser account.</p><div className="mt-6 flex gap-3"><button onClick={() => setTerminalPrompt(false)} className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-sm">Cancel</button><Link href="/terminal" onClick={() => setTerminalPrompt(false)} className="flex-1 rounded-xl bg-cyan-300 px-4 py-3 text-center text-sm font-bold text-slate-950">Enter terminal</Link></div></section></div>}
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (

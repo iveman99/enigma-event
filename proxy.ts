@@ -33,10 +33,12 @@ export async function proxy(request: NextRequest) {
       // still validate the session and fail closed before accessing any data.
     }
   }
-  if (pathname.startsWith("/terminal") || pathname.startsWith("/enigma2/terminal")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (pathname.startsWith("/terminal") || pathname.startsWith("/enigma2/terminal") || pathname.startsWith("/api/organiser")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
   return response;
 }
 
 export const config = {
-  matcher: ["/", "/passes", "/terminal", "/terminal/:path*", "/events/:path*", "/partners/:path*", "/about", "/prize-pool", "/memories", "/after-event", "/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/backup", "/api/organiser", "/api/documents", "/api/registration-settings"],
+  matcher: ["/", "/passes", "/terminal", "/terminal/:path*", "/events/:path*", "/partners/:path*", "/about", "/prize-pool", "/memories", "/after-event", "/enigma2/:path*", "/api/auth/:path*", "/api/registrations", "/api/passes", "/api/backup", "/api/organiser", "/api/organiser/:path*", "/api/documents", "/api/registration-settings"],
 };
