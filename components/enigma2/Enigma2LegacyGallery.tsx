@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -13,6 +13,7 @@ import {
   Maximize2,
   Film,
   Camera,
+  Loader2,
   Trophy
 } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
@@ -565,6 +566,21 @@ const GALLERY_ITEMS = arrangeMemories(GALLERY_SOURCE);
 export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGallery?: boolean }) {
   const [filter, setFilter] = useState<"all" | "image" | "video">("all");
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [videoBuffering, setVideoBuffering] = useState(false);
+  const prefetchedVideosRef = useRef<Set<string>>(new Set());
+
+  const warmVideoHeader = useCallback((src: string) => {
+    if (typeof window === "undefined" || prefetchedVideosRef.current.has(src)) return;
+    prefetchedVideosRef.current.add(src);
+    // Warm up the faststart header bytes so clicking a video begins playback almost immediately.
+    void fetch(src, { headers: { Range: "bytes=0-131071" } }).catch(() => {});
+  }, []);
+
+  const openMemoryItem = useCallback((idx: number) => {
+    const item = GALLERY_ITEMS[idx];
+    setVideoBuffering(item?.type === "video");
+    setSelectedIdx(idx);
+  }, []);
 
   const previewPhotos = ["selected-img_7425", "selected-img_7189", "selected-img_7383", "selected-img_9924", "selected-img_7295"];
   const groups = fullGallery
@@ -584,10 +600,15 @@ export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGall
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedIdx === null) return;
       if (e.key === "ArrowRight") {
-        setSelectedIdx((prev) => (prev !== null ? (prev + 1) % GALLERY_ITEMS.length : 0));
+        const nextIdx = (selectedIdx + 1) % GALLERY_ITEMS.length;
+        setVideoBuffering(GALLERY_ITEMS[nextIdx]?.type === "video");
+        setSelectedIdx(nextIdx);
       } else if (e.key === "ArrowLeft") {
-        setSelectedIdx((prev) => (prev !== null ? (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length : 0));
+        const prevIdx = (selectedIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+        setVideoBuffering(GALLERY_ITEMS[prevIdx]?.type === "video");
+        setSelectedIdx(prevIdx);
       } else if (e.key === "Escape") {
+        setVideoBuffering(false);
         setSelectedIdx(null);
       }
     };
@@ -600,13 +621,19 @@ export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGall
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
     cyberAudio.playClick();
-    setSelectedIdx((prev) => (prev !== null ? (prev - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length : 0));
+    if (selectedIdx === null) return;
+    const prevIdx = (selectedIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+    setVideoBuffering(GALLERY_ITEMS[prevIdx]?.type === "video");
+    setSelectedIdx(prevIdx);
   };
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
     cyberAudio.playClick();
-    setSelectedIdx((prev) => (prev !== null ? (prev + 1) % GALLERY_ITEMS.length : 0));
+    if (selectedIdx === null) return;
+    const nextIdx = (selectedIdx + 1) % GALLERY_ITEMS.length;
+    setVideoBuffering(GALLERY_ITEMS[nextIdx]?.type === "video");
+    setSelectedIdx(nextIdx);
   };
 
   return (
@@ -680,9 +707,11 @@ export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGall
                 type="button"
                 aria-label={`Open ${item.title}`}
                 key={item.id}
+                onMouseEnter={item.type === "video" ? () => warmVideoHeader(item.src) : undefined}
+                onFocus={item.type === "video" ? () => warmVideoHeader(item.src) : undefined}
                 onClick={() => {
                   cyberAudio.playClick();
-                  setSelectedIdx(idx);
+                  openMemoryItem(idx);
                 }}
                 className={`group snap-start text-left relative rounded-2xl overflow-hidden bg-black/80 border cursor-pointer shadow-lg flex flex-col justify-between transition-all hover:scale-[1.02] ${
                   item.type === "video" 
@@ -825,12 +854,31 @@ export default function Enigma2LegacyGallery({ fullGallery = false }: { fullGall
               {/* Main Media Display Viewport */}
               <div className="relative flex-1 min-h-[300px] sm:min-h-[480px] bg-black flex items-center justify-center overflow-hidden">
                 {activeItem.type === "video" ? (
-                  <video
-                    src={activeItem.src}
-                    className="max-h-[68vh] w-full object-contain"
-                    controls
-                    autoPlay
-                  />
+                  <div className="relative flex w-full items-center justify-center bg-black">
+                    <video
+                      key={activeItem.src}
+                      src={activeItem.src}
+                      poster={activeItem.src.replace(".mp4", "-poster.jpg")}
+                      preload="auto"
+                      playsInline
+                      controls
+                      autoPlay
+                      onLoadedData={() => setVideoBuffering(false)}
+                      onCanPlay={() => setVideoBuffering(false)}
+                      onPlaying={() => setVideoBuffering(false)}
+                      onWaiting={() => setVideoBuffering(true)}
+                      onError={() => setVideoBuffering(false)}
+                      className="max-h-[68vh] w-full object-contain"
+                    />
+                    {videoBuffering && (
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px]">
+                        <Loader2 size={28} className="animate-spin text-cyan-300" />
+                        <span className="rounded-full border border-white/15 bg-black/75 px-3 py-1 font-mono text-[11px] text-cyan-200">
+                          Streaming highlight…
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <div className="relative w-full h-[65vh]">
                     <Image

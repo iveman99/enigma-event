@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/lib/authContext";
 import Enigma2Navbar from "@/components/enigma2/Enigma2Navbar";
@@ -15,14 +16,24 @@ import Enigma2Team from "@/components/enigma2/Enigma2Team";
 import Enigma2LegacyGallery from "@/components/enigma2/Enigma2LegacyGallery";
 import Enigma2FAQ from "@/components/enigma2/Enigma2FAQ";
 import Enigma2Footer from "@/components/enigma2/Enigma2Footer";
-import Enigma2RegistrationModal from "@/components/enigma2/Enigma2RegistrationModal";
-import Enigma2AuthModal from "@/components/enigma2/Enigma2AuthModal";
-import Enigma2MyPassesModal from "@/components/enigma2/Enigma2MyPassesModal";
 import Enigma2SideNav from "@/components/enigma2/Enigma2SideNav";
 import Enigma2SocialSidebar from "@/components/enigma2/Enigma2SocialSidebar";
 import Enigma2ScrollIndicator from "@/components/enigma2/Enigma2ScrollIndicator";
 import { COMPETITIONS, eventPath } from "@/lib/registration";
 import { cyberAudio } from "@/lib/audio";
+
+const Enigma2RegistrationModal = dynamic(
+  () => import("@/components/enigma2/Enigma2RegistrationModal"),
+  { ssr: false }
+);
+const Enigma2AuthModal = dynamic(
+  () => import("@/components/enigma2/Enigma2AuthModal"),
+  { ssr: false }
+);
+const Enigma2MyPassesModal = dynamic(
+  () => import("@/components/enigma2/Enigma2MyPassesModal"),
+  { ssr: false }
+);
 
 function Enigma2Content() {
   const router = useRouter();

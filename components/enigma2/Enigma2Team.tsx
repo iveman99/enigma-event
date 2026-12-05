@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { Linkedin } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
@@ -158,13 +158,15 @@ export default function Enigma2Team() {
 
           {/* Full-Bleed Portrait Photo or Cyber Monogram Avatar */}
           {!hasFailedImage ? (
-            <img
+            <Image
               src={member.image}
               alt={member.name}
+              fill
+              sizes="(max-width: 640px) 150px, 180px"
+              quality={75}
               loading="lazy"
-              decoding="async"
               onError={() => handleImageError(member.name)}
-              className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+              className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#121829] via-[#0b101c] to-[#070a12] p-3 relative overflow-hidden">

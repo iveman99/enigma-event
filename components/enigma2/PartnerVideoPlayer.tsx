@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Play, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Play, Volume2, VolumeX } from "lucide-react";
 
 interface PartnerVideoPlayerProps {
   src: string;
@@ -13,6 +13,7 @@ const PREVIEW_SECONDS = 5;
 export default function PartnerVideoPlayer({ src, compact = false }: PartnerVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [isBuffering, setIsBuffering] = useState(true);
   const [isPausedAtPreviewEnd, setIsPausedAtPreviewEnd] = useState(false);
   const [inPreviewMode, setInPreviewMode] = useState(true);
   const [previewProgress, setPreviewProgress] = useState(0);
@@ -94,7 +95,13 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
         playsInline
         controls
         preload="auto"
+        onLoadedData={() => setIsBuffering(false)}
+        onCanPlay={() => setIsBuffering(false)}
+        onWaiting={() => setIsBuffering(true)}
+        onPlaying={() => setIsBuffering(false)}
+        onError={() => setIsBuffering(false)}
         onPlay={() => {
+          setIsBuffering(false);
           setIsPausedAtPreviewEnd(false);
           if (previewCompletedRef.current) {
             userInteractedRef.current = true;
@@ -103,6 +110,12 @@ export default function PartnerVideoPlayer({ src, compact = false }: PartnerVide
         }}
         className="aspect-video w-full bg-black object-contain"
       />
+
+      {isBuffering && !isPausedAtPreviewEnd && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[1px]">
+          <Loader2 size={24} className="animate-spin text-cyan-300" />
+        </div>
+      )}
 
       {/* Minimal 5s Preview Indicator */}
       {inPreviewMode && !isPausedAtPreviewEnd && (

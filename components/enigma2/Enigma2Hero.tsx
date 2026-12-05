@@ -48,9 +48,10 @@ export default function Enigma2Hero({
           src="/images/enigma2-celestial-hero.jpg"
           alt="ENIGMA 2027 - Celestial Horizon Odyssey"
           fill
+          sizes="100vw"
           className="object-cover object-center"
           priority
-          quality={95}
+          quality={80}
         />
         {/* Soft vignette and smooth bottom gradient transition */}
         <motion.div
