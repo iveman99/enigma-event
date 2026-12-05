@@ -244,6 +244,18 @@ export default function Enigma2Footer() {
 
         </div>
 
+        {/* Clean Direct Page Navigation for Sitelinks & Fast Crawling */}
+        <nav aria-label="Competitions and key festival pages" className="mb-4 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-white/10 pt-6 text-xs text-slate-300">
+          <Link href="/events/prompt-and-play" className="hover:text-cyan-300 transition-colors">Prompt &amp; Play</Link>
+          <Link href="/events/enigtron" className="hover:text-cyan-300 transition-colors">Enigtron</Link>
+          <Link href="/events/the-last-key" className="hover:text-cyan-300 transition-colors">The Last Key</Link>
+          <Link href="/events/bges" className="hover:text-cyan-300 transition-colors">BGES</Link>
+          <Link href="/prize-pool" className="hover:text-cyan-300 transition-colors">Prize Pool</Link>
+          <Link href="/about" className="hover:text-cyan-300 transition-colors">About Enigma 2.0</Link>
+          <Link href="/partners/60db" className="hover:text-cyan-300 transition-colors">60db.ai Partner</Link>
+          <Link href="/memories" className="hover:text-cyan-300 transition-colors">Enigma 1.0 Memories</Link>
+        </nav>
+
         <nav aria-label="Account and privacy information" className="mb-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-gray-400">
           <Link href="/account-information" className="underline underline-offset-4 hover:text-white">Student accounts</Link>
           <Link href="/privacy" className="underline underline-offset-4 hover:text-white">Privacy policy</Link>

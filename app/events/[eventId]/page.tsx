@@ -18,6 +18,7 @@ import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
 import { ENIGMA2_EVENTS, type Enigma2Event } from "@/lib/enigma2Data";
 import { eventPath, eventSlug, resolveEventId } from "@/lib/registration";
+import { buildBreadcrumbSchema, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
 
 const events = ENIGMA2_EVENTS.slice(0, 4);
 
@@ -86,13 +87,48 @@ export async function generateMetadata({
   const { eventId } = await params;
   const resolvedId = resolveEventId(eventId);
   const event = resolvedId ? events.find((e) => e.id === resolvedId) : undefined;
+  if (!event) {
+    return { title: "Event not found", robots: { index: false, follow: false } };
+  }
+  const canonicalUrl = `${SITE_URL}${eventPath(event.id)}`;
+  const title = `${event.title} | ENIGMA 2.0 · UDCS Techfest`;
+  const description = `${event.fullDescription} Fee: ${event.fee}. Prize Pool: ${event.prizePool} at UDCS, University of Mumbai (16 Jan 2027).`;
+
   return {
-    title: event ? `${event.title} | Enigma 2.0` : "Event not found",
-    description: event?.shortDescription,
-    alternates: {
-      canonical: event
-        ? `https://www.enigmaudcs.in${eventPath(event.id)}`
-        : `https://www.enigmaudcs.in/events/${eventId}`,
+    title: event.title,
+    description,
+    keywords: [
+      event.title,
+      `${event.title} ENIGMA 2.0`,
+      `${event.title} Mumbai University`,
+      event.category,
+      "ENIGMA 2.0",
+      "UDCS Techfest",
+      "University of Mumbai",
+      "Mumbai college competition 2027",
+    ],
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      siteName: "ENIGMA 2.0 | UDCS",
+      type: "website",
+      locale: "en_IN",
+      images: [
+        {
+          url: "/images/enigma2-celestial-hero.jpg",
+          width: 1200,
+          height: 675,
+          alt: `${event.title} — ENIGMA 2.0`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/images/enigma2-celestial-hero.jpg"],
     },
   };
 }
@@ -121,8 +157,57 @@ export default async function Page({
       ? `${event.badge} (${event.minTeamSize})`
       : `${event.badge} (${event.minTeamSize}–${event.maxTeamSize} members)`;
 
+  const canonicalUrl = `${SITE_URL}${eventPath(event.id)}`;
+  const eventSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildBreadcrumbSchema([
+        { name: "Home", path: "/" },
+        { name: "Events", path: "/#events" },
+        { name: event.title, path: eventPath(event.id) },
+      ]),
+      {
+        "@type": "Event",
+        name: `${event.title} — ENIGMA 2.0`,
+        description: event.fullDescription,
+        startDate: "2027-01-16T09:00:00+05:30",
+        endDate: "2027-01-16T17:30:00+05:30",
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        url: canonicalUrl,
+        image: `${SITE_URL}/images/enigma2-celestial-hero.jpg`,
+        location: UDCS_PLACE,
+        organizer: UDCS_ORGANIZATION,
+        offers: {
+          "@type": "Offer",
+          price: "149",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          url: canonicalUrl,
+        },
+      },
+      ...(event.videoUrl
+        ? [
+            {
+              "@type": "VideoObject",
+              name: `${event.title} — Official Event Briefing Video`,
+              description: event.shortDescription,
+              thumbnailUrl: `${SITE_URL}/images/enigma2-celestial-hero.jpg`,
+              uploadDate: "2026-12-04T00:00:00+05:30",
+              contentUrl: `${SITE_URL}${event.videoUrl}`,
+              embedUrl: canonicalUrl,
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <ExperienceFrame>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema) }}
+      />
       <div className="relative space-y-10">
         {/* Top Back Pill */}
         <div className="flex flex-wrap items-center justify-between gap-3">

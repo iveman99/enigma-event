@@ -1,19 +1,38 @@
-import { MetadataRoute } from 'next';
-import { COMPETITIONS, eventPath } from '@/lib/registration';
+import { MetadataRoute } from "next";
+import { COMPETITIONS, eventPath } from "@/lib/registration";
+
+const SITE_URL = "https://www.enigmaudcs.in";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    return [
-        ...COMPETITIONS.map(event => ({ url: `https://www.enigmaudcs.in${eventPath(event.id)}`, changeFrequency: "weekly" as const, priority: 0.8 })),
-        {
-            url: 'https://www.enigmaudcs.in',
-            lastModified: new Date(),
-            changeFrequency: 'weekly',
-            priority: 1,
-        },
-        ...['about', 'prize-pool', 'memories', 'partners/60db', 'account-information', 'privacy', 'terms'].map((path) => ({
-            url: `https://www.enigmaudcs.in/${path}`,
-            changeFrequency: 'monthly' as const,
-            priority: 0.3,
-        })),
-    ];
+  const lastModified = new Date();
+
+  return [
+    {
+      url: SITE_URL,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    ...COMPETITIONS.map((event) => ({
+      url: `${SITE_URL}${eventPath(event.id)}`,
+      lastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
+    ...[
+      { path: "prize-pool", priority: 0.8 },
+      { path: "about", priority: 0.8 },
+      { path: "partners/60db", priority: 0.8 },
+      { path: "memories", priority: 0.7 },
+      { path: "after-event", priority: 0.5 },
+      { path: "account-information", priority: 0.3 },
+      { path: "privacy", priority: 0.3 },
+      { path: "terms", priority: 0.3 },
+    ].map(({ path, priority }) => ({
+      url: `${SITE_URL}/${path}`,
+      lastModified,
+      changeFrequency: "monthly" as const,
+      priority,
+    })),
+  ];
 }

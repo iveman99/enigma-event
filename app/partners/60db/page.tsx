@@ -4,12 +4,38 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import PartnerVideoPlayer from "@/components/enigma2/PartnerVideoPlayer";
+import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo";
+
+const title = "60db.ai — Official Voice AI Partner | ENIGMA 2.0";
+const description =
+  "Watch the 60db.ai brand film, view the $22 Creator Plan participant perk (4,00,000 credits free for 1 month), and compare 60db.ai vs ElevenLabs.";
 
 export const metadata: Metadata = {
-  title: "60db.ai — Official Voice AI Partner | Enigma 2.0",
-  description:
-    "Watch the 60db.ai brand film, view the $22 Creator Plan participant perk (4,00,000 credits free for 1 month), and compare 60db.ai vs ElevenLabs.",
-  alternates: { canonical: "https://www.enigmaudcs.in/partners/60db" },
+  title: "60db.ai — Official Voice AI Partner",
+  description,
+  keywords: [
+    "60db.ai",
+    "60db.ai ENIGMA 2.0",
+    "60db.ai vs ElevenLabs",
+    "Voice AI credits students",
+    "UDCS Techfest Partner",
+  ],
+  alternates: { canonical: `${SITE_URL}/partners/60db` },
+  openGraph: {
+    title,
+    description,
+    url: `${SITE_URL}/partners/60db`,
+    siteName: "ENIGMA 2.0 | UDCS",
+    type: "website",
+    locale: "en_IN",
+    images: ["/images/enigma2-celestial-hero.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/images/enigma2-celestial-hero.jpg"],
+  },
 };
 
 const CAPABILITIES = [
@@ -37,8 +63,18 @@ const KEY_FEATURES = [
 ];
 
 export default function SixtyDbPartnerPage() {
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Partners", path: "/#partners" },
+    { name: "60db.ai", path: "/partners/60db" },
+  ]);
+
   return (
     <ExperienceFrame>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+      />
       <div className="relative mx-auto max-w-4xl">
         {/* Right-Side Stadium Floodlight Illuminating Showcase Above Backdrop */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
