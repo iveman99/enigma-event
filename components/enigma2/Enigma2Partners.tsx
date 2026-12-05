@@ -485,30 +485,10 @@ export default function Enigma2Partners() {
                   Partner With UDCS
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  <strong className="text-white">ENIGMA 2.0</strong> is the official one-day Tech Fest of the{" "}
+                  Reach Bachelor’s &amp; Master’s tech students at the{" "}
                   <strong className="text-white">Department of Computer Science (UDCS)</strong>, University of Mumbai on{" "}
-                  <strong className="text-cyan-200">16 Jan 2027</strong> — bringing together Bachelor’s &amp; Master’s tech students across Maharashtra and building on 9 colleges from the first edition.
+                  <strong className="text-cyan-200">16 Jan 2027</strong>.
                 </p>
-              </div>
-
-              {/* Compact University & Department Reach Summary */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-1">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
-                    University of Mumbai
-                  </p>
-                  <p className="text-slate-200 font-medium">
-                    Est. 1857 · 885+ Colleges · 8,00,000+ Students
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 space-y-1">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
-                    UDCS Venue
-                  </p>
-                  <p className="text-slate-200 font-medium">
-                    Postgraduate CS &amp; Data Science · Kalina, Mumbai 400098
-                  </p>
-                </div>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2 text-xs text-slate-300">
