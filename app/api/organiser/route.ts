@@ -13,7 +13,7 @@ export async function GET() {
   return authRoute(async () => {
     const { service } = await requireOrganiser();
     const { data, error } = await service.from("event_registrations").select("*").order("created_at", { ascending: false }).limit(2000);
-    const { data: activity, error: activityError } = await service.from("registration_audit").select("id,registration_id,actor_id,action,note,created_at").order("created_at", { ascending: false }).limit(100);
+    const { data: activity, error: activityError } = await service.from("registration_audit").select("id,registration_id,actor_id,action,note,details,created_at").order("created_at", { ascending: false }).limit(250);
     if (error || activityError) throw new AuthHttpError(503, "The review queue couldn't be loaded.");
     const actorIds = [...new Set((activity || []).map(a => a.actor_id))];
     const { data: actors } = actorIds.length ? await service.from("profiles").select("id,first_name,last_name").in("id", actorIds) : { data: [] };

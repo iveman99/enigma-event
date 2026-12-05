@@ -349,3 +349,49 @@ export function downloadRegistrationsCsv(
 
   triggerCsvDownload("enigma-registrations-full-roster.csv", rows);
 }
+
+/**
+ * Exports signed-in students who haven't submitted a registration yet (outreach / conversion leads).
+ */
+export function downloadDropoffLeadsCsv(
+  students: Array<{
+    email: string;
+    emailVerified: boolean;
+    lastSignIn: string | null;
+    profile: {
+      first_name: string;
+      last_name: string;
+      phone: string;
+      college: string;
+      course: string;
+      year?: string;
+    } | null;
+  }>,
+  registrations: EventRegistration[]
+) {
+  const registeredEmails = new Set<string>();
+  for (const r of registrations) {
+    if (r.status === "archived") continue;
+    if (r.participant?.email) registeredEmails.add(r.participant.email.toLowerCase());
+    for (const m of r.members || []) {
+      if (m.email) registeredEmails.add(m.email.toLowerCase());
+    }
+  }
+
+  const leads = students.filter((s) => !registeredEmails.has(s.email.toLowerCase()));
+  const rows = [
+    ["First Name", "Last Name", "Email", "Phone", "College", "Course", "Year", "Email Verified", "Last Sign-In (IST)"],
+    ...leads.map((s) => [
+      s.profile?.first_name || "",
+      s.profile?.last_name || "",
+      s.email,
+      s.profile?.phone || "",
+      s.profile?.college || "",
+      s.profile?.course || "",
+      s.profile?.year || "",
+      s.emailVerified ? "Yes" : "No",
+      formatIst(s.lastSignIn),
+    ]),
+  ];
+  triggerCsvDownload("enigma-2.0-signup-leads-no-entry.csv", rows);
+}

@@ -314,14 +314,14 @@ export default function AttendanceDesk({
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5">
         <div>
-          <p className="text-xs uppercase tracking-[.25em] text-cyan-200">
-            Techfest day · 16 January 2027
+          <p className="font-mono text-[10px] uppercase tracking-[.22em] text-cyan-300">
+            Gate Operations · 16 January 2027
           </p>
-          <h2 className="mt-2 text-2xl font-semibold">Arrival check-in</h2>
-          <p className="mt-1.5 text-sm text-slate-400">
-            Works on iPhone Safari, Android &amp; laptops. One unique pass per verified email — zero duplicates.
+          <h2 className="mt-1.5 text-2xl font-semibold text-white">Arrival Check-In &amp; Scanner</h2>
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
+            Universal QR scanner (iPhone, Android &amp; laptops). One unique pass per verified email.
           </p>
         </div>
 
@@ -349,29 +349,29 @@ export default function AttendanceDesk({
 
       {/* Live Gate Stats & Pass Deduplication Audit */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5">
-          <Users className="text-cyan-200" size={18} />
-          <p className="mt-3 text-2xl sm:text-3xl font-semibold">{attendees.length}</p>
+        <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
+          <Users className="text-cyan-300" size={18} />
+          <p className="mt-3 font-mono text-2xl sm:text-3xl font-bold tabular-nums">{attendees.length}</p>
           <p className="text-xs text-slate-400">Unique approved passes</p>
         </div>
-        <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/[.05] p-4 sm:p-5">
+        <div className="rounded-2xl border border-emerald-300/25 bg-[#0b1322] p-4 sm:p-5">
           <CheckCircle2 className="text-emerald-300" size={18} />
-          <p className="mt-3 text-2xl sm:text-3xl font-semibold text-emerald-200">
+          <p className="mt-3 font-mono text-2xl sm:text-3xl font-bold tabular-nums text-emerald-200">
             {checkedInCount}{" "}
             <span className="text-sm font-normal text-slate-400">({arrivalRate}%)</span>
           </p>
           <p className="text-xs text-slate-400">Checked in at gate</p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
           <ShieldCheck className="text-cyan-300" size={18} />
-          <p className="mt-3 text-2xl sm:text-3xl font-semibold">
+          <p className="mt-3 font-mono text-2xl sm:text-3xl font-bold tabular-nums">
             {audit ? audit.duplicateEmails.length : 0}
           </p>
           <p className="text-xs text-slate-400">
             Duplicate passes ({audit?.missingPasses ? `${audit.missingPasses} missing` : "100% synced"})
           </p>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5 flex flex-col justify-between">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
             <Zap size={18} className={expressMode ? "text-amber-300" : "text-slate-400"} />
             <input
@@ -393,7 +393,7 @@ export default function AttendanceDesk({
 
       {/* Scanner + Verified Pass Panel */}
       <div className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[.03] p-4 sm:p-5">
+        <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold">Scan a pass</h3>
             {camera && (
@@ -487,7 +487,7 @@ export default function AttendanceDesk({
         </div>
 
         {/* Pass Result Card */}
-        <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4 sm:p-5">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
           {!person ? (
             <p className="py-16 text-center text-sm text-slate-400">
               Scan a QR pass, enter the code, or tap any student in the attendance list below.
@@ -605,7 +605,7 @@ export default function AttendanceDesk({
       )}
 
       {/* Searchable, Tap-to-Preview Attendance Roster */}
-      <div className="rounded-2xl border border-white/10 p-4 sm:p-5">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div>
             <h3 className="font-semibold">Attendance list ({shown.length})</h3>

@@ -1,25 +1,34 @@
 "use client";
 import EnigmaBrand from "./EnigmaBrand";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
+  ArrowUpDown,
+  BarChart3,
+  Building2,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock3,
   Copy,
   CreditCard,
   Download,
+  Eye,
   FileSpreadsheet,
+  Filter,
+  Images,
   Phone,
+  QrCode,
   RefreshCw,
   Search,
   Settings2,
   ShieldCheck,
+  Sparkles,
   Users,
-  XCircle,
+  X,
 } from "lucide-react";
 import {
   COMPETITIONS,
@@ -29,22 +38,37 @@ import {
 } from "@/lib/registration";
 import {
   download60dbCheckedInCsv,
+  downloadDropoffLeadsCsv,
   downloadEventSheetCsv,
   downloadRegistrationsCsv,
   downloadZenvikCertificatesCsv,
   formatIst,
   type EnrichedAttendee,
 } from "@/lib/terminal-exports";
+import {
+  computeCollegeBreakdown,
+  computeDailySeries,
+  computeDuplicateUtrSet,
+  computeEventAnalytics,
+  normalizeCollegeName,
+} from "@/lib/terminal-analytics";
 import { cyberAudio } from "@/lib/audio";
 import { flowButton, flowField } from "./FlowDialog";
 import DocumentUpload from "./DocumentUpload";
 import AttendanceDesk from "./AttendanceDesk";
+import {
+  CollegeReachBars,
+  EventComparisonBars,
+  RadialProgressRing,
+  RegistrationVelocityChart,
+} from "./TerminalCharts";
 
 interface ActivityItem {
   actor_name: string;
   id: number;
   action: string;
   note: string;
+  details?: Record<string, unknown> | null;
   created_at: string;
   registration_id: string | null;
 }
@@ -75,14 +99,19 @@ type DuplicateAudit = {
 
 const VALID_TABS = [
   "overview",
-  "students",
-  "events",
-  "queue",
   "attendance",
+  "queue",
   "exports",
+  "events",
+  "students",
   "settings",
   "activity",
 ];
+
+const selectClass =
+  "w-full rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 outline-none transition focus:border-cyan-400/70";
+const inputClass =
+  "w-full rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/70";
 
 async function action(body: unknown) {
   const response = await fetch("/api/organiser", {
@@ -101,31 +130,57 @@ export default function OrganiserDashboard() {
   const [attendees, setAttendees] = useState<EnrichedAttendee[]>([]);
   const [passAudit, setPassAudit] = useState<DuplicateAudit | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
-  const [studentSearch, setStudentSearch] = useState("");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [settingsDirty, setSettingsDirty] = useState(false);
+
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  // Navigation & Global Search
+  const [tab, setTabState] = useState("overview");
+  const [globalQuery, setGlobalQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Queue Filters & Sorting
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("pending");
   const [eventFilter, setEventFilter] = useState("");
+  const [collegeFilter, setCollegeFilter] = useState("");
+  const [teamTypeFilter, setTeamTypeFilter] = useState("all");
+  const [onlyFlaggedUtr, setOnlyFlaggedUtr] = useState(false);
+  const [queueSort, setQueueSort] = useState<"newest" | "oldest" | "amount" | "name">("newest");
+
+  // Selected Review State + Dual Document Viewer
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [checked, setChecked] = useState(false);
   const [editTeam, setEditTeam] = useState("");
-  const [image, setImage] = useState<{ url: string; label: string } | null>(null);
-  const [tab, setTabState] = useState("overview");
+  const [docs, setDocs] = useState<{ receipt?: string; id?: string }>({});
+  const [zoomDoc, setZoomDoc] = useState<{ url: string; label: string } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Students Filters
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentStatusFilter, setStudentStatusFilter] = useState("all");
+  const [studentCollegeFilter, setStudentCollegeFilter] = useState("");
+  const [studentSort, setStudentSort] = useState<"signin" | "entries" | "name">("signin");
+
+  // Activity Log Filters
+  const [activitySearch, setActivitySearch] = useState("");
+  const [activityActionFilter, setActivityActionFilter] = useState("");
+
+  // Export options
   const [includePendingInSheets, setIncludePendingInSheets] = useState(false);
 
-  const setTab = (value: string) => {
+  const setTab = useCallback((value: string) => {
     setTabState(value);
     window.history.pushState(null, "", "#" + value);
     setNotice("");
-  };
+  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -137,7 +192,17 @@ export default function OrganiserDashboard() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const selected = registrations.find((r) => r.id === selectedId);
+  // Keyboard shortcut Ctrl+K / / focuses global search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -149,14 +214,15 @@ export default function OrganiserDashboard() {
         throw new Error(d.error);
       }
       setAllowed(true);
-      setRegistrations(d.registrations);
-      setActivity(d.activity);
+      setRegistrations(d.registrations || []);
+      setActivity(d.activity || []);
       setStudents(d.students || []);
       if (!silent) {
         setSettings(d.settings);
         setSettingsDirty(false);
       }
       setError("");
+      setLastSyncedAt(new Date().toISOString());
 
       try {
         const arrivalResponse = await fetch("/api/organiser/check-in", { cache: "no-store" });
@@ -201,14 +267,27 @@ export default function OrganiserDashboard() {
     }
   };
 
-  const choose = (id: string) => {
-    setSelectedId(id);
-    setNote("");
-    setEditTeam(registrations.find((r) => r.id === id)?.team_name || "");
-    setChecked(false);
-    setImage(null);
-    setNotice("");
-  };
+  const selected = registrations.find((r) => r.id === selectedId);
+
+  const choose = useCallback(
+    (id: string) => {
+      setSelectedId(id);
+      setNote("");
+      setEditTeam(registrations.find((r) => r.id === id)?.team_name || "");
+      setChecked(false);
+      setDocs({});
+      setNotice("");
+    },
+    [registrations]
+  );
+
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      setChecked(false);
+      setNote("");
+      setDocs({});
+    });
+  }, [selected?.id, selected?.version]);
 
   const copyValue = async (key: string, val: string) => {
     cyberAudio.playClick();
@@ -221,361 +300,1307 @@ export default function OrganiserDashboard() {
     }
   };
 
-  useEffect(() => {
-    void Promise.resolve().then(() => {
-      setChecked(false);
-      setNote("");
-      setImage(null);
-    });
-  }, [selected?.id, selected?.version]);
-
-  // Flag duplicate UTRs / transaction references across active (non-archived, non-rejected) registrations
-  const duplicateUtrSet = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const r of registrations) {
-      if (r.status === "archived" || r.status === "rejected") continue;
-      const ref = r.transaction_reference.trim().toUpperCase();
-      if (ref) counts.set(ref, (counts.get(ref) || 0) + 1);
-    }
-    return new Set(
-      Array.from(counts.entries())
-        .filter(([, count]) => count > 1)
-        .map(([ref]) => ref)
-    );
-  }, [registrations]);
-
-  const filtered = registrations.filter(
-    (r) =>
-      (!filter || r.status === filter) &&
-      (!eventFilter || r.event_id === eventFilter) &&
-      `${r.participant.name} ${r.participant.email} ${r.team_name} ${r.transaction_reference}`
-        .toLowerCase()
-        .includes(search.toLowerCase())
+  // Analytics & Aggregations
+  const duplicateUtrSet = useMemo(() => computeDuplicateUtrSet(registrations), [registrations]);
+  const dailySeries = useMemo(() => computeDailySeries(registrations, 14), [registrations]);
+  const collegeMetrics = useMemo(() => computeCollegeBreakdown(registrations, 7), [registrations]);
+  const eventAnalytics = useMemo(
+    () => computeEventAnalytics(registrations, attendees),
+    [registrations, attendees]
   );
 
-  const pendingCount = registrations.filter((r) => r.status === "pending").length;
-  const approvedRegistrations = registrations.filter((r) => r.status === "approved");
-  const checkedInCount = attendees.filter((a) => Boolean(a.checkedInAt)).length;
-  const selectedIsDuplicateUtr = selected
-    ? duplicateUtrSet.has(selected.transaction_reference.trim().toUpperCase())
-    : false;
+  const uniqueColleges = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of registrations) {
+      const c = normalizeCollegeName(r.participant?.college);
+      if (c !== "Unspecified") set.add(c);
+    }
+    for (const s of students) {
+      const c = normalizeCollegeName(s.profile?.college);
+      if (c !== "Unspecified") set.add(c);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [registrations, students]);
 
-  const navTabs = [
-    ["overview", "Dashboard", Activity, null],
-    ["attendance", "Attendance", Users, checkedInCount ? `${checkedInCount}` : null],
-    ["queue", "Payment reviews", CreditCard, pendingCount ? `${pendingCount}` : null],
-    ["exports", "Exports & Sheets", FileSpreadsheet, null],
-    ["events", "Events", CalendarDays, null],
-    ["students", "Students", Users, `${students.length}`],
-    ["settings", "Controls", Settings2, null],
-    ["activity", "Activity log", Clock3, null],
-  ] as const;
+  const statusCounts = useMemo(() => {
+    const counts = { all: registrations.length, pending: 0, approved: 0, rejected: 0, archived: 0 };
+    for (const r of registrations) {
+      if (r.status in counts) counts[r.status as keyof typeof counts] += 1;
+    }
+    return counts;
+  }, [registrations]);
+
+  const approvedRevenue = useMemo(
+    () => registrations.filter((r) => r.status === "approved").reduce((sum, r) => sum + r.amount, 0),
+    [registrations]
+  );
+  const pendingRevenue = useMemo(
+    () => registrations.filter((r) => r.status === "pending").reduce((sum, r) => sum + r.amount, 0),
+    [registrations]
+  );
+  const totalConfirmedPlayers = useMemo(
+    () =>
+      registrations
+        .filter((r) => r.status === "approved")
+        .reduce((sum, r) => sum + 1 + (r.members?.length || 0), 0),
+    [registrations]
+  );
+  const checkedInCount = attendees.filter((a) => Boolean(a.checkedInAt)).length;
+
+  // Filtered & Sorted Payment Queue
+  const filteredQueue = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    const list = registrations.filter((r) => {
+      if (filter && r.status !== filter) return false;
+      if (eventFilter && r.event_id !== eventFilter) return false;
+      if (collegeFilter && normalizeCollegeName(r.participant.college) !== collegeFilter)
+        return false;
+      if (teamTypeFilter === "solo" && r.members.length > 0) return false;
+      if (teamTypeFilter === "team" && r.members.length === 0) return false;
+      if (
+        onlyFlaggedUtr &&
+        !duplicateUtrSet.has(r.transaction_reference.trim().toUpperCase())
+      )
+        return false;
+      if (needle) {
+        const hay = `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${r.members.map((m) => `${m.name} ${m.email}`).join(" ")}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+
+    return list.sort((a, b) => {
+      if (queueSort === "oldest") return a.created_at.localeCompare(b.created_at);
+      if (queueSort === "amount") return b.amount - a.amount;
+      if (queueSort === "name") return a.participant.name.localeCompare(b.participant.name);
+      return b.created_at.localeCompare(a.created_at);
+    });
+  }, [
+    registrations,
+    filter,
+    eventFilter,
+    collegeFilter,
+    teamTypeFilter,
+    onlyFlaggedUtr,
+    duplicateUtrSet,
+    search,
+    queueSort,
+  ]);
+
+  // Registered Emails Map for Student CRM
+  const entryCountByEmail = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of registrations) {
+      if (r.status === "archived") continue;
+      const leaderEmail = r.participant.email?.toLowerCase();
+      if (leaderEmail) map.set(leaderEmail, (map.get(leaderEmail) || 0) + 1);
+      for (const m of r.members || []) {
+        const mEmail = m.email?.toLowerCase();
+        if (mEmail) map.set(mEmail, (map.get(mEmail) || 0) + 1);
+      }
+    }
+    return map;
+  }, [registrations]);
+
+  const filteredStudents = useMemo(() => {
+    const needle = studentSearch.trim().toLowerCase();
+    const list = students.filter((s) => {
+      const emailKey = s.email.toLowerCase();
+      const entries = entryCountByEmail.get(emailKey) || 0;
+      const hasProfile = Boolean(s.profile?.college && s.profile?.phone);
+
+      if (studentStatusFilter === "registered" && entries === 0) return false;
+      if (studentStatusFilter === "dropoff" && entries > 0) return false;
+      if (studentStatusFilter === "incomplete" && hasProfile) return false;
+      if (studentStatusFilter === "unverified" && s.emailVerified) return false;
+      if (
+        studentCollegeFilter &&
+        normalizeCollegeName(s.profile?.college) !== studentCollegeFilter
+      )
+        return false;
+      if (needle) {
+        const hay = `${s.profile?.first_name || ""} ${s.profile?.last_name || ""} ${s.email} ${s.profile?.phone || ""} ${s.profile?.college || ""} ${s.profile?.course || ""}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+
+    return list.sort((a, b) => {
+      if (studentSort === "entries") {
+        return (entryCountByEmail.get(b.email.toLowerCase()) || 0) -
+          (entryCountByEmail.get(a.email.toLowerCase()) || 0);
+      }
+      if (studentSort === "name") {
+        const nameA = `${a.profile?.first_name || ""} ${a.profile?.last_name || ""}`.trim() || a.email;
+        const nameB = `${b.profile?.first_name || ""} ${b.profile?.last_name || ""}`.trim() || b.email;
+        return nameA.localeCompare(nameB);
+      }
+      return (b.lastSignIn || b.createdAt).localeCompare(a.lastSignIn || a.createdAt);
+    });
+  }, [
+    students,
+    studentSearch,
+    studentStatusFilter,
+    studentCollegeFilter,
+    studentSort,
+    entryCountByEmail,
+  ]);
+
+  const dropoffCount = useMemo(
+    () => students.filter((s) => (entryCountByEmail.get(s.email.toLowerCase()) || 0) === 0).length,
+    [students, entryCountByEmail]
+  );
+
+  // Activity Log Filter
+  const uniqueActions = useMemo(
+    () => Array.from(new Set(activity.map((a) => a.action))).sort(),
+    [activity]
+  );
+  const filteredActivity = useMemo(() => {
+    const needle = activitySearch.trim().toLowerCase();
+    return activity.filter((item) => {
+      if (activityActionFilter && item.action !== activityActionFilter) return false;
+      if (needle) {
+        const hay = `${item.action} ${item.actor_name} ${item.note} ${item.registration_id || ""} ${JSON.stringify(item.details || {})}`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
+      return true;
+    });
+  }, [activity, activityActionFilter, activitySearch]);
+
+  // Global Instant Command Results
+  const globalMatches = useMemo(() => {
+    const q = globalQuery.trim().toLowerCase();
+    if (q.length < 2) return null;
+    const regMatches = registrations
+      .filter((r) =>
+        `${r.participant.name} ${r.participant.email} ${r.team_name} ${r.transaction_reference} ${r.ticket_code || ""}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 5);
+    const stuMatches = students
+      .filter((s) =>
+        `${s.profile?.first_name || ""} ${s.profile?.last_name || ""} ${s.email} ${s.profile?.college || ""}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 4);
+    return { regMatches, stuMatches };
+  }, [globalQuery, registrations, students]);
+
+  const loadBothDocuments = async (regId: string) => {
+    await work(async () => {
+      const [receiptRes, idRes] = await Promise.all([
+        action({ action: "document", id: regId, kind: "receipt" }),
+        action({ action: "document", id: regId, kind: "id" }),
+      ]);
+      setDocs({ receipt: receiptRes.url, id: idRes.url });
+    });
+  };
+
+  const navGroups = [
+    {
+      title: "Operations",
+      items: [
+        { key: "overview", label: "Overview", icon: BarChart3, badge: null },
+        {
+          key: "queue",
+          label: "Payment Reviews",
+          icon: CreditCard,
+          badge: statusCounts.pending > 0 ? String(statusCounts.pending) : null,
+          alertBadge: statusCounts.pending > 0,
+        },
+        {
+          key: "attendance",
+          label: "Gate Check-In",
+          icon: QrCode,
+          badge: checkedInCount > 0 ? String(checkedInCount) : null,
+          alertBadge: false,
+        },
+      ],
+    },
+    {
+      title: "Intelligence",
+      items: [
+        { key: "events", label: "Competitions", icon: CalendarDays, badge: "4", alertBadge: false },
+        { key: "students", label: "Student CRM", icon: Users, badge: String(students.length), alertBadge: false },
+        { key: "exports", label: "Exports & Sheets", icon: FileSpreadsheet, badge: null, alertBadge: false },
+      ],
+    },
+    {
+      title: "Governance",
+      items: [
+        { key: "settings", label: "UPI & Controls", icon: Settings2, badge: null, alertBadge: false },
+        { key: "activity", label: "Audit Log", icon: Activity, badge: null, alertBadge: false },
+      ],
+    },
+  ];
+
+  const flatTabs = navGroups.flatMap((g) => g.items);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_85%_0%,rgba(16,185,200,.12),transparent_40%),#080e18] px-3 py-6 text-slate-100 sm:px-8 sm:py-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-          <div>
+    <div className="min-h-screen bg-[#060a12] text-slate-100 selection:bg-cyan-400/25">
+      {/* Sticky Enterprise Top Command Bar */}
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070b14]/92 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3.5">
             <EnigmaBrand compact />
-            <p className="mt-2.5 text-[11px] tracking-[0.2em] text-cyan-200">
-              ORGANISER TERMINAL
-            </p>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl font-semibold">Techfest operations</h1>
-            <p className="mt-1 text-xs sm:text-sm text-slate-400">
-              Students, payments, fast gate check-in, and partner/event exports.
-            </p>
+            <div className="hidden sm:flex items-center gap-2 border-l border-white/10 pl-3.5">
+              <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                Ops Console
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                {lastSyncedAt ? `Synced ${formatIst(lastSyncedAt)}` : "Connecting…"}
+              </span>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          {/* Global Command Search */}
+          {allowed && (
+            <div className="relative order-3 w-full sm:order-2 sm:w-72 md:w-96">
+              <Search size={14} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                aria-label="Quick find student, team or UTR"
+                value={globalQuery}
+                onChange={(e) => setGlobalQuery(e.target.value)}
+                placeholder="Search student, UTR, team or college… (Ctrl+K)"
+                className="w-full rounded-xl border border-white/10 bg-[#0b1322] py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/60"
+              />
+              {globalMatches && (
+                <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-2xl border border-cyan-300/25 bg-[#0a1220] p-2 shadow-2xl">
+                  {!globalMatches.regMatches.length && !globalMatches.stuMatches.length && (
+                    <p className="p-3 text-xs text-slate-400">No matching students or entries.</p>
+                  )}
+                  {globalMatches.regMatches.length > 0 && (
+                    <div className="mb-1">
+                      <p className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        Registrations
+                      </p>
+                      {globalMatches.regMatches.map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => {
+                            setFilter("");
+                            setTab("queue");
+                            choose(r.id);
+                            setGlobalQuery("");
+                          }}
+                          className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs hover:bg-white/[0.06] cursor-pointer"
+                        >
+                          <span className="truncate">
+                            <strong className="text-white">{r.participant.name}</strong> ·{" "}
+                            <span className="text-slate-400">{r.event_title}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] text-cyan-300">
+                            {statusLabel[r.status]}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {globalMatches.stuMatches.length > 0 && (
+                    <div>
+                      <p className="px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        Student Directory
+                      </p>
+                      {globalMatches.stuMatches.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => {
+                            setStudentSearch(s.email);
+                            setTab("students");
+                            setGlobalQuery("");
+                          }}
+                          className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs hover:bg-white/[0.06] cursor-pointer"
+                        >
+                          <span className="truncate">
+                            <strong className="text-white">
+                              {`${s.profile?.first_name || ""} ${s.profile?.last_name || ""}`.trim() ||
+                                s.email}
+                            </strong>{" "}
+                            · <span className="text-slate-400">{s.profile?.college || "No college"}</span>
+                          </span>
+                          <ChevronRight size={13} className="text-slate-500" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="order-2 flex items-center gap-2 sm:order-3">
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm text-cyan-200 hover:bg-white/5 cursor-pointer"
-              disabled={busy || settingsDirty}
               onClick={() => void refresh()}
+              disabled={busy || settingsDirty}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0b1322] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 disabled:opacity-40 cursor-pointer"
             >
-              <RefreshCw size={14} className={busy ? "animate-spin" : ""} />
-              Refresh
+              <RefreshCw size={13} className={busy ? "animate-spin text-cyan-300" : "text-cyan-300"} />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <Link
               href="/"
-              className="rounded-xl border border-white/15 px-4 py-2.5 text-xs sm:text-sm hover:bg-white/5"
+              className="rounded-xl border border-white/10 bg-[#0b1322] px-3 py-2 text-xs font-medium text-slate-300 hover:border-white/25 hover:text-white"
             >
-              Back to Enigma 2.0
+              ← Site
             </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
         {error && (
           <div
             role="alert"
-            className="my-5 rounded-xl border border-rose-300/20 bg-rose-300/10 p-4 text-sm text-rose-200"
+            className="mb-5 flex items-center gap-2.5 rounded-xl border border-rose-400/25 bg-rose-400/10 p-3.5 text-xs sm:text-sm text-rose-200"
           >
-            {error}
+            <AlertTriangle size={16} className="shrink-0" />
+            <span>{error}</span>
           </div>
         )}
         {notice && (
-          <p role="status" className="my-5 rounded-xl bg-emerald-300/10 p-4 text-sm text-emerald-200">
-            {notice}
-          </p>
+          <div
+            role="status"
+            className="mb-5 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-3.5 text-xs sm:text-sm text-emerald-200"
+          >
+            <span className="flex items-center gap-2">
+              <CheckCircle2 size={16} className="shrink-0" />
+              {notice}
+            </span>
+            <button
+              type="button"
+              onClick={() => setNotice("")}
+              className="text-emerald-200/70 hover:text-white cursor-pointer"
+            >
+              <X size={14} />
+            </button>
+          </div>
         )}
 
         {loading ? (
-          <p className="py-12 text-slate-400">Loading organiser desk…</p>
+          <div className="grid gap-4 py-10 sm:grid-cols-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="h-28 animate-pulse rounded-2xl border border-white/[0.06] bg-[#0c1322]"
+              />
+            ))}
+          </div>
         ) : !allowed ? (
-          <section className="my-8 max-w-xl rounded-2xl border border-white/10 p-6">
-            <ShieldCheck className="text-cyan-200" />
-            <h2 className="mt-4 text-xl">Organiser access required</h2>
-            <p className="mt-3 text-sm text-slate-400">
-              Sign in with your organiser email to open the workspace.
+          <section className="mx-auto my-12 max-w-lg rounded-3xl border border-white/10 bg-[#0c1322] p-7">
+            <ShieldCheck size={28} className="text-cyan-300" />
+            <h1 className="mt-4 text-2xl font-semibold">Organiser access required</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              Sign in with an authorised ENIGMA 2.0 organiser account to access payment verification,
+              student CRM, and gate check-in.
             </p>
-            <Link href="/" className={flowButton + " mt-5 mr-3"}>
-              Sign in
-            </Link>
-            <button className={flowButton + " mt-5"} onClick={() => void refresh()}>
-              Check access again
-            </button>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/" className={flowButton}>
+                Sign in
+              </Link>
+              <button
+                type="button"
+                className="rounded-full border border-white/15 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/5 cursor-pointer"
+                onClick={() => void refresh()}
+              >
+                Check access again
+              </button>
+            </div>
           </section>
         ) : (
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-            {/* Mobile Horizontal Scroll Tabs + Sticky Desktop Sidebar */}
-            <nav
-              aria-label="Organiser sections"
-              className="flex gap-2 overflow-x-auto rounded-2xl border border-cyan-300/15 bg-[#0d1a29]/90 p-2.5 lg:sticky lg:top-6 lg:flex-col lg:overflow-visible"
-            >
-              {navTabs.map(([key, label, Icon, badge]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-current={tab === key ? "page" : undefined}
-                  onClick={() => setTab(key)}
-                  className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm transition cursor-pointer ${
-                    tab === key
-                      ? "bg-cyan-300 text-slate-950 font-semibold"
-                      : "text-slate-300 hover:bg-white/10"
-                  }`}
-                >
-                  <span className="flex items-center gap-2 whitespace-nowrap">
-                    <Icon size={15} />
-                    {label}
-                  </span>
-                  {badge !== null && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
-                        tab === key
-                          ? "bg-slate-950/15 text-slate-950"
-                          : key === "queue" && pendingCount > 0
-                            ? "bg-amber-400/20 text-amber-200"
-                            : "bg-white/10 text-slate-300"
+          <div className="grid items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
+            {/* Desktop Sticky Grouped Sidebar + Mobile Horizontal Strip */}
+            <nav aria-label="Organiser sections" className="lg:sticky lg:top-[76px]">
+              {/* Mobile Tab Strip */}
+              <div className="flex gap-1.5 overflow-x-auto pb-2 lg:hidden">
+                {flatTabs.map((item) => {
+                  const active = tab === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTab(item.key)}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition cursor-pointer ${
+                        active
+                          ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
+                          : "border-white/[0.08] bg-[#0c1322] text-slate-400"
                       }`}
                     >
-                      {badge}
-                    </span>
-                  )}
-                </button>
-              ))}
+                      <item.icon size={13} />
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Rail */}
+              <div className="hidden lg:block space-y-5 rounded-2xl border border-white/[0.08] bg-[#0a111f] p-3">
+                {navGroups.map((group) => (
+                  <div key={group.title} className="space-y-1">
+                    <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                      {group.title}
+                    </p>
+                    {group.items.map((item) => {
+                      const active = tab === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setTab(item.key)}
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition cursor-pointer ${
+                            active
+                              ? "border-l-2 border-cyan-400 bg-cyan-400/[0.1] text-white"
+                              : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <item.icon
+                              size={15}
+                              className={active ? "text-cyan-300" : "text-slate-500"}
+                            />
+                            <span>{item.label}</span>
+                          </span>
+                          {item.badge && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                                item.alertBadge
+                                  ? "bg-amber-400/20 text-amber-200"
+                                  : active
+                                    ? "bg-cyan-400/20 text-cyan-200"
+                                    : "bg-white/[0.06] text-slate-400"
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </nav>
 
+            {/* MAIN WORKSPACE CANVAS */}
             <div className="min-w-0 space-y-6">
               {tab === "overview" && (
                 <>
-                  <div className="flex flex-wrap items-end justify-between gap-4">
+                  {/* Executive Hero Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5">
                     <div>
-                      <p className="text-xs uppercase tracking-[.25em] text-cyan-300">
-                        Operations overview
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+                        Command Overview · ENIGMA 2.0
                       </p>
-                      <h2 className="mt-2 text-2xl sm:text-3xl font-semibold">
-                        Your Techfest at a glance
-                      </h2>
-                      <p className="mt-1.5 text-sm text-slate-400">
-                        Live registrations, payment reviews, check-ins, and sponsor exports.
-                      </p>
+                      <h1 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+                        Operations &amp; Telemetry
+                      </h1>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={() => setTab("exports")}
-                        className="rounded-xl border border-white/20 px-4 py-2.5 text-xs sm:text-sm text-slate-200 hover:bg-white/5 cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.08] cursor-pointer"
                       >
-                        Exports &amp; Sheets
+                        <FileSpreadsheet size={14} className="text-cyan-300" />
+                        Exports &amp; Day Sheets
                       </button>
-                      <button type="button" onClick={() => setTab("attendance")} className={flowButton}>
-                        Open attendance →
+                      <button
+                        type="button"
+                        onClick={() => setTab("attendance")}
+                        className="inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-cyan-200 cursor-pointer"
+                      >
+                        <QrCode size={14} />
+                        Open Gate Scanner
                       </button>
                     </div>
                   </div>
 
+                  {/* Top 5 KPI Metric Cards */}
                   <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                     {[
                       {
-                        label: "Accounts signed in",
-                        value: students.filter((s) => !!s.lastSignIn).length,
-                        icon: Users,
+                        label: "Verified Revenue",
+                        value: `₹${approvedRevenue.toLocaleString("en-IN")}`,
+                        sub: pendingRevenue ? `+₹${pendingRevenue.toLocaleString("en-IN")} pending` : "All settled",
+                        accent: "text-emerald-300",
+                        icon: ShieldCheck,
                       },
                       {
-                        label: "Awaiting review",
-                        value: pendingCount,
-                        icon: Clock3,
-                      },
-                      {
-                        label: "Confirmed entries",
-                        value: approvedRegistrations.length,
+                        label: "Confirmed Entries",
+                        value: statusCounts.approved,
+                        sub: `${totalConfirmedPlayers} total players`,
+                        accent: "text-cyan-300",
                         icon: CheckCircle2,
                       },
                       {
-                        label: "Corrections needed",
-                        value: registrations.filter((r) => r.status === "rejected").length,
-                        icon: XCircle,
+                        label: "Pending Review",
+                        value: statusCounts.pending,
+                        sub: duplicateUtrSet.size ? `${duplicateUtrSet.size} dup UTR flag` : "Queue healthy",
+                        accent: statusCounts.pending > 0 ? "text-amber-300" : "text-slate-400",
+                        icon: Clock3,
                       },
                       {
-                        label: "Verified payments",
-                        value:
-                          "₹" +
-                          approvedRegistrations
-                            .reduce((sum, r) => sum + r.amount, 0)
-                            .toLocaleString("en-IN"),
-                        icon: ShieldCheck,
+                        label: "Gate Arrivals",
+                        value: checkedInCount,
+                        sub: `of ${attendees.length} unique passes`,
+                        accent: "text-cyan-300",
+                        icon: QrCode,
+                      },
+                      {
+                        label: "Student Accounts",
+                        value: students.length,
+                        sub: `${dropoffCount} signed up · no entry`,
+                        accent: "text-violet-300",
+                        icon: Users,
                       },
                     ].map((stat) => (
                       <div
                         key={stat.label}
-                        className="rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5"
+                        className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5"
                       >
-                        <stat.icon size={19} className="text-cyan-200" />
-                        <p className="mt-3 text-2xl sm:text-3xl font-semibold">{stat.value}</p>
-                        <p className="mt-1 text-xs text-slate-400">{stat.label}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-medium text-slate-400">{stat.label}</span>
+                          <stat.icon size={15} className={stat.accent} />
+                        </div>
+                        <p className="mt-2.5 font-mono text-2xl font-bold tabular-nums text-white sm:text-3xl">
+                          {stat.value}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-400">{stat.sub}</p>
                       </div>
                     ))}
                   </section>
 
-                  <section className="grid gap-4 lg:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-white/[.035] p-5 sm:p-6">
-                      <h2 className="text-xl font-semibold">What needs attention</h2>
-                      <p className="mt-2 text-sm text-slate-400">
-                        {pendingCount} payment screenshot{pendingCount === 1 ? "" : "s"} waiting for
-                        review{duplicateUtrSet.size > 0 ? ` · ${duplicateUtrSet.size} duplicate UTR flag(s)` : ""}.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFilter("pending");
-                          setTab("queue");
-                        }}
-                        className="mt-5 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 cursor-pointer"
-                      >
-                        Open review queue
-                      </button>
+                  {/* 3 Radial Efficiency Gauges */}
+                  <section className="grid gap-3 sm:grid-cols-3">
+                    <RadialProgressRing
+                      value={statusCounts.approved}
+                      max={Math.max(1, statusCounts.approved + statusCounts.pending + statusCounts.rejected)}
+                      label="Approval Rate"
+                      sublabel={`${statusCounts.approved} approved · ${statusCounts.rejected} rejected`}
+                      color="#22d3ee"
+                    />
+                    <RadialProgressRing
+                      value={approvedRevenue}
+                      max={Math.max(1, approvedRevenue + pendingRevenue)}
+                      label="Fee Realization"
+                      sublabel={`₹${approvedRevenue.toLocaleString("en-IN")} of ₹${(approvedRevenue + pendingRevenue).toLocaleString("en-IN")}`}
+                      color="#34d399"
+                    />
+                    <RadialProgressRing
+                      value={checkedInCount}
+                      max={Math.max(1, attendees.length)}
+                      label="Gate Turnout"
+                      sublabel={`${checkedInCount} arrived · ${Math.max(0, attendees.length - checkedInCount)} expected`}
+                      color="#a78bfa"
+                    />
+                  </section>
+
+                  {/* Charts Grid: Daily Velocity + Top Colleges */}
+                  <section className="grid gap-5 lg:grid-cols-12">
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-7">
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-sm font-semibold text-white">
+                            Daily Registration &amp; Revenue Velocity
+                          </h2>
+                          <p className="text-xs text-slate-400">
+                            Hover bars to inspect daily confirmed submissions &amp; IST revenue
+                          </p>
+                        </div>
+                      </div>
+                      <RegistrationVelocityChart series={dailySeries} />
                     </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[.035] p-5 sm:p-6">
-                      <h2 className="text-xl font-semibold">Registration status</h2>
-                      <p className="mt-2 text-sm text-slate-400">
-                        {settings?.enabled ? "Registrations are open" : "Registrations are closed"} ·{" "}
-                        {settings?.events.length || 0} events active.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setTab("settings")}
-                        className="mt-5 rounded-xl border border-white/20 px-5 py-3 text-sm cursor-pointer"
-                      >
-                        Review controls
-                      </button>
+
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-5">
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <div>
+                          <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                            <Building2 size={15} className="text-cyan-300" />
+                            Top Participating Colleges
+                          </h2>
+                          <p className="text-xs text-slate-400">
+                            Unique students across Leaders &amp; Teammates
+                          </p>
+                        </div>
+                      </div>
+                      <CollegeReachBars colleges={collegeMetrics} />
                     </div>
                   </section>
 
-                  <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-300/20 bg-emerald-300/[.04] p-5 sm:p-6">
-                    <div>
-                      <h2 className="text-lg font-semibold">Gate arrivals &amp; pass integrity</h2>
-                      <p className="mt-1.5 text-sm text-slate-300">
-                        {checkedInCount} checked in · {Math.max(0, attendees.length - checkedInCount)}{" "}
-                        expected · {attendees.length} unique passes (
-                        {passAudit ? `${passAudit.duplicateEmails.length} duplicates` : "0 duplicates"})
-                      </p>
+                  {/* Event Breakdown + Quick Actions */}
+                  <section className="grid gap-5 lg:grid-cols-12">
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-7">
+                      <div className="mb-4 flex items-center justify-between">
+                        <div>
+                          <h2 className="text-sm font-semibold text-white">
+                            Competition Performance &amp; Revenue Share
+                          </h2>
+                          <p className="text-xs text-slate-400">
+                            Confirmed entries, active headcounts, and track revenue
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setTab("events")}
+                          className="text-xs font-medium text-cyan-300 hover:underline cursor-pointer"
+                        >
+                          Details →
+                        </button>
+                      </div>
+                      <EventComparisonBars metrics={eventAnalytics} />
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={!checkedInCount}
-                        onClick={() => download60dbCheckedInCsv(attendees)}
-                        className="rounded-xl border border-cyan-300/35 px-4 py-2.5 text-xs sm:text-sm text-cyan-200 disabled:opacity-40 cursor-pointer"
-                      >
-                        60db.ai CSV ({checkedInCount})
-                      </button>
-                      <button
-                        type="button"
-                        className="rounded-xl border border-emerald-300/30 px-4 py-2.5 text-xs sm:text-sm text-emerald-200 cursor-pointer"
-                        onClick={() => setTab("attendance")}
-                      >
-                        Scan a pass →
-                      </button>
-                    </div>
-                  </section>
 
-                  <section className="rounded-2xl border border-cyan-300/15 bg-gradient-to-br from-cyan-300/[.06] to-transparent p-5 sm:p-6">
-                    <h2 className="text-lg font-semibold">Entries by event</h2>
-                    <p className="mt-1 text-xs text-slate-400">Confirmed vs awaiting review</p>
-                    <div className="mt-5 space-y-5">
-                      {COMPETITIONS.map((event) => {
-                        const approved = registrations.filter(
-                          (r) => r.event_id === event.id && r.status === "approved"
-                        ).length;
-                        const pending = registrations.filter(
-                          (r) => r.event_id === event.id && r.status === "pending"
-                        ).length;
-                        const max = Math.max(
-                          1,
-                          ...COMPETITIONS.map(
-                            (e) =>
-                              registrations.filter(
-                                (r) =>
-                                  r.event_id === e.id && ["approved", "pending"].includes(r.status)
-                              ).length
-                          )
-                        );
-                        return (
-                          <div key={event.id}>
-                            <div className="mb-2 flex justify-between text-sm">
-                              <span>{event.title}</span>
-                              <span className="text-slate-400">
-                                {approved} confirmed · {pending} pending
-                              </span>
-                            </div>
-                            <div
-                              aria-hidden="true"
-                              className="flex h-2.5 overflow-hidden rounded-full bg-white/5"
+                    <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-5">
+                      <div className="space-y-3">
+                        <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+                          <Sparkles size={15} className="text-amber-300" />
+                          Fast Operational Actions
+                        </h2>
+                        <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-xs">
+                          <p className="text-slate-300">
+                            Registration Portal:{" "}
+                            <strong
+                              className={settings?.enabled ? "text-emerald-300" : "text-amber-300"}
                             >
-                              <div
-                                className="bg-cyan-300"
-                                style={{ width: `${(approved / max) * 100}%` }}
-                              />
-                              <div
-                                className="bg-amber-300"
-                                style={{ width: `${(pending / max) * 100}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
+                              {settings?.enabled ? "OPEN" : "CLOSED"}
+                            </strong>{" "}
+                            · {settings?.events.length || 0}/4 tracks enabled
+                          </p>
+                          <p className="mt-1 text-slate-400">
+                            Pass integrity:{" "}
+                            <strong className="text-emerald-300">
+                              {passAudit ? `${passAudit.duplicateEmails.length} duplicate passes` : "Verified"}
+                            </strong>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFilter("pending");
+                            setTab("queue");
+                          }}
+                          className="rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-200 cursor-pointer"
+                        >
+                          Review Pending ({statusCounts.pending})
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!checkedInCount}
+                          onClick={() => download60dbCheckedInCsv(attendees)}
+                          className="rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-4 py-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 disabled:opacity-40 cursor-pointer"
+                        >
+                          60db.ai CSV ({checkedInCount})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            COMPETITIONS.forEach((ev) =>
+                              downloadEventSheetCsv(ev.id, registrations, attendees, false)
+                            )
+                          }
+                          className="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/5 cursor-pointer"
+                        >
+                          All 4 Event Sheets
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!dropoffCount}
+                          onClick={() => downloadDropoffLeadsCsv(students, registrations)}
+                          className="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+                        >
+                          Lead Follow-ups ({dropoffCount})
+                        </button>
+                      </div>
                     </div>
                   </section>
                 </>
               )}
 
+              {tab === "queue" && (
+                <section className="space-y-4">
+                  {/* Segmented Status Tabs */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-1.5">
+                      {(
+                        [
+                          ["pending", "Awaiting Review", statusCounts.pending],
+                          ["approved", "Confirmed", statusCounts.approved],
+                          ["rejected", "Corrections", statusCounts.rejected],
+                          ["archived", "Cancelled", statusCounts.archived],
+                          ["", "All", statusCounts.all],
+                        ] as const
+                      ).map(([val, label, count]) => (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => setFilter(val)}
+                          className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                            filter === val
+                              ? "bg-cyan-300 text-slate-950 font-semibold"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          <span>{label}</span>
+                          <span className="font-mono text-[10px] opacity-80">{count}</span>
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => downloadRegistrationsCsv(filteredQueue, true)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0b1322] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 cursor-pointer"
+                    >
+                      <Download size={14} />
+                      <span>Export Filtered ({filteredQueue.length})</span>
+                    </button>
+                  </div>
+
+                  {/* Multi-Dimensional Power Filter Bar */}
+                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.85fr_0.85fr]">
+                    <label className="relative">
+                      <Search size={14} className="absolute left-3 top-3 text-slate-500" />
+                      <input
+                        className={inputClass + " pl-9"}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search leader, member, email, team or UTR"
+                      />
+                    </label>
+                    <select
+                      aria-label="Filter by event"
+                      className={selectClass}
+                      value={eventFilter}
+                      onChange={(e) => setEventFilter(e.target.value)}
+                    >
+                      <option value="">All events</option>
+                      {COMPETITIONS.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.title}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by college"
+                      className={selectClass}
+                      value={collegeFilter}
+                      onChange={(e) => setCollegeFilter(e.target.value)}
+                    >
+                      <option value="">All colleges</option>
+                      {uniqueColleges.map((col) => (
+                        <option key={col} value={col}>
+                          {col}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by team size"
+                      className={selectClass}
+                      value={teamTypeFilter}
+                      onChange={(e) => setTeamTypeFilter(e.target.value)}
+                    >
+                      <option value="all">Solo &amp; Teams</option>
+                      <option value="solo">Solo only</option>
+                      <option value="team">Teams only</option>
+                    </select>
+                    <select
+                      aria-label="Sort registrations"
+                      className={selectClass}
+                      value={queueSort}
+                      onChange={(e) =>
+                        setQueueSort(e.target.value as "newest" | "oldest" | "amount" | "name")
+                      }
+                    >
+                      <option value="newest">Newest first</option>
+                      <option value="oldest">Oldest first</option>
+                      <option value="amount">Highest ₹</option>
+                      <option value="name">Leader A–Z</option>
+                    </select>
+                  </div>
+
+                  {duplicateUtrSet.size > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-xs text-amber-100">
+                      <span className="flex items-center gap-2">
+                        <AlertTriangle size={14} className="text-amber-300 shrink-0" />
+                        {duplicateUtrSet.size} duplicate UTR reference(s) detected across active submissions.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setOnlyFlaggedUtr((v) => !v)}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                          onlyFlaggedUtr
+                            ? "border-amber-300 bg-amber-300 text-slate-950"
+                            : "border-amber-300/40 text-amber-200"
+                        }`}
+                      >
+                        {onlyFlaggedUtr ? "Showing Flagged Only ✓" : "Filter Flagged UTRs"}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Split Queue + Inspector */}
+                  <div className="grid gap-5 lg:grid-cols-[0.88fr_1.12fr]">
+                    <section
+                      aria-label="Registration queue"
+                      className="max-h-[760px] space-y-2 overflow-y-auto pr-1"
+                    >
+                      {filteredQueue.length === 0 && (
+                        <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-xs text-slate-400">
+                          No registrations match your current filters.
+                        </div>
+                      )}
+                      {filteredQueue.map((r) => {
+                        const isDupUtr = duplicateUtrSet.has(
+                          r.transaction_reference.trim().toUpperCase()
+                        );
+                        const isSelected = selectedId === r.id;
+                        return (
+                          <button
+                            type="button"
+                            key={r.id}
+                            onClick={() => choose(r.id)}
+                            className={`w-full rounded-2xl border p-4 text-left transition cursor-pointer ${
+                              isSelected
+                                ? "border-cyan-400/60 bg-cyan-400/[0.08]"
+                                : "border-white/[0.07] bg-[#0b1322] hover:border-white/20"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <strong className="truncate text-sm text-white">
+                                {r.participant.name}
+                              </strong>
+                              <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-cyan-300">
+                                ₹{r.amount}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-xs text-slate-300">
+                              {r.event_title}
+                              {r.team_name ? ` · ${r.team_name}` : " · Solo"}
+                              {r.members.length > 0 ? ` (${1 + r.members.length})` : ""}
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                              <span>
+                                {statusLabel[r.status]} · {formatIst(r.created_at)}
+                              </span>
+                              {isDupUtr && (
+                                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                                  DUP UTR
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </section>
+
+                    <section className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
+                      {!selected ? (
+                        <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center text-slate-500">
+                          <Eye size={28} className="mb-3 opacity-50" />
+                          <p className="text-sm text-slate-300">Select an entry to inspect</p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            View payment receipt &amp; college ID side-by-side and approve cleanly.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-5">
+                          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+                            <div>
+                              <span className="inline-block rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-cyan-200">
+                                {statusLabel[selected.status]}
+                              </span>
+                              <h2 className="mt-2 text-2xl font-semibold text-white">
+                                {selected.participant.name}
+                              </h2>
+                              <p className="mt-0.5 text-xs text-slate-400">
+                                {selected.event_title} ·{" "}
+                                <strong className="font-mono text-white">₹{selected.amount}</strong>{" "}
+                                · Submitted {formatIst(selected.created_at)}
+                              </p>
+                            </div>
+                            {selected.participant.phone && (
+                              <a
+                                href={`tel:${selected.participant.phone}`}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-cyan-200 hover:bg-white/[0.08]"
+                              >
+                                <Phone size={13} />
+                                Call Leader
+                              </a>
+                            )}
+                          </div>
+
+                          {duplicateUtrSet.has(
+                            selected.transaction_reference.trim().toUpperCase()
+                          ) && (
+                            <div
+                              role="alert"
+                              className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/15 p-3.5 text-xs text-amber-100"
+                            >
+                              <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-300" />
+                              <span>
+                                Duplicate UTR flagged:{" "}
+                                <strong>{selected.transaction_reference}</strong> appears on
+                                another active entry. Verify funds directly in your UPI/bank statement.
+                              </span>
+                            </div>
+                          )}
+
+                          <dl className="grid gap-3 text-xs sm:grid-cols-2 sm:text-sm">
+                            {Object.entries({
+                              Email: selected.participant.email,
+                              Phone: selected.participant.phone,
+                              College: selected.participant.college,
+                              Course: selected.participant.course,
+                              "Team Name": selected.team_name || "Solo Entry",
+                              "UTR / Reference": selected.transaction_reference,
+                            }).map(([label, value]) => (
+                              <div
+                                key={label}
+                                className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3"
+                              >
+                                <dt className="text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                                  {label}
+                                </dt>
+                                <dd className="mt-1 flex items-center justify-between gap-2 break-all text-slate-200">
+                                  <span>{value || "—"}</span>
+                                  {(label === "Email" || label === "UTR / Reference") && value && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void copyValue(label, String(value))}
+                                      className="shrink-0 rounded border border-white/15 p-1 text-slate-400 hover:text-white cursor-pointer"
+                                      title={`Copy ${label}`}
+                                    >
+                                      {copiedKey === label ? (
+                                        <Check size={11} className="text-emerald-300" />
+                                      ) : (
+                                        <Copy size={11} />
+                                      )}
+                                    </button>
+                                  )}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+
+                          {selected.members.length > 0 && (
+                            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+                              <h3 className="font-mono text-[11px] uppercase tracking-wider text-cyan-200">
+                                Teammates ({selected.members.length})
+                              </h3>
+                              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                                {selected.members.map((m) => (
+                                  <div
+                                    key={m.email}
+                                    className="rounded-lg border border-white/[0.06] bg-[#080f1d] p-2.5 text-xs"
+                                  >
+                                    <strong className="text-white">{m.name}</strong>
+                                    <p className="mt-0.5 truncate text-slate-400">{m.email}</p>
+                                    <p className="mt-0.5 truncate text-slate-500">
+                                      {m.phone ? `${m.phone} · ` : ""}
+                                      {m.college}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Side-by-Side Document Verification */}
+                          <div className="space-y-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void loadBothDocuments(selected.id)}
+                                className="inline-flex items-center gap-2 rounded-xl bg-cyan-300/15 border border-cyan-300/40 px-4 py-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/25 disabled:opacity-40 cursor-pointer"
+                              >
+                                <Images size={14} />
+                                Load Receipt &amp; ID Side-by-Side
+                              </button>
+                              {(["receipt", "id"] as const).map((kind) => (
+                                <button
+                                  type="button"
+                                  key={kind}
+                                  className="rounded-xl border border-white/15 px-3 py-2.5 text-xs text-slate-300 hover:bg-white/5 cursor-pointer"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void work(async () => {
+                                      const d = await action({
+                                        action: "document",
+                                        id: selected.id,
+                                        kind,
+                                      });
+                                      setDocs((prev) => ({ ...prev, [kind]: d.url }));
+                                    })
+                                  }
+                                >
+                                  {kind === "id" ? "College ID" : "Payment Screenshot"}
+                                </button>
+                              ))}
+                            </div>
+
+                            {(docs.receipt || docs.id) && (
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                {docs.receipt && (
+                                  <figure className="overflow-hidden rounded-xl border border-white/15 bg-white p-2">
+                                    <img
+                                      alt="Payment screenshot"
+                                      src={docs.receipt}
+                                      onClick={() =>
+                                        setZoomDoc({
+                                          url: docs.receipt!,
+                                          label: `${selected.participant.name} · Payment Receipt`,
+                                        })
+                                      }
+                                      className="h-56 w-full cursor-zoom-in object-contain"
+                                    />
+                                    <figcaption className="mt-1.5 flex items-center justify-between text-[11px] text-slate-600">
+                                      <span>Payment screenshot (click to zoom)</span>
+                                    </figcaption>
+                                  </figure>
+                                )}
+                                {docs.id && (
+                                  <figure className="overflow-hidden rounded-xl border border-white/15 bg-white p-2">
+                                    <img
+                                      alt="College ID card"
+                                      src={docs.id}
+                                      onClick={() =>
+                                        setZoomDoc({
+                                          url: docs.id!,
+                                          label: `${selected.participant.name} · College ID`,
+                                        })
+                                      }
+                                      className="h-56 w-full cursor-zoom-in object-contain"
+                                    />
+                                    <figcaption className="mt-1.5 text-[11px] text-slate-600">
+                                      College ID card (click to zoom)
+                                    </figcaption>
+                                  </figure>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {selected.status !== "archived" && (
+                            <details className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                              <summary className="cursor-pointer text-xs font-medium text-cyan-200">
+                                Manage team name / cancel registration
+                              </summary>
+                              <div className="mt-4 space-y-3">
+                                <p className="text-xs text-slate-400">
+                                  Changes are logged in the audit trail. Archiving invalidates confirmed
+                                  passes cleanly.
+                                </p>
+                                {selected.members.length > 0 && (
+                                  <label className="block text-xs text-slate-300">
+                                    Team name
+                                    <input
+                                      className={inputClass + " mt-1.5"}
+                                      value={editTeam}
+                                      maxLength={80}
+                                      onChange={(e) => setEditTeam(e.target.value)}
+                                    />
+                                  </label>
+                                )}
+                                <label className="block text-xs text-slate-300">
+                                  Audit reason (min 5 chars)
+                                  <input
+                                    className={inputClass + " mt-1.5"}
+                                    value={note}
+                                    maxLength={1000}
+                                    onChange={(e) => setNote(e.target.value)}
+                                  />
+                                </label>
+                                <div className="flex flex-wrap gap-2">
+                                  {selected.members.length > 0 && (
+                                    <button
+                                      type="button"
+                                      className="rounded-xl border border-cyan-300/30 px-4 py-2 text-xs text-cyan-200 disabled:opacity-40 cursor-pointer"
+                                      disabled={
+                                        busy ||
+                                        note.trim().length < 5 ||
+                                        editTeam.trim().length < 2
+                                      }
+                                      onClick={() =>
+                                        void work(async () => {
+                                          await action({
+                                            action: "manage",
+                                            id: selected.id,
+                                            version: selected.version,
+                                            operation: "edit",
+                                            teamName: editTeam,
+                                            note,
+                                          });
+                                          await refresh(true);
+                                          setNotice("Team name updated.");
+                                        })
+                                      }
+                                    >
+                                      Save team name
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className="rounded-xl border border-rose-300/30 px-4 py-2 text-xs text-rose-200 disabled:opacity-40 cursor-pointer"
+                                    disabled={busy || note.trim().length < 5}
+                                    onClick={() => {
+                                      if (
+                                        window.confirm(
+                                          "Cancel this registration? Any confirmed pass will be invalidated."
+                                        )
+                                      )
+                                        void work(async () => {
+                                          await action({
+                                            action: "manage",
+                                            id: selected.id,
+                                            version: selected.version,
+                                            operation: "archive",
+                                            teamName: selected.team_name,
+                                            note,
+                                          });
+                                          await refresh(true);
+                                          setNotice("Registration cancelled.");
+                                        });
+                                    }}
+                                  >
+                                    Cancel registration
+                                  </button>
+                                </div>
+                              </div>
+                            </details>
+                          )}
+
+                          {selected.status === "pending" ? (
+                            <div className="space-y-4 border-t border-white/10 pt-5">
+                              <p className="text-xs text-amber-100">
+                                Verify actual funds in your UPI / bank app before confirming.
+                              </p>
+                              <label className="flex items-start gap-3 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => setChecked(e.target.checked)}
+                                  className="mt-0.5 h-4 w-4 accent-emerald-400"
+                                />
+                                <span>
+                                  I confirmed received amount, UTR reference, payee &amp; college ID.
+                                </span>
+                              </label>
+                              <label className="block text-xs text-slate-300">
+                                Note / correction message (min 5 chars for rejection)
+                                <textarea
+                                  className={inputClass + " mt-1.5"}
+                                  rows={2}
+                                  maxLength={1000}
+                                  value={note}
+                                  onChange={(e) => setNote(e.target.value)}
+                                  placeholder="Optional approval note, or exact correction needed."
+                                />
+                              </label>
+                              <div className="flex flex-wrap gap-3">
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300 disabled:opacity-40 cursor-pointer"
+                                  disabled={busy || !checked}
+                                  onClick={() =>
+                                    void work(async () => {
+                                      await action({
+                                        action: "review",
+                                        id: selected.id,
+                                        version: selected.version,
+                                        decision: "approved",
+                                        note,
+                                      });
+                                      await refresh(true);
+                                      setNotice("Payment approved & pass issued.");
+                                      setChecked(false);
+                                    })
+                                  }
+                                >
+                                  <CheckCircle2 size={15} />
+                                  Approve payment
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy || note.trim().length < 5}
+                                  className="rounded-full border border-rose-300/35 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-400/10 disabled:opacity-40 cursor-pointer"
+                                  onClick={() =>
+                                    void work(async () => {
+                                      await action({
+                                        action: "review",
+                                        id: selected.id,
+                                        version: selected.version,
+                                        decision: "rejected",
+                                        note,
+                                      });
+                                      await refresh(true);
+                                      setNotice("Correction requested.");
+                                      setChecked(false);
+                                    })
+                                  }
+                                >
+                                  Request correction
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 text-xs text-slate-300">
+                              <p>{selected.review_note || "Review completed."}</p>
+                              {selected.ticket_code && (
+                                <p className="mt-2 break-all font-mono text-xs text-emerald-300">
+                                  {selected.ticket_code}
+                                </p>
+                              )}
+                              <p className="mt-2 text-slate-500">
+                                Updated {formatIst(selected.updated_at)}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  </div>
+                </section>
+              )}
+
+              {tab === "attendance" && (
+                <AttendanceDesk onAttendanceUpdated={() => void refresh(true)} />
+              )}
+
               {tab === "exports" && (
                 <section className="space-y-6">
                   <div>
-                    <p className="text-xs uppercase tracking-[.25em] text-cyan-200">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
                       Partner &amp; Event-Head Reports
                     </p>
-                    <h2 className="mt-2 text-2xl font-semibold">Exports &amp; Day Sheets</h2>
+                    <h2 className="mt-1.5 text-2xl font-semibold">Exports &amp; Day Sheets</h2>
                     <p className="mt-1 text-sm text-slate-400">
-                      Excel-ready CSV exports with deduplicated participants, UTF-8 support, and instant sheets for Event Heads, 60db.ai, and Zenvik.
+                      Deduplicated UTF-8 Excel CSVs ready for 60db.ai, Zenvik, Event Heads, and lead follow-up.
                     </p>
                   </div>
 
-                  {/* Partner & Certification Exports */}
                   <div className="grid gap-4 md:grid-cols-2">
-                    <article className="rounded-2xl border border-cyan-300/25 bg-cyan-300/[.05] p-5 space-y-4">
+                    <article className="rounded-2xl border border-cyan-300/25 bg-[#0b1322] p-5 space-y-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
                             Partner Activation · 60db.ai
                           </span>
                           <h3 className="mt-1 text-lg font-semibold text-white">
@@ -587,8 +1612,7 @@ export default function OrganiserDashboard() {
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-slate-300">
-                        Exports 1 unique row per checked-in student (First Name, Last Name, Email, Phone, College, Events Attended, Check-In IST) ready to send to{" "}
-                        <strong>60db.ai</strong> for $22 Creator Plan credits.
+                        1 unique row per checked-in student (First Name, Last Name, Email, Phone, College, Events Attended, Check-In IST). Ready to send to <strong>60db.ai</strong>.
                       </p>
                       <button
                         type="button"
@@ -597,14 +1621,14 @@ export default function OrganiserDashboard() {
                         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 disabled:opacity-40 cursor-pointer"
                       >
                         <Download size={16} />
-                        <span>Download 60db.ai Checked-In CSV ({checkedInCount})</span>
+                        <span>Download 60db.ai CSV ({checkedInCount})</span>
                       </button>
                     </article>
 
-                    <article className="rounded-2xl border border-violet-300/25 bg-violet-400/[.05] p-5 space-y-4">
+                    <article className="rounded-2xl border border-violet-300/25 bg-[#0b1322] p-5 space-y-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-mono uppercase tracking-wider text-violet-300">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-violet-300">
                             Certification Sponsor · Zenvik
                           </span>
                           <h3 className="mt-1 text-lg font-semibold text-white">
@@ -616,7 +1640,7 @@ export default function OrganiserDashboard() {
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-slate-300">
-                        Formatted for <strong>Zenvik</strong> digital certificate generation (Recipient Name, Email, Competition Titles, Teams, College, Pass Code).
+                        Formatted for <strong>Zenvik</strong> certificate generation (Recipient Name, Email, Competition Titles, Teams, College, Pass Code).
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <button
@@ -641,15 +1665,15 @@ export default function OrganiserDashboard() {
                     </article>
                   </div>
 
-                  {/* Event-Wise Excel Sheets for Event Heads */}
-                  <div className="rounded-2xl border border-white/15 bg-white/[.03] p-5 space-y-4">
+                  {/* Event-Wise Excel Sheets */}
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h3 className="text-lg font-semibold text-white">
                           Event-Wise Excel Sheets (For Event Heads)
                         </h3>
                         <p className="text-xs text-slate-400">
-                          Each sheet expands teams into Leader + Teammates with Pass Code, Phone, UTR, Gate Arrival status, and a blank On-Day Remarks column.
+                          Expands every team into Leader + Teammates with Pass Code, Phone, UTR, Gate Arrival status, and Remarks column.
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
@@ -698,7 +1722,7 @@ export default function OrganiserDashboard() {
                         return (
                           <div
                             key={ev.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0b1526]/80 p-4"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#080f1d] p-4"
                           >
                             <div>
                               <h4 className="font-semibold text-white">{ev.title}</h4>
@@ -729,53 +1753,60 @@ export default function OrganiserDashboard() {
                     </div>
                   </div>
 
-                  {/* Master Exports & Integrity Checks */}
+                  {/* Lead Drop-Off & Master Roster + Audit */}
                   <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-white/[.02] p-5 space-y-3">
-                      <h3 className="font-semibold text-white">Master Registration Exports</h3>
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 space-y-3">
+                      <h3 className="font-semibold text-white">Full Data &amp; Conversion Leads</h3>
                       <p className="text-xs text-slate-400">
-                        Export full festival registration logs with optional expanded teammate rows.
+                        Export full festival registration logs or students who signed in without submitting an entry.
                       </p>
                       <div className="flex flex-wrap gap-2 pt-1">
                         <button
                           type="button"
                           onClick={() => downloadRegistrationsCsv(registrations, true)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-xs font-medium text-white hover:bg-white/5 cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/5 cursor-pointer"
                         >
-                          <Download size={14} />
-                          <span>Full Roster ({registrations.length} entries)</span>
+                          <Download size={13} />
+                          Full Roster ({registrations.length})
                         </button>
                         <button
                           type="button"
                           onClick={() => downloadRegistrationsCsv(registrations, false)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-xs font-medium text-slate-300 hover:bg-white/5 cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 cursor-pointer"
                         >
-                          <Download size={14} />
-                          <span>Summary Only</span>
+                          Summary CSV
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!dropoffCount}
+                          onClick={() => downloadDropoffLeadsCsv(students, registrations)}
+                          className="inline-flex items-center gap-2 rounded-xl border border-amber-300/35 bg-amber-300/10 px-3.5 py-2 text-xs font-medium text-amber-200 hover:bg-amber-300/20 disabled:opacity-40 cursor-pointer"
+                        >
+                          Drop-off Leads ({dropoffCount})
                         </button>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/10 bg-white/[.02] p-5 space-y-2.5">
+                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 space-y-2.5">
                       <h3 className="flex items-center gap-2 font-semibold text-white">
                         <ShieldCheck size={17} className="text-emerald-300" />
-                        Duplicate &amp; Integrity Status
+                        System Integrity &amp; Dedup Monitor
                       </h3>
                       <p className="text-xs text-slate-300">
                         Unique approved emails: <strong>{passAudit?.uniqueApprovedEmails ?? attendees.length}</strong> · Issued passes: <strong>{passAudit?.totalPasses ?? attendees.length}</strong>
                       </p>
-                      <p className="text-xs text-emerald-200">
+                      <p className="text-xs text-emerald-300">
                         {passAudit?.duplicateEmails.length
-                          ? `⚠ ${passAudit.duplicateEmails.length} duplicate pass email(s) detected`
+                          ? `⚠ ${passAudit.duplicateEmails.length} duplicate pass email(s)`
                           : "✓ Zero duplicate passes verified"}
                       </p>
                       <p
                         className={`text-xs ${
-                          duplicateUtrSet.size ? "text-amber-300" : "text-emerald-200"
+                          duplicateUtrSet.size ? "text-amber-300" : "text-emerald-300"
                         }`}
                       >
                         {duplicateUtrSet.size
-                          ? `⚠ ${duplicateUtrSet.size} repeated UTR / reference code(s) flagged in payment queue`
+                          ? `⚠ ${duplicateUtrSet.size} duplicate UTR code(s) flagged in payment queue`
                           : "✓ All active payment UTR references are unique"}
                       </p>
                     </div>
@@ -783,33 +1814,221 @@ export default function OrganiserDashboard() {
                 </section>
               )}
 
-              {tab === "students" && (
-                <section>
-                  <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <h2 className="text-2xl font-semibold">Student directory ({students.length})</h2>
-                      <p className="mt-1 text-sm text-slate-400">
-                        Verified sign-ins and saved student profiles.
-                      </p>
-                    </div>
-                    <input
-                      aria-label="Search students"
-                      className={flowField + " max-w-sm"}
-                      placeholder="Search name, email or college"
-                      value={studentSearch}
-                      onChange={(e) => setStudentSearch(e.target.value)}
-                    />
+              {tab === "events" && (
+                <section className="space-y-5">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+                      Competition Telemetry
+                    </p>
+                    <h2 className="mt-1.5 text-2xl font-semibold">Events Performance</h2>
                   </div>
-                  <div className="overflow-x-auto rounded-2xl border border-white/10">
-                    <table className="w-full min-w-[760px] text-left text-sm">
-                      <thead className="bg-white/5 text-xs uppercase tracking-wider text-cyan-200">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {eventAnalytics.map((ev) => {
+                      const comp = COMPETITIONS.find((c) => c.id === ev.id)!;
+                      const gatePct = ev.players ? Math.round((ev.checkedIn / ev.players) * 100) : 0;
+                      return (
+                        <article
+                          key={ev.id}
+                          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 space-y-4"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
+                                {comp.min === 1 && comp.max === 1
+                                  ? "Solo"
+                                  : `Solo / Team (1–${comp.max})`}
+                              </span>
+                              <h3 className="mt-1 text-xl font-semibold text-white">{ev.title}</h3>
+                            </div>
+                            <span className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
+                              ₹{ev.revenue.toLocaleString("en-IN")}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-4 gap-2 text-center">
+                            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
+                              <strong className="font-mono text-xl text-white">{ev.approved}</strong>
+                              <p className="text-[10px] text-slate-400">Confirmed</p>
+                            </div>
+                            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
+                              <strong className="font-mono text-xl text-cyan-300">{ev.players}</strong>
+                              <p className="text-[10px] text-slate-400">Players</p>
+                            </div>
+                            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
+                              <strong className="font-mono text-xl text-amber-300">{ev.pending}</strong>
+                              <p className="text-[10px] text-slate-400">Pending</p>
+                            </div>
+                            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
+                              <strong className="font-mono text-xl text-emerald-300">
+                                {ev.checkedIn}
+                              </strong>
+                              <p className="text-[10px] text-slate-400">At Gate ({gatePct}%)</p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEventFilter(ev.id);
+                                setFilter("");
+                                setTab("queue");
+                              }}
+                              className="text-xs font-medium text-cyan-300 hover:underline cursor-pointer"
+                            >
+                              Open in review queue →
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!ev.approved}
+                              onClick={() =>
+                                downloadEventSheetCsv(ev.id, registrations, attendees, false)
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+                            >
+                              <Download size={13} />
+                              <span>Excel Day Sheet</span>
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {tab === "students" && (
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+                        Participant Directory
+                      </p>
+                      <h2 className="mt-1 text-2xl font-semibold">
+                        Student CRM ({filteredStudents.length})
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!dropoffCount}
+                      onClick={() => downloadDropoffLeadsCsv(students, registrations)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-amber-300/35 bg-amber-300/10 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-300/20 disabled:opacity-40 cursor-pointer"
+                    >
+                      <Download size={14} />
+                      Export Drop-off Leads ({dropoffCount})
+                    </button>
+                  </div>
+
+                  {/* Student Filters */}
+                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.9fr]">
+                    <label className="relative">
+                      <Search size={14} className="absolute left-3 top-3 text-slate-500" />
+                      <input
+                        aria-label="Search students"
+                        className={inputClass + " pl-9"}
+                        placeholder="Search name, email, phone or college"
+                        value={studentSearch}
+                        onChange={(e) => setStudentSearch(e.target.value)}
+                      />
+                    </label>
+                    <select
+                      aria-label="Filter student status"
+                      className={selectClass}
+                      value={studentStatusFilter}
+                      onChange={(e) => setStudentStatusFilter(e.target.value)}
+                    >
+                      <option value="all">All accounts ({students.length})</option>
+                      <option value="registered">Registered for event</option>
+                      <option value="dropoff">Drop-offs (0 entries)</option>
+                      <option value="incomplete">Incomplete profile</option>
+                      <option value="unverified">Email unverified</option>
+                    </select>
+                    <select
+                      aria-label="Filter students by college"
+                      className={selectClass}
+                      value={studentCollegeFilter}
+                      onChange={(e) => setStudentCollegeFilter(e.target.value)}
+                    >
+                      <option value="">All colleges</option>
+                      {uniqueColleges.map((col) => (
+                        <option key={col} value={col}>
+                          {col}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="relative">
+                      <ArrowUpDown
+                        size={13}
+                        className="pointer-events-none absolute left-3 top-3 text-slate-500"
+                      />
+                      <select
+                        aria-label="Sort students"
+                        className={selectClass + " pl-8"}
+                        value={studentSort}
+                        onChange={(e) =>
+                          setStudentSort(e.target.value as "signin" | "entries" | "name")
+                        }
+                      >
+                        <option value="signin">Recent sign-in</option>
+                        <option value="entries">Most entries</option>
+                        <option value="name">Name A–Z</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Mobile Card View (< md) */}
+                  <div className="space-y-2.5 md:hidden">
+                    {filteredStudents.map((s) => {
+                      const entryCount = entryCountByEmail.get(s.email.toLowerCase()) || 0;
+                      const fullName =
+                        `${s.profile?.first_name || ""} ${s.profile?.last_name || ""}`.trim() ||
+                        "Profile incomplete";
+                      return (
+                        <article
+                          key={s.id}
+                          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 space-y-2 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <strong className="block truncate text-sm text-white">
+                                {fullName}
+                              </strong>
+                              <span className="block truncate text-slate-400">{s.email}</span>
+                            </div>
+                            <span className="shrink-0 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">
+                              {entryCount} {entryCount === 1 ? "entry" : "entries"}
+                            </span>
+                          </div>
+                          <p className="text-slate-300">
+                            {s.profile?.college || "College not added"}
+                            {s.profile?.course ? ` · ${s.profile.course}` : ""}
+                          </p>
+                          <div className="flex items-center justify-between text-slate-400 pt-1">
+                            {s.profile?.phone ? (
+                              <a href={`tel:${s.profile.phone}`} className="text-cyan-300">
+                                {s.profile.phone}
+                              </a>
+                            ) : (
+                              <span>No phone</span>
+                            )}
+                            <span>{s.lastSignIn ? formatIst(s.lastSignIn) : "Never signed in"}</span>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Data Table (md+) */}
+                  <div className="hidden md:block overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0b1322]">
+                    <table className="w-full min-w-[780px] text-left text-xs sm:text-sm">
+                      <thead className="border-b border-white/[0.08] bg-white/[0.03] font-mono text-[11px] uppercase tracking-wider text-cyan-200">
                         <tr>
                           {[
                             "Student",
-                            "College & course",
+                            "College & Course",
                             "Phone",
-                            "Account",
-                            "Last sign-in",
+                            "Verification",
+                            "Last Sign-In",
                             "Entries",
                           ].map((h) => (
                             <th key={h} className="p-4">
@@ -818,20 +2037,13 @@ export default function OrganiserDashboard() {
                           ))}
                         </tr>
                       </thead>
-                      <tbody>
-                        {students
-                          .filter((s) =>
-                            `${s.profile?.first_name} ${s.profile?.last_name} ${s.email} ${s.profile?.college}`
-                              .toLowerCase()
-                              .includes(studentSearch.toLowerCase())
-                          )
-                          .map((s) => (
-                            <tr
-                              key={s.id}
-                              className="border-t border-white/10 hover:bg-white/[.025]"
-                            >
+                      <tbody className="divide-y divide-white/[0.06]">
+                        {filteredStudents.map((s) => {
+                          const entryCount = entryCountByEmail.get(s.email.toLowerCase()) || 0;
+                          return (
+                            <tr key={s.id} className="hover:bg-white/[0.025]">
                               <td className="p-4">
-                                <strong>
+                                <strong className="text-white">
                                   {`${s.profile?.first_name || ""} ${s.profile?.last_name || ""}`.trim() ||
                                     "Profile incomplete"}
                                 </strong>
@@ -848,7 +2060,7 @@ export default function OrganiserDashboard() {
                                 {s.profile?.phone ? (
                                   <a
                                     href={`tel:${s.profile.phone}`}
-                                    className="text-cyan-200 hover:underline"
+                                    className="font-mono text-xs text-cyan-300 hover:underline"
                                   >
                                     {s.profile.phone}
                                   </a>
@@ -856,566 +2068,54 @@ export default function OrganiserDashboard() {
                                   "—"
                                 )}
                               </td>
-                              <td className="p-4">
-                                {s.emailVerified ? "Email verified" : "Unverified"}
+                              <td className="p-4 text-xs">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 ${
+                                    s.emailVerified
+                                      ? "bg-emerald-400/15 text-emerald-300"
+                                      : "bg-amber-400/15 text-amber-200"
+                                  }`}
+                                >
+                                  {s.emailVerified ? "Verified" : "Unverified"}
+                                </span>
                               </td>
-                              <td className="p-4">{s.lastSignIn ? formatIst(s.lastSignIn) : "Never"}</td>
-                              <td className="p-4">
-                                {
-                                  registrations.filter(
-                                    (r) =>
-                                      r.participant.email.toLowerCase() === s.email.toLowerCase()
-                                  ).length
-                                }
+                              <td className="p-4 text-xs text-slate-400">
+                                {s.lastSignIn ? formatIst(s.lastSignIn) : "Never"}
                               </td>
+                              <td className="p-4 font-mono font-bold text-white">{entryCount}</td>
                             </tr>
-                          ))}
+                          );
+                        })}
                       </tbody>
                     </table>
-                    {students.length === 0 && (
-                      <p className="p-6 text-slate-400">No student accounts yet.</p>
+                    {filteredStudents.length === 0 && (
+                      <p className="p-8 text-center text-xs text-slate-400">
+                        No students match these filters.
+                      </p>
                     )}
                   </div>
                 </section>
               )}
 
-              {tab === "events" && (
-                <section>
-                  <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                      <h2 className="text-2xl font-semibold">Event performance</h2>
-                      <p className="mt-1 text-sm text-slate-400">
-                        Live registration counts, headcounts, and instant Excel day sheets.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5 grid gap-4 md:grid-cols-2">
-                    {COMPETITIONS.map((event) => {
-                      const entries = registrations.filter((r) => r.event_id === event.id);
-                      const confirmedEntries = entries.filter((r) => r.status === "approved");
-                      const pending = entries.filter((r) => r.status === "pending").length;
-                      const confirmedPlayers = confirmedEntries.reduce(
-                        (sum, r) => sum + 1 + (r.members?.length || 0),
-                        0
-                      );
-                      const revenue = confirmedEntries.reduce((sum, r) => sum + r.amount, 0);
-
-                      return (
-                        <article
-                          key={event.id}
-                          className="rounded-2xl border border-white/10 bg-white/[.035] p-5 sm:p-6"
-                        >
-                          <p className="text-xs uppercase tracking-widest text-cyan-200">
-                            {event.min === 1 && event.max === 1
-                              ? "Solo"
-                              : event.min > 1
-                                ? `Team (${event.min}–${event.max})`
-                                : `Solo / Team (1–${event.max})`}
-                          </p>
-                          <h3 className="mt-2 text-xl font-semibold">{event.title}</h3>
-                          <div className="mt-4 grid grid-cols-4 gap-3 text-center sm:text-left">
-                            <div>
-                              <strong className="text-2xl sm:text-3xl">{entries.length}</strong>
-                              <p className="text-[11px] text-slate-400">Entries</p>
-                            </div>
-                            <div>
-                              <strong className="text-2xl sm:text-3xl text-emerald-300">
-                                {confirmedEntries.length}
-                              </strong>
-                              <p className="text-[11px] text-slate-400">Confirmed</p>
-                            </div>
-                            <div>
-                              <strong className="text-2xl sm:text-3xl text-cyan-200">
-                                {confirmedPlayers}
-                              </strong>
-                              <p className="text-[11px] text-slate-400">Players</p>
-                            </div>
-                            <div>
-                              <strong className="text-2xl sm:text-3xl text-amber-200">
-                                {pending}
-                              </strong>
-                              <p className="text-[11px] text-slate-400">Pending</p>
-                            </div>
-                          </div>
-                          <p className="mt-3 text-xs text-slate-400">
-                            Confirmed revenue: <strong className="text-white">₹{revenue.toLocaleString("en-IN")}</strong>
-                          </p>
-                          <div className="mt-4 h-2 rounded-full bg-white/10">
-                            <div
-                              className="h-full rounded-full bg-cyan-300"
-                              style={{
-                                width: `${
-                                  entries.length
-                                    ? (confirmedEntries.length / entries.length) * 100
-                                    : 0
-                                }%`,
-                              }}
-                            />
-                          </div>
-                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEventFilter(event.id);
-                                setFilter("");
-                                setTab("queue");
-                              }}
-                              className="text-sm text-cyan-200 hover:underline cursor-pointer"
-                            >
-                              View registrations →
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!confirmedEntries.length}
-                              onClick={() =>
-                                downloadEventSheetCsv(event.id, registrations, attendees, false)
-                              }
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
-                            >
-                              <Download size={13} />
-                              <span>Event Sheet (.csv)</span>
-                            </button>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {tab === "queue" && (
-                <>
-                  <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_180px_210px_auto]">
-                    <label className="relative">
-                      <span className="sr-only">Search entries</span>
-                      <Search size={16} className="absolute left-3 top-4 text-slate-500" />
-                      <input
-                        className={flowField + " pl-10"}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Name, email, team or UTR"
-                      />
-                    </label>
-                    <select
-                      aria-label="Filter by status"
-                      className={flowField}
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                    >
-                      <option value="">All statuses</option>
-                      <option value="pending">Awaiting review</option>
-                      <option value="approved">Confirmed</option>
-                      <option value="rejected">Action needed</option>
-                      <option value="archived">Cancelled</option>
-                    </select>
-                    <select
-                      aria-label="Filter by event"
-                      className={flowField}
-                      value={eventFilter}
-                      onChange={(e) => setEventFilter(e.target.value)}
-                    >
-                      <option value="">All events</option>
-                      {COMPETITIONS.map((e) => (
-                        <option key={e.id} value={e.id}>
-                          {e.title}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => downloadRegistrationsCsv(filtered, true)}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm hover:bg-white/5 cursor-pointer"
-                    >
-                      <Download size={16} />
-                      Export ({filtered.length})
-                    </button>
-                  </div>
-
-                  <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-                    <section
-                      aria-label="Registration queue"
-                      className="max-h-[760px] space-y-2 overflow-y-auto pr-1"
-                    >
-                      {filtered.length === 0 && (
-                        <p className="rounded-xl border border-white/10 p-6 text-sm text-slate-400">
-                          No entries match these filters.
-                        </p>
-                      )}
-                      {filtered.map((r) => {
-                        const isDupUtr = duplicateUtrSet.has(
-                          r.transaction_reference.trim().toUpperCase()
-                        );
-                        return (
-                          <button
-                            type="button"
-                            key={r.id}
-                            onClick={() => choose(r.id)}
-                            className={`w-full rounded-xl border p-4 text-left cursor-pointer ${
-                              selectedId === r.id
-                                ? "border-cyan-300/60 bg-cyan-300/10"
-                                : "border-white/10 bg-white/[0.02] hover:bg-white/5"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-3">
-                              <strong>{r.participant.name}</strong>
-                              <span className="text-sm text-cyan-200">₹{r.amount}</span>
-                            </div>
-                            <p className="mt-1 text-sm text-slate-300">
-                              {r.event_title}
-                              {r.team_name && " · " + r.team_name}
-                            </p>
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                              <span>
-                                {statusLabel[r.status]} · {formatIst(r.created_at)}
-                              </span>
-                              {isDupUtr && (
-                                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
-                                  Duplicate UTR
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </section>
-
-                    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-7">
-                      {!selected ? (
-                        <p className="py-16 text-center text-slate-400">
-                          Choose an entry to review its payment and details.
-                        </p>
-                      ) : (
-                        <div className="space-y-5">
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <p className="text-xs uppercase tracking-wider text-cyan-200">
-                                {statusLabel[selected.status]}
-                              </p>
-                              <h2 className="mt-2 text-2xl font-semibold">
-                                {selected.participant.name}
-                              </h2>
-                              <p className="mt-1 text-slate-400">
-                                {selected.event_title} · ₹{selected.amount}
-                              </p>
-                            </div>
-                            {selected.participant.phone && (
-                              <a
-                                href={`tel:${selected.participant.phone}`}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs text-cyan-200 hover:bg-white/5"
-                              >
-                                <Phone size={13} />
-                                Call leader
-                              </a>
-                            )}
-                          </div>
-
-                          {selectedIsDuplicateUtr && (
-                            <div
-                              role="alert"
-                              className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/15 p-3.5 text-xs text-amber-100"
-                            >
-                              <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-300" />
-                              <span>
-                                Warning: UTR <strong>{selected.transaction_reference}</strong> appears
-                                on multiple active registrations. Verify the bank receipt carefully
-                                before approving.
-                              </span>
-                            </div>
-                          )}
-
-                          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                            {Object.entries({
-                              Email: selected.participant.email,
-                              Phone: selected.participant.phone,
-                              College: selected.participant.college,
-                              Course: selected.participant.course,
-                              "Team name": selected.team_name || "Solo",
-                              Reference: selected.transaction_reference,
-                            }).map(([label, value]) => (
-                              <div key={label}>
-                                <dt className="text-xs text-slate-500">{label}</dt>
-                                <dd className="mt-1 flex items-center gap-2 break-all">
-                                  <span>{value}</span>
-                                  {(label === "Email" || label === "Reference") && value && (
-                                    <button
-                                      type="button"
-                                      onClick={() => void copyValue(label, String(value))}
-                                      className="rounded border border-white/15 p-1 text-slate-400 hover:text-white cursor-pointer"
-                                      title={`Copy ${label}`}
-                                    >
-                                      {copiedKey === label ? (
-                                        <Check size={11} className="text-emerald-300" />
-                                      ) : (
-                                        <Copy size={11} />
-                                      )}
-                                    </button>
-                                  )}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-
-                          {selected.members.length > 0 && (
-                            <div className="rounded-xl border border-white/10 p-4">
-                              <h3 className="text-sm text-cyan-200">
-                                Teammates ({selected.members.length})
-                              </h3>
-                              {selected.members.map((m) => (
-                                <p key={m.email} className="mt-3 text-sm">
-                                  {m.name}
-                                  <span className="block text-xs text-slate-400">
-                                    {m.email}
-                                    {m.phone ? ` · ${m.phone}` : ""} · {m.college}
-                                  </span>
-                                </p>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="flex flex-wrap gap-3">
-                            {(["receipt", "id"] as const).map((kind) => (
-                              <button
-                                type="button"
-                                key={kind}
-                                className="rounded-xl border border-cyan-300/30 px-4 py-3 text-sm text-cyan-200 cursor-pointer"
-                                disabled={busy}
-                                onClick={() =>
-                                  void work(async () => {
-                                    const d = await action({
-                                      action: "document",
-                                      id: selected.id,
-                                      kind,
-                                    });
-                                    setImage({
-                                      url: d.url,
-                                      label:
-                                        kind === "id" ? "College ID card" : "Payment screenshot",
-                                    });
-                                  })
-                                }
-                              >
-                                View {kind === "id" ? "college ID" : "payment screenshot"}
-                              </button>
-                            ))}
-                          </div>
-
-                          {image && (
-                            <figure className="rounded-xl bg-white p-3">
-                              <img
-                                alt={image.label}
-                                src={image.url}
-                                className="max-h-[480px] w-full object-contain"
-                              />
-                              <figcaption className="mt-2 text-xs text-slate-600">
-                                {image.label} · Link expires after 2 minutes; reopen if needed.
-                              </figcaption>
-                            </figure>
-                          )}
-
-                          {selected.status !== "archived" && (
-                            <details className="rounded-xl border border-white/10 p-4">
-                              <summary className="cursor-pointer text-sm text-cyan-200">
-                                Manage registration
-                              </summary>
-                              <div className="mt-4 space-y-3">
-                                <p className="text-xs text-slate-400">
-                                  Changes are recorded. Archiving cancels the entry and any confirmed
-                                  pass; it does not issue a refund.
-                                </p>
-                                {selected.members.length > 0 && (
-                                  <label className="block text-sm">
-                                    Team name
-                                    <input
-                                      className={flowField + " mt-2"}
-                                      value={editTeam}
-                                      maxLength={80}
-                                      onChange={(e) => setEditTeam(e.target.value)}
-                                    />
-                                  </label>
-                                )}
-                                <label className="block text-sm">
-                                  Reason for change
-                                  <input
-                                    className={flowField + " mt-2"}
-                                    value={note}
-                                    maxLength={1000}
-                                    onChange={(e) => setNote(e.target.value)}
-                                  />
-                                </label>
-                                <div className="flex flex-wrap gap-3">
-                                  {selected.members.length > 0 && (
-                                    <button
-                                      type="button"
-                                      className="rounded-xl border border-cyan-300/30 px-4 py-3 text-sm text-cyan-200 disabled:opacity-40 cursor-pointer"
-                                      disabled={
-                                        busy ||
-                                        note.trim().length < 5 ||
-                                        editTeam.trim().length < 2
-                                      }
-                                      onClick={() =>
-                                        void work(async () => {
-                                          await action({
-                                            action: "manage",
-                                            id: selected.id,
-                                            version: selected.version,
-                                            operation: "edit",
-                                            teamName: editTeam,
-                                            note,
-                                          });
-                                          await refresh(true);
-                                          setNotice("Team name updated and recorded.");
-                                        })
-                                      }
-                                    >
-                                      Save team name
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    className="rounded-xl border border-rose-300/30 px-4 py-3 text-sm text-rose-200 disabled:opacity-40 cursor-pointer"
-                                    disabled={busy || note.trim().length < 5}
-                                    onClick={() => {
-                                      if (
-                                        window.confirm(
-                                          "Cancel this registration? Any confirmed pass will be invalidated. No refund is issued automatically."
-                                        )
-                                      )
-                                        void work(async () => {
-                                          await action({
-                                            action: "manage",
-                                            id: selected.id,
-                                            version: selected.version,
-                                            operation: "archive",
-                                            teamName: selected.team_name,
-                                            note,
-                                          });
-                                          await refresh(true);
-                                          setNotice("Registration cancelled and recorded.");
-                                        });
-                                    }}
-                                  >
-                                    Cancel registration
-                                  </button>
-                                </div>
-                              </div>
-                            </details>
-                          )}
-
-                          {selected.status === "pending" ? (
-                            <div className="space-y-4 border-t border-white/10 pt-5">
-                              <p className="text-sm text-amber-100">
-                                Check the actual incoming payment in your UPI or bank app. A screenshot
-                                alone is not proof that funds arrived.
-                              </p>
-                              <label className="flex gap-3 text-sm text-slate-300">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) => setChecked(e.target.checked)}
-                                />
-                                I checked the received amount, reference, payee and college ID.
-                              </label>
-                              <label className="block text-sm text-slate-300">
-                                Message to the student (required for corrections)
-                                <textarea
-                                  className={flowField + " mt-2"}
-                                  rows={3}
-                                  maxLength={1000}
-                                  value={note}
-                                  onChange={(e) => setNote(e.target.value)}
-                                  placeholder="Explain exactly what needs to be corrected."
-                                />
-                              </label>
-                              <div className="flex flex-wrap gap-3">
-                                <button
-                                  type="button"
-                                  className={flowButton + " bg-emerald-300 hover:bg-emerald-200"}
-                                  disabled={busy || !checked}
-                                  onClick={() =>
-                                    void work(async () => {
-                                      await action({
-                                        action: "review",
-                                        id: selected.id,
-                                        version: selected.version,
-                                        decision: "approved",
-                                        note,
-                                      });
-                                      await refresh(true);
-                                      setNotice(
-                                        "Payment approved. The student's confirmed pass is now available in their account."
-                                      );
-                                      setChecked(false);
-                                    })
-                                  }
-                                >
-                                  <CheckCircle2 size={17} />
-                                  Approve payment
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={busy || note.trim().length < 5}
-                                  className="rounded-xl border border-rose-300/30 px-4 py-3 text-sm text-rose-200 disabled:opacity-40 cursor-pointer"
-                                  onClick={() =>
-                                    void work(async () => {
-                                      await action({
-                                        action: "review",
-                                        id: selected.id,
-                                        version: selected.version,
-                                        decision: "rejected",
-                                        note,
-                                      });
-                                      await refresh(true);
-                                      setNotice(
-                                        "Correction requested. The student can read your message and resubmit."
-                                      );
-                                      setChecked(false);
-                                    })
-                                  }
-                                >
-                                  Request correction
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="rounded-xl border border-white/10 p-4 text-sm text-slate-300">
-                              <p>{selected.review_note || "Review completed."}</p>
-                              {selected.ticket_code && (
-                                <p className="mt-2 break-all font-mono text-xs text-emerald-200">
-                                  {selected.ticket_code}
-                                </p>
-                              )}
-                              <p className="mt-2 text-xs text-slate-500">
-                                Last updated {formatIst(selected.updated_at)}. Decisions cannot be
-                                overwritten here.
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </section>
-                  </div>
-                </>
-              )}
-
-              {tab === "attendance" && (
-                <AttendanceDesk onAttendanceUpdated={() => void refresh(true)} />
-              )}
-
               {tab === "settings" && settings && (
-                <section className="max-w-2xl space-y-5 rounded-2xl border border-white/10 p-6">
-                  <h2 className="flex items-center gap-2 text-xl">
-                    <Settings2 size={20} className="text-cyan-200" />
-                    Payment &amp; event controls
-                  </h2>
-                  <p className="text-sm text-slate-400">
-                    Fees are fixed at ₹149 per entry (solo or team). Save the official payment details,
-                    then open registrations.
+                <section className="max-w-2xl space-y-5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
+                      Portal Governance
+                    </p>
+                    <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold">
+                      <Settings2 size={18} className="text-cyan-300" />
+                      UPI &amp; Registration Controls
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-400">
+                    Entry fee is ₹149 per participant. Configure payee, UPI ID, QR, and open tracks.
                   </p>
                   {(["payee", "upiId"] as const).map((key) => (
-                    <label key={key} className="block text-sm text-slate-300">
-                      {key === "payee" ? "Payee name (as shown in the bank app)" : "UPI ID"}
+                    <label key={key} className="block text-xs sm:text-sm text-slate-300">
+                      {key === "payee" ? "Payee name (as shown in bank app)" : "UPI ID"}
                       <input
-                        className={flowField + " mt-2"}
+                        className={flowField + " mt-1.5"}
                         maxLength={key === "payee" ? 120 : 150}
                         value={settings[key]}
                         onChange={(e) => {
@@ -1429,7 +2129,7 @@ export default function OrganiserDashboard() {
                     <img
                       src={settings.qrUrl}
                       alt="Current payment QR"
-                      className="max-w-[200px] rounded-xl bg-white p-3"
+                      className="max-w-[190px] rounded-xl bg-white p-3"
                     />
                   )}
                   <DocumentUpload
@@ -1440,10 +2140,12 @@ export default function OrganiserDashboard() {
                       setSettingsDirty(true);
                     }}
                   />
-                  <fieldset className="space-y-3">
-                    <legend className="mb-3 text-sm text-slate-300">Events accepting entries</legend>
+                  <fieldset className="space-y-2.5 rounded-xl border border-white/[0.08] p-4">
+                    <legend className="px-1 text-xs font-mono uppercase tracking-wider text-slate-400">
+                      Active Events
+                    </legend>
                     {COMPETITIONS.map((e) => (
-                      <label key={e.id} className="flex gap-3 text-sm">
+                      <label key={e.id} className="flex items-center gap-3 text-sm cursor-pointer">
                         <input
                           type="checkbox"
                           checked={settings.events.includes(e.id)}
@@ -1456,12 +2158,13 @@ export default function OrganiserDashboard() {
                             });
                             setSettingsDirty(true);
                           }}
+                          className="h-4 w-4 accent-cyan-300"
                         />
                         {e.title}
                       </label>
                     ))}
                   </fieldset>
-                  <label className="flex gap-3 rounded-xl border border-cyan-300/20 bg-cyan-300/5 p-4 text-sm">
+                  <label className="flex items-center gap-3 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] p-4 text-sm cursor-pointer">
                     <input
                       type="checkbox"
                       checked={settings.enabled}
@@ -1469,8 +2172,9 @@ export default function OrganiserDashboard() {
                         setSettings({ ...settings, enabled: e.target.checked });
                         setSettingsDirty(true);
                       }}
+                      className="h-4 w-4 accent-cyan-300"
                     />
-                    Open registrations and show payment instructions
+                    Open public registrations &amp; payment instructions
                   </label>
                   <button
                     type="button"
@@ -1486,7 +2190,7 @@ export default function OrganiserDashboard() {
                           qrPath: settings.qrPath || "",
                           events: settings.events,
                         });
-                        setNotice("Payment and event settings saved.");
+                        setNotice("Payment and event controls saved.");
                         await refresh();
                       })
                     }
@@ -1497,30 +2201,130 @@ export default function OrganiserDashboard() {
               )}
 
               {tab === "activity" && (
-                <section className="space-y-3">
-                  <h2 className="mb-4 text-xl">Recent activity</h2>
-                  {activity.length === 0 && <p className="text-slate-400">No activity yet.</p>}
-                  {activity.map((item) => (
-                    <article key={item.id} className="rounded-xl border border-white/10 p-4">
-                      <p className="text-sm capitalize">{item.action.replaceAll("_", " ")}</p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        {formatIst(item.created_at)} · {item.actor_name}
-                        {item.registration_id && " · Entry " + item.registration_id.slice(0, 8)}
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-300">
+                        Security &amp; Operations Trail
                       </p>
-                      {item.note && <p className="mt-2 text-sm text-slate-300">{item.note}</p>}
-                    </article>
-                  ))}
+                      <h2 className="mt-1 text-2xl font-semibold">
+                        Audit Log ({filteredActivity.length})
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-[1.4fr_1fr]">
+                    <label className="relative">
+                      <Search size={14} className="absolute left-3 top-3 text-slate-500" />
+                      <input
+                        aria-label="Search audit log"
+                        className={inputClass + " pl-9"}
+                        value={activitySearch}
+                        onChange={(e) => setActivitySearch(e.target.value)}
+                        placeholder="Search actor, student email, registration ID or note"
+                      />
+                    </label>
+                    <div className="relative">
+                      <Filter
+                        size={13}
+                        className="pointer-events-none absolute left-3 top-3 text-slate-500"
+                      />
+                      <select
+                        aria-label="Filter action type"
+                        className={selectClass + " pl-8"}
+                        value={activityActionFilter}
+                        onChange={(e) => setActivityActionFilter(e.target.value)}
+                      >
+                        <option value="">All audit actions</option>
+                        {uniqueActions.map((act) => (
+                          <option key={act} value={act}>
+                            {act.replaceAll("_", " ")}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {filteredActivity.length === 0 && (
+                      <p className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-6 text-center text-xs text-slate-400">
+                        No matching audit records.
+                      </p>
+                    )}
+                    {filteredActivity.map((item) => {
+                      const detailEmail =
+                        typeof item.details?.email === "string" ? item.details.email : null;
+                      return (
+                        <article
+                          key={item.id}
+                          className="rounded-xl border border-white/[0.07] bg-[#0b1322] p-4"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-200">
+                              {item.action.replaceAll("_", " ")}
+                            </span>
+                            <span className="font-mono text-[11px] text-slate-500">
+                              {formatIst(item.created_at)}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-xs text-slate-300">
+                            By <strong className="text-white">{item.actor_name}</strong>
+                            {detailEmail && <> · Target: <span className="text-cyan-200">{detailEmail}</span></>}
+                            {item.registration_id && (
+                              <> · Entry <code className="text-slate-400">{item.registration_id.slice(0, 8)}</code></>
+                            )}
+                          </p>
+                          {item.note && (
+                            <p className="mt-2 rounded-lg border border-white/[0.05] bg-white/[0.02] px-3 py-2 text-xs text-slate-300">
+                              {item.note}
+                            </p>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
                 </section>
               )}
             </div>
           </div>
         )}
 
-        <footer className="mt-12 border-t border-white/10 pt-5 text-xs text-slate-500">
-          Private organiser workspace · Times shown in India Standard Time · Keep student records
-          on authorised devices only.
+        <footer className="mt-12 border-t border-white/[0.08] pt-5 text-xs text-slate-500">
+          Private ENIGMA 2.0 Operations Console · All timestamps in India Standard Time (IST)
         </footer>
-      </div>
-    </main>
+      </main>
+
+      {/* Document Fullscreen Zoom Lightbox */}
+      {zoomDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomDoc.label}
+          onClick={() => setZoomDoc(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[92dvh] w-full max-w-4xl overflow-auto rounded-2xl border border-white/20 bg-[#0b1322] p-4"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-white">{zoomDoc.label}</p>
+              <button
+                type="button"
+                onClick={() => setZoomDoc(null)}
+                className="rounded-full border border-white/15 p-1.5 text-slate-300 hover:text-white cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <img
+              src={zoomDoc.url}
+              alt={zoomDoc.label}
+              className="mx-auto max-h-[80dvh] w-auto rounded-xl bg-white object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
