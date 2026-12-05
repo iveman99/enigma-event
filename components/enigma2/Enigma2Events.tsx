@@ -54,8 +54,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
     offset: ["start end", "end start"],
   });
 
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.08]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
 
   const categories = ["All", "Coding", "Problem Solving", "Gaming"];
 
@@ -150,8 +149,8 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
     >
       {/* 1. Cinematic Arena Background - High-Tech Battleground Stadium */}
       <motion.div
-        style={{ y: bgY, scale: bgScale }}
-        className="absolute inset-0 w-full h-[120%] -top-[10%] pointer-events-none"
+        style={{ y: bgY }}
+        className="absolute inset-0 w-full h-[114%] -top-[7%] pointer-events-none will-change-transform"
       >
         <Image
           src="/images/enigma2-events-bg.jpg"
@@ -159,14 +158,22 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
           fill
           className="object-cover object-center opacity-40"
           priority={false}
-          quality={95}
+          quality={85}
         />
         {/* Arena lighting and seamless blends */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#07080b] via-[#07080b]/55 to-[#07080b]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07080b]/85 via-transparent to-[#07080b]/85" />
-        {/* Dynamic arena ambient spotlights */}
-        <div className="absolute top-1/4 left-1/5 w-[500px] h-[500px] bg-cyan-500/15 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute bottom-1/3 right-1/5 w-[500px] h-[500px] bg-fuchsia-500/12 rounded-full blur-[140px] pointer-events-none" />
+        {/* Dynamic arena ambient spotlights (zero-blur GPU gradients) */}
+        <div
+          aria-hidden="true"
+          className="absolute top-1/4 left-1/5 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(6,182,212,0.16) 0%, transparent 70%)" }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-1/3 right-1/5 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(217,70,239,0.13) 0%, transparent 70%)" }}
+        />
       </motion.div>
 
       {/* Top Transition Boundary Line */}

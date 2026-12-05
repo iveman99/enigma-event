@@ -161,6 +161,8 @@ export default function Enigma2Team() {
             <img
               src={member.image}
               alt={member.name}
+              loading="lazy"
+              decoding="async"
               onError={() => handleImageError(member.name)}
               className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
             />
@@ -230,9 +232,17 @@ export default function Enigma2Team() {
       {/* Top Border with Amber Center Accent */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent pointer-events-none" />
 
-      {/* Cyber Ambient Lighting Spotlights */}
-      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-amber-500/10 rounded-full blur-[170px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[170px] pointer-events-none" />
+      {/* Cyber Ambient Lighting Spotlights (zero-blur gradients) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%)" }}
+      />
 
       {/* Matrix Grid */}
       <div

@@ -47,9 +47,17 @@ export default function Enigma2Contact() {
       {/* Top Transition Border with Cyan Accent Line */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent pointer-events-none" />
 
-      {/* Ambient Lighting Spotlights */}
-      <div className="absolute top-1/3 left-1/3 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[170px] pointer-events-none" />
-      <div className="absolute bottom-1/3 right-1/3 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[160px] pointer-events-none" />
+      {/* Ambient Lighting Spotlights (Zero-blur GPU radial gradients) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/3 left-1/3 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-1/3 right-1/3 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%)" }}
+      />
 
       {/* Subtle Matrix Grid Overlay */}
       <div
@@ -90,22 +98,19 @@ export default function Enigma2Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 sm:gap-8 items-stretch">
           
           {/* LEFT: REAL DEPARTMENT BUILDING PHOTOS GALLERY */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="rounded-3xl bg-gradient-to-br from-[#0d1322]/95 via-[#080d18]/95 to-[#050810]/95 border border-cyan-500/30 backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col justify-between"
+          <div
+            className="rounded-3xl bg-gradient-to-br from-[#0d1322] via-[#080d18] to-[#050810] border border-cyan-500/30 shadow-2xl relative overflow-hidden flex flex-col justify-between"
           >
             {/* Precision Corner Standoff Brackets */}
             <div className="absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t-2 border-l-2 border-cyan-400/40 pointer-events-none z-20" />
             <div className="absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyan-400/40 pointer-events-none z-20" />
 
             {/* TOP BAR / LABEL */}
-            <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between z-10 bg-black/40">
+            <div className="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 z-10 bg-black/40">
               <div className="flex items-center gap-2">
-                <Camera size={16} className="text-cyan-400" />
+                <Camera size={16} className="text-cyan-400 shrink-0" />
                 <span className="font-mono text-xs font-bold text-gray-200 uppercase tracking-wider">
-                  DEPARTMENT BUILDING & CAMPUS
+                  DEPARTMENT BUILDING &amp; CAMPUS
                 </span>
               </div>
               <span className="px-2.5 py-0.5 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-[10px] font-mono font-bold text-cyan-300">
@@ -114,7 +119,7 @@ export default function Enigma2Contact() {
             </div>
 
             {/* MAIN PHOTO DISPLAY (CLEAN - ZERO TEXT OVERLAY) */}
-            <div className="relative w-full h-64 sm:h-80 md:h-96 overflow-hidden bg-black/80 flex-1">
+            <div className="relative w-full h-64 min-h-[256px] sm:h-80 sm:min-h-[320px] md:h-96 lg:flex-1 shrink-0 overflow-hidden bg-black/80">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentPhoto.src}
@@ -175,31 +180,27 @@ export default function Enigma2Contact() {
                 })}
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* RIGHT: INTERACTIVE EMBEDDED GOOGLE MAPS CARD */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="rounded-3xl bg-gradient-to-br from-[#0d1322]/95 via-[#080d18]/95 to-[#050810]/95 border border-cyan-500/30 backdrop-blur-xl shadow-2xl relative overflow-hidden flex flex-col justify-between"
+          <div
+            className="rounded-3xl bg-gradient-to-br from-[#0d1322] via-[#080d18] to-[#050810] border border-cyan-500/30 shadow-2xl relative overflow-hidden flex flex-col justify-between"
           >
             {/* Corner Standoff Brackets */}
             <div className="absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t-2 border-l-2 border-cyan-400/40 pointer-events-none z-20" />
             <div className="absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t-2 border-r-2 border-cyan-400/40 pointer-events-none z-20" />
 
             {/* MAP HEADER */}
-            <div className="p-4 sm:p-5 bg-black/40 border-b border-white/10 flex items-center justify-between z-10">
+            <div className="p-4 sm:p-5 bg-black/40 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 z-10">
               <div className="flex items-center gap-2 text-xs font-mono text-gray-200">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                 <span className="font-bold">MUMBAI UNIVERSITY KALINA CAMPUS</span>
               </div>
               <span className="text-[10px] font-mono text-cyan-400 font-bold">19.0760° N, 72.8553° E</span>
             </div>
 
             {/* EMBEDDED GOOGLE MAP */}
-            <div className="relative w-full flex-1 min-h-[300px] sm:min-h-[360px] bg-[#070b14]">
+            <div className="relative w-full h-[300px] sm:h-[360px] lg:h-auto lg:flex-1 lg:min-h-[360px] shrink-0 bg-[#070b14]">
               <iframe
                 title="Department of Computer Science University of Mumbai Location"
                 src="https://maps.google.com/maps?q=Department+Of+Computer+Science+Mumbai+University+Kalina&t=&z=15&ie=UTF8&iwloc=&output=embed"
@@ -222,7 +223,7 @@ export default function Enigma2Contact() {
                 <ExternalLink size={14} />
               </a>
             </div>
-          </motion.div>
+          </div>
 
         </div>
 

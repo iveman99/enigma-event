@@ -26,12 +26,10 @@ export default function Enigma2Hero({
     offset: ["start start", "end start"],
   });
 
-  // Cinematic scroll transforms: background scales and translates, content lifts and fades
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
+  // Cinematic scroll transforms: lightweight GPU translate & fade (no image re-raster scaling)
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
   const contentY = useTransform(scrollYProgress, [0, 0.25], [0, -40]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
-  const contentScale = useTransform(scrollYProgress, [0, 0.25], [1, 0.96]);
   const darkOverlay = useTransform(scrollYProgress, [0, 0.8], [0.35, 0.95]);
 
   return (
@@ -43,11 +41,8 @@ export default function Enigma2Hero({
       <h1 className="sr-only">Enigma 2.0 — UDCS Techfest, University of Mumbai</h1>
       {/* Epic Cinematic Background - Pure Monumental Sci-Fi Landscape (No Soldier/Character) */}
       <motion.div
-        className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{
-          scale: bgScale,
-          y: bgY,
-        }}
+        className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
+        style={{ y: bgY }}
       >
         <Image
           src="/images/enigma2-celestial-hero.jpg"
@@ -66,8 +61,8 @@ export default function Enigma2Hero({
 
       {/* Hero Layout: Top-Left Header + Below-Logo Prize Lockup (Matching Enigma Neon Aesthetic) */}
       <motion.div
-        style={{ opacity: contentOpacity, y: contentY, scale: contentScale }}
-        className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex-1 flex flex-col justify-start items-start relative z-20 pointer-events-none"
+        style={{ opacity: contentOpacity, y: contentY }}
+        className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex-1 flex flex-col justify-start items-start relative z-20 pointer-events-none will-change-transform"
       >
         {/* Top-Left Logos & ENIGMA 2.0 Header */}
         <div className="flex items-start pointer-events-auto">

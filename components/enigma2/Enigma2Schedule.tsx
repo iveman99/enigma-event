@@ -120,9 +120,17 @@ export default function Enigma2Schedule() {
       {/* Top Laser Border */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent pointer-events-none" />
 
-      {/* Cyber Ambient Lighting Spotlights */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[170px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-pink-500/10 rounded-full blur-[170px] pointer-events-none" />
+      {/* Cyber Ambient Lighting Spotlights (zero-blur gradients) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(6,182,212,0.11) 0%, transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 70%)" }}
+      />
 
       {/* Slide Container (Generous padding so floating docks never overlap) */}
       <div className="max-w-[1340px] mx-auto px-4 sm:px-8 md:px-12 lg:px-20 xl:px-28 2xl:px-32 relative z-10">
@@ -131,7 +139,7 @@ export default function Enigma2Schedule() {
         {/* PRESENTATION SLIDE (Faithful Dribbble Recreation)               */}
         {/* ============================================================== */}
         <div 
-          className="rounded-3xl border border-white/20 shadow-[0_25px_80px_rgba(0,0,0,0.7)] overflow-hidden relative backdrop-blur-2xl"
+          className="rounded-3xl border border-white/20 shadow-[0_25px_80px_rgba(0,0,0,0.7)] overflow-hidden relative"
           style={{
             background: "radial-gradient(circle at 85% 15%, rgba(244, 114, 182, 0.15), transparent 45%), radial-gradient(circle at 15% 85%, rgba(56, 189, 248, 0.12), transparent 45%), #0c101d",
           }}

@@ -21,9 +21,17 @@ export default function Enigma2Footer() {
       {/* 1. CRISP, CONTINUOUS & PERFECT CYBER LASER LINE (No clipped badges) */}
       <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/90 to-transparent shadow-[0_0_16px_rgba(6,182,212,0.7)] pointer-events-none" />
 
-      {/* 2. AMBIENT GLOW BACKDROPS */}
-      <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[600px] h-[400px] bg-amber-500/10 rounded-full blur-[150px] pointer-events-none" />
+      {/* 2. AMBIENT GLOW BACKDROPS (zero-blur GPU gradients) */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-0 right-1/4 w-[600px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: "radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%)" }}
+      />
 
       {/* 3. CYBERNETIC MATRIX GRID OVERLAY */}
       <div

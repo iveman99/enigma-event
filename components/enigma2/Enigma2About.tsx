@@ -16,8 +16,7 @@ export default function Enigma2About() {
     offset: ["start end", "end start"],
   });
 
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
 
   const infoCards = [
     {
@@ -87,8 +86,8 @@ export default function Enigma2About() {
     >
       {/* 1. Seamless Cinematic Background - Citadel Observation Deck */}
       <motion.div
-        style={{ y: bgY, scale: bgScale }}
-        className="absolute inset-0 w-full h-[120%] -top-[10%] pointer-events-none"
+        style={{ y: bgY }}
+        className="absolute inset-0 w-full h-[116%] -top-[8%] pointer-events-none will-change-transform"
       >
         <Image
           src="/images/enigma2-about-citadel.jpg"
@@ -96,14 +95,22 @@ export default function Enigma2About() {
           fill
           className="object-cover object-center"
           priority={false}
-          quality={95}
+          quality={85}
         />
         {/* Soft atmospheric gradients that allow the citadel background to clearly show through */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#07080b] via-[#07080b]/25 to-[#07080b]/80" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#07080b]/70 via-[#07080b]/15 to-[#07080b]/70" />
-        {/* Ambient radial glows */}
-        <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-cyan-500/15 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] bg-amber-500/15 rounded-full blur-[160px] pointer-events-none" />
+        {/* Ambient radial glows (zero-blur GPU gradients) */}
+        <div
+          aria-hidden="true"
+          className="absolute top-1/3 left-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(6,182,212,0.16) 0%, transparent 70%)" }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute bottom-1/4 right-1/4 w-[550px] h-[550px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(245,158,11,0.14) 0%, transparent 70%)" }}
+        />
       </motion.div>
 
       {/* Top Transition Boundary Line */}

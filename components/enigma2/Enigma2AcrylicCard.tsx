@@ -169,8 +169,12 @@ export default function Enigma2AcrylicCard({
           <div className="w-8 h-4.5 bg-gradient-to-b from-[#2e3748] via-[#1c222e] to-[#10141d] border-t border-b border-white/30 shadow-lg" />
         </div>
 
-        {/* Realistic 3D Cast Shadow (projecting downwards and to the right) */}
-        <div className="absolute -bottom-8 left-10 w-[85%] h-14 bg-black/85 blur-2xl rounded-full pointer-events-none" />
+        {/* Realistic 3D Cast Shadow (lightweight radial gradient) */}
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-8 left-10 w-[85%] h-14 rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(ellipse, rgba(0,0,0,0.75) 0%, transparent 72%)" }}
+        />
 
         {/* TRUE 6-SIDED 3D TRANSPARENT ACRYLIC GLASS CUBE */}
         <motion.div
@@ -193,7 +197,6 @@ export default function Enigma2AcrylicCard({
                 "linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.22) 100%)",
               border: "1.8px solid rgba(255, 255, 255, 0.5)",
               boxShadow: "inset 0 0 20px rgba(255, 255, 255, 0.25)",
-              backdropFilter: "blur(8px)",
             }}
           />
 
@@ -209,7 +212,6 @@ export default function Enigma2AcrylicCard({
                 "linear-gradient(to right, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.22) 100%)",
               border: "1.8px solid rgba(255, 255, 255, 0.55)",
               boxShadow: "inset 0 0 25px rgba(255, 255, 255, 0.2)",
-              backdropFilter: "blur(10px)",
             }}
           >
             {/* Top acrylic corner highlight */}
@@ -238,7 +240,6 @@ export default function Enigma2AcrylicCard({
               background:
                 "linear-gradient(to left, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.04) 100%)",
               border: "1.5px solid rgba(255, 255, 255, 0.35)",
-              backdropFilter: "blur(8px)",
             }}
           />
 
@@ -254,7 +255,6 @@ export default function Enigma2AcrylicCard({
                 "linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(255, 255, 255, 0.16) 100%)",
               border: "1.8px solid rgba(255, 255, 255, 0.5)",
               boxShadow: "inset 0 0 25px rgba(255, 255, 255, 0.18)",
-              backdropFilter: "blur(8px)",
             }}
           >
             {/* Subtle light caustics line on bottom acrylic floor */}
@@ -279,11 +279,10 @@ export default function Enigma2AcrylicCard({
             style={{
               transform: `translateZ(${halfDepth}px)`,
               background:
-                "linear-gradient(135deg, rgba(14, 20, 34, 0.86) 0%, rgba(8, 12, 22, 0.9) 100%)",
+                "linear-gradient(135deg, rgba(14, 20, 34, 0.92) 0%, rgba(8, 12, 22, 0.95) 100%)",
               border: "2px solid rgba(255, 255, 255, 0.55)",
               boxShadow:
                 "inset 0 2px 4px rgba(255, 255, 255, 0.5), inset 0 -2px 4px rgba(0, 0, 0, 0.6), 0 25px 50px rgba(0,0,0,0.8)",
-              backdropFilter: "blur(16px)",
             }}
           >
             {/* 4 Precision Corner Glass Standoff Brackets: ⌜ ⌝ ⌞ ⌟ */}
@@ -301,13 +300,14 @@ export default function Enigma2AcrylicCard({
               }}
             />
 
-            {/* Dynamic Interactive Glare Highlight tracking cursor */}
+            {/* Dynamic Interactive Glare Highlight tracking cursor (zero-blur radial) */}
             <motion.div
-              className="absolute w-48 h-48 rounded-full bg-white/12 blur-3xl pointer-events-none"
+              className="hidden md:block absolute w-48 h-48 rounded-full pointer-events-none"
               style={{
                 left: glareX,
                 top: glareY,
                 transform: "translate(-50%, -50%)",
+                background: "radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)",
               }}
             />
 

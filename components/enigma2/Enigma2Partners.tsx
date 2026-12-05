@@ -140,7 +140,7 @@ function SponsorShowcaseCard({
       {/* Smooth Perimeter Light Beam */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-95"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[220%] aspect-square animate-[spin_10s_linear_infinite] motion-reduce:animate-none opacity-95 will-change-transform"
         style={{ background: theme.perimeter }}
       />
 
@@ -151,7 +151,7 @@ function SponsorShowcaseCard({
         style={{
           boxShadow: "inset -1.5px 1.5px 0 rgba(224, 242, 254, 0.28)",
         }}
-        className={`relative h-full rounded-[26.5px] bg-[#080e1a]/92 backdrop-blur-2xl flex flex-col justify-between overflow-hidden ${
+        className={`relative h-full rounded-[26.5px] bg-[#080e1a]/96 flex flex-col justify-between overflow-hidden ${
           compactGrid ? "p-5 sm:p-7 space-y-5" : "p-6 sm:p-9 space-y-6"
         }`}
       >
@@ -339,18 +339,18 @@ export default function Enigma2Partners() {
         />
 
         <div
-          className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full blur-[60px]"
+          className="absolute -top-20 -right-20 w-[440px] h-[440px] rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(186,230,253,0.62) 24%, rgba(56,189,248,0.28) 54%, transparent 78%)",
+              "radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(186,230,253,0.4) 24%, rgba(56,189,248,0.18) 54%, transparent 78%)",
           }}
         />
 
         <div
-          className="absolute top-2 right-2 w-24 h-24 rounded-full blur-[18px]"
+          className="absolute top-2 right-2 w-24 h-24 rounded-full"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.55) 45%, transparent 75%)",
+              "radial-gradient(circle, rgba(255,255,255,0.75) 0%, rgba(186,230,253,0.35) 45%, transparent 75%)",
           }}
         />
 
@@ -362,9 +362,9 @@ export default function Enigma2Partners() {
           style={{
             transformOrigin: "top right",
             background:
-              "conic-gradient(from 192deg at 100% 0%, transparent 0deg, rgba(186,230,253,0.28) 14deg, rgba(255,255,255,0.36) 28deg, rgba(56,189,248,0.32) 44deg, rgba(251,191,36,0.14) 56deg, transparent 70deg)",
+              "conic-gradient(from 192deg at 100% 0%, transparent 0deg, rgba(186,230,253,0.22) 14deg, rgba(255,255,255,0.28) 28deg, rgba(56,189,248,0.24) 44deg, rgba(251,191,36,0.1) 56deg, transparent 70deg)",
           }}
-          className="absolute -top-8 -right-8 w-[150vw] max-w-[1900px] h-[1150px] blur-[22px]"
+          className="absolute -top-8 -right-8 w-[150vw] max-w-[1900px] h-[1150px]"
         />
 
         <motion.div
@@ -375,16 +375,16 @@ export default function Enigma2Partners() {
           style={{
             transformOrigin: "top right",
             background:
-              "conic-gradient(from 210deg at 100% 0%, transparent 0deg, rgba(224,242,254,0.42) 9deg, rgba(255,255,255,0.5) 17deg, rgba(56,189,248,0.28) 26deg, transparent 36deg)",
+              "conic-gradient(from 210deg at 100% 0%, transparent 0deg, rgba(224,242,254,0.3) 9deg, rgba(255,255,255,0.36) 17deg, rgba(56,189,248,0.2) 26deg, transparent 36deg)",
           }}
-          className="absolute -top-6 -right-6 w-[140vw] max-w-[1650px] h-[980px] blur-[14px]"
+          className="absolute -top-6 -right-6 w-[140vw] max-w-[1650px] h-[980px]"
         />
 
         <div
-          className="absolute top-[58%] left-[52%] -translate-x-1/2 -translate-y-1/2 w-[960px] h-[440px] rounded-full blur-[130px]"
+          className="absolute top-[58%] left-[52%] -translate-x-1/2 -translate-y-1/2 w-[960px] h-[440px] rounded-full"
           style={{
             background:
-              "radial-gradient(ellipse, rgba(125,211,252,0.24) 0%, rgba(56,189,248,0.14) 45%, transparent 75%)",
+              "radial-gradient(ellipse, rgba(125,211,252,0.16) 0%, rgba(56,189,248,0.08) 45%, transparent 72%)",
           }}
         />
       </motion.div>
