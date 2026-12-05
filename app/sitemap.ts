@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${SITE_URL}/events`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
     ...COMPETITIONS.map((event) => ({
       url: `${SITE_URL}${eventPath(event.id)}`,
       lastModified,

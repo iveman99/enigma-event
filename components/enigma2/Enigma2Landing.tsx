@@ -12,6 +12,7 @@ import Enigma2Partners from "@/components/enigma2/Enigma2Partners";
 import Enigma2AfterEvent from "@/components/enigma2/Enigma2AfterEvent";
 import Enigma2Team from "@/components/enigma2/Enigma2Team";
 import Enigma2LegacyGallery from "@/components/enigma2/Enigma2LegacyGallery";
+import Enigma2FAQ from "@/components/enigma2/Enigma2FAQ";
 import Enigma2Footer from "@/components/enigma2/Enigma2Footer";
 import Enigma2RegistrationModal from "@/components/enigma2/Enigma2RegistrationModal";
 import Enigma2AuthModal from "@/components/enigma2/Enigma2AuthModal";
@@ -114,6 +115,8 @@ function Enigma2Content() {
         <Enigma2Team />
         {/* Enigma 1.0 Archival Vault */}
         <Enigma2LegacyGallery />
+        {/* Frequently Asked Questions */}
+        <Enigma2FAQ />
       </main>
 
       {/* Footer - Final/Last Section of Website */}

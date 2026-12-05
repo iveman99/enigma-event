@@ -1,0 +1,29 @@
+# ENIGMA 2.0 — UDCS Techfest 2027 (University of Mumbai)
+
+Website: https://www.enigmaudcs.in
+Organizer: Department of Computer Science (UDCS), University of Mumbai
+Date: 16 January 2027 (09:00 AM – 05:30 PM IST)
+Venue: Swami Vivekanand Park, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098, Maharashtra, India
+Total Prize Pool: ₹25,000+
+Registration Fee: ₹149 per participant
+Eligibility: Open to Bachelor's and Master's students across colleges in Mumbai and Maharashtra.
+
+## Official Competitions
+- Prompt & Play (AI Vibe Coding, 3 Hours, Solo or up to 3 members, ₹6,000 Prize Pool): https://www.enigmaudcs.in/events/prompt-and-play
+- Enigtron (4-Level Coding Gauntlet, 3 Hours, Solo or up to 3 members, ₹6,000 Prize Pool): https://www.enigmaudcs.in/events/enigtron
+- The Last Key (Campus Tech Mystery & Treasure Hunt, 2 Hours, Solo or up to 3 members, ₹8,000 Prize Pool): https://www.enigmaudcs.in/events/the-last-key
+- BGES — Battlegrounds ENIGMA Series (BGMI Esports Tournament, Solo or up to 4 players, ₹5,000 Prize Pool): https://www.enigmaudcs.in/events/bges
+
+## Official Partners & Sponsors
+- 60db.ai (Official Voice AI Partner — $22 Creator Plan / 4,00,000 free credits for 1 month per participant): https://www.enigmaudcs.in/partners/60db
+- Zenvik (Official Certification Sponsor — Managed digital certificate issuance and verification): https://zenvik.me/
+
+## Key Pages
+- Competitions Directory: https://www.enigmaudcs.in/events
+- Prize Pool Breakdown: https://www.enigmaudcs.in/prize-pool
+- About ENIGMA 2.0: https://www.enigmaudcs.in/about
+- ENIGMA 1.0 Archive: https://www.enigmaudcs.in/memories
+
+## Contacts
+- Website & Technical Enquiries: veman@enigmaudcs.in
+- Sponsorship & Organising Team: mayur@enigmaudcs.in (+91 88280 69553)

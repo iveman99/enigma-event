@@ -1,5 +1,43 @@
 export const SITE_URL = "https://www.enigmaudcs.in";
 
+export interface EnigmaFaqItem {
+  question: string;
+  answer: string;
+}
+
+export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
+  {
+    question: "When and where is ENIGMA 2.0 (UDCS Techfest 2027) held?",
+    answer:
+      "ENIGMA 2.0 takes place on 16 January 2027 (09:00 AM – 05:30 PM) at the Department of Computer Science (UDCS), University of Mumbai, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
+  },
+  {
+    question: "What competitions are included in ENIGMA 2.0 Techfest?",
+    answer:
+      "ENIGMA 2.0 features four flagship inter-collegiate competitions: Prompt & Play (3-hour AI Vibe Coding challenge), Enigtron (4-level coding gauntlet), The Last Key (campus tech mystery & treasure hunt), and BGES — Battlegrounds ENIGMA Series (BGMI mobile esports tournament).",
+  },
+  {
+    question: "What is the registration fee and total prize pool for ENIGMA 2.0?",
+    answer:
+      "Registration is ₹149 per participant across all four competitions, competing for a total ₹25,000+ cash prize pool across Prompt & Play (₹6,000), Enigtron (₹6,000), The Last Key (₹8,000), and BGES (₹5,000).",
+  },
+  {
+    question: "Who is eligible to participate in ENIGMA 2.0 at Mumbai University?",
+    answer:
+      "ENIGMA 2.0 is open to Bachelor's and Master's students from colleges across Mumbai, Navi Mumbai, Thane, and Maharashtra. Valid college ID verification is required during registration.",
+  },
+  {
+    question: "Can I participate solo or in a team?",
+    answer:
+      "Prompt & Play, Enigtron, and The Last Key support solo entries as well as teams of up to 3 members, while BGES (Battlegrounds ENIGMA Series) allows solo, duo, trio, or 4-player squads.",
+  },
+  {
+    question: "What certificates and sponsor perks do participants receive?",
+    answer:
+      "Every registered participant receives official verified digital certification powered by Zenvik plus free access to the 60db.ai $22 Creator Plan (4,00,000 Voice AI credits for 1 month).",
+  },
+];
+
 export const UDCS_PLACE = {
   "@type": "Place",
   name: "Department of Computer Science (UDCS), University of Mumbai",

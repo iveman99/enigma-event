@@ -246,6 +246,7 @@ export default function Enigma2Footer() {
 
         {/* Clean Direct Page Navigation for Sitelinks & Fast Crawling */}
         <nav aria-label="Competitions and key festival pages" className="mb-4 flex flex-wrap gap-x-5 gap-y-2.5 border-t border-white/10 pt-6 text-xs text-slate-300">
+          <Link href="/events" className="hover:text-cyan-300 transition-colors font-semibold text-white">Competitions</Link>
           <Link href="/events/prompt-and-play" className="hover:text-cyan-300 transition-colors">Prompt &amp; Play</Link>
           <Link href="/events/enigtron" className="hover:text-cyan-300 transition-colors">Enigtron</Link>
           <Link href="/events/the-last-key" className="hover:text-cyan-300 transition-colors">The Last Key</Link>
