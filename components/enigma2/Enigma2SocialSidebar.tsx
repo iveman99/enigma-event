@@ -72,12 +72,12 @@ export default function Enigma2SocialSidebar() {
           </a>
 
           <a
-            href="https://whatsapp.com"
+            href="https://chat.whatsapp.com/KMlt6PLhkmPLdy7j02ktwM"
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}
             className="text-white/80 hover:text-white transition-all hover:scale-115 p-1"
-            title="WhatsApp"
+            title="Join ENIGMA WhatsApp Community"
           >
             <WhatsAppIcon size={20} />
           </a>
