@@ -150,20 +150,6 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       "Fair Play: Never damage, remove, or tamper with QR codes; do not share answers or run unsafe shortcuts.",
       "Official Submission: Use only the official QR scanner and event website for clues and final challenge submission."
     ],
-    participantNotes: [
-      "Welcome & Dr. Evan Cross storyline briefing begins at one common gathering point.",
-      "Scan QR 1–5 to uncover a username and assemble 3 broken image fragments into the password.",
-      "Use the recovered credentials on the final website login to solve the closing case.",
-      "Fastest valid database completion timestamp wins."
-    ],
-    winnerBasis: "Teams are ranked using official database completion timestamps for the final website challenge: 1st Place goes to the fastest team, followed by 2nd and 3rd fastest eligible teams. Ties are resolved via tiebreaker question or judge verification.",
-    eventFlow: [
-      { activity: "Welcome & Storyline Briefing", duration: "10 min" },
-      { activity: "Rules Briefing & Hunt Start", duration: "5 min" },
-      { activity: "QR Hunt, Riddles & Image Puzzle", duration: "75 min" },
-      { activity: "Website Login & Final Challenge", duration: "20 min" },
-      { activity: "Verify Winners & Announce Results", duration: "10 min" }
-    ],
     videoUrl: "/videos/events/last-key.mp4",
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "2 Hours",
