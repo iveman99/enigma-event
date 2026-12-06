@@ -350,6 +350,11 @@ export default function Enigma2AcrylicCard({
                   <h3 className="font-[family-name:var(--font-orbitron)] font-bold text-2xl sm:text-[26px] text-white tracking-tight group-hover:text-cyan-100 transition-colors leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     {event.title}
                   </h3>
+                  {event.tagline && (
+                    <p className="text-[11px] font-medium text-cyan-200/90 leading-snug">
+                      {event.tagline}
+                    </p>
+                  )}
                   <p className="text-[11px] font-mono text-gray-400 flex items-center gap-2">
                     <span className="text-gray-200 font-semibold">{event.badge}</span>
                     <span>•</span>

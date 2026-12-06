@@ -32,7 +32,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
     id: "compile-vibes",
     title: "Prompt & Play",
-    tagline: "The AI Vibe Coding Experience — Dream It. Prompt It. Make It Happen.",
+    tagline: "Dream it. Prompt it. Make it happen!",
     day: "16 Jan 2027",
     date: "16 January 2027",
     duration: "3 Hours",
@@ -51,6 +51,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     cyberTheme: "NEURAL_SYNTHESIS_V2",
     accentColor: "cyan",
     rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Participants must bring their own laptops.",
       "Free AI tools such as ChatGPT, Gemini, and other AI coding tools are allowed.",
       "Participants must complete their prototype within the given time (3 hours).",
@@ -104,6 +105,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     cyberTheme: "OPTICAL_BLACKOUT_ZERO",
     accentColor: "magenta",
     rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Teams must bring at least one working laptop with necessary coding environments/IDEs pre-installed.",
       "Every level is time-bound; teams must submit their answers/code before the timer for that stage runs out.",
       "Use of external AI code-generation tools (such as ChatGPT, Gemini, or GitHub Copilot) is strictly prohibited unless explicitly permitted for a specific round.",
@@ -143,6 +145,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     cyberTheme: "CRYPTIC_MATRIX_RECON",
     accentColor: "violet",
     rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Team Size: 1–3 players per entry (2–3 students per team recommended).",
       "Clue Trail: Solve riddles, decode hidden messages, and follow QR checkpoints across permitted campus areas.",
       "Challenges: Expect cryptic puzzles, 3 hidden image fragments to uncover the password, observation tasks, and twists.",
@@ -182,6 +185,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     cyberTheme: "CYBER_ARENA_KNOCKOUT",
     accentColor: "green",
     rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Chicken Dinner doesn't count.",
       "Snake gameplay will not be appreciated.",
       "Overall gameplay matters.",

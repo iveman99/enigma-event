@@ -532,6 +532,14 @@ export default async function Page({
                   <span className="font-medium text-white">{teamLabel}</span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Eligibility</span>
+                  <span className="font-medium text-white">Must be a student</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">ID Requirement</span>
+                  <span className="font-medium text-amber-200">Student ID Card (Must)</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-slate-400">Prize Pool</span>
                   <span className="font-semibold text-amber-300">{event.prizePool}</span>
                 </div>
