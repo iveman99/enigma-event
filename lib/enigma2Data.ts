@@ -93,7 +93,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Coding",
     badge: "Team",
     fee: "₹149",
-    feeNote: "₹149 entry (teams of 2 to 3 members).",
+    feeNote: "₹149 entry (2–3 team members).",
     prizePool: "₹8,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹4,000" },
@@ -133,7 +133,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Problem Solving",
     badge: "Solo / Team",
     fee: "₹149",
-    feeNote: "₹149 entry (individual participation or teams of up to 3 members).",
+    feeNote: "₹149 entry (1–3 team members).",
     prizePool: "₹6,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹3,000" },
@@ -173,7 +173,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Gaming",
     badge: "Solo / Team",
     fee: "₹149",
-    feeNote: "₹149 entry (individual participation or teams of maximum 4 members).",
+    feeNote: "₹149 entry (1–4 team members).",
     prizePool: "₹5,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹2,500" },
@@ -207,7 +207,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { activity: "Judging and Results", duration: "20 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "2 Hours · 02:00 PM Onwards",
+    schedule: "2 Hours",
     minTeamSize: 1,
     maxTeamSize: 4,
     coordinators: [
@@ -229,6 +229,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     cyberTheme: "QUANTUM_EXPO_PAVILION",
     accentColor: "blue",
     rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Project booths must complete electrical and hardware setup 1 hour prior to gate opening.",
       "Working live demos and prototypes are given highest judging weights.",
       "Standard academic and technical integrity guidelines apply.",

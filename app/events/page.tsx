@@ -86,7 +86,7 @@ export default function EventsHubPage() {
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
             Compete across four tracks at the official Techfest of the Department of Computer Science (UDCS), University of Mumbai for a{" "}
-            <strong className="text-amber-300">₹25,000+ cash prize pool</strong>. Entry fee is ₹149 per participant.
+            <strong className="text-amber-300">₹25,000+ cash prize pool</strong>. Entry fee is ₹149 per entry (solo or team).
           </p>
         </header>
 

@@ -2109,7 +2109,7 @@ export default function OrganiserDashboard() {
                     </h2>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-400">
-                    Entry fee is ₹149 per participant. Configure payee, UPI ID, QR, and open tracks.
+                    Entry fee is ₹149 per entry. Configure payee, UPI ID, QR, and open tracks.
                   </p>
                   {(["payee", "upiId"] as const).map((key) => (
                     <label key={key} className="block text-xs sm:text-sm text-slate-300">

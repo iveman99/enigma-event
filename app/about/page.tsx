@@ -13,7 +13,7 @@ const description =
 const REQUIREMENTS = [
   "Open to all Bachelor's and Master's students across Mumbai, Navi Mumbai, Thane, and Maharashtra.",
   "Carry your valid physical College ID card (plus uploaded ID during registration) for campus check-in at UDCS Kalina.",
-  "Entry fee is ₹149 per participant across Prompt & Play, Enigtron, The Last Key, and BGES.",
+  "Entry fee is ₹149 per entry (solo or team) across Prompt & Play, Enigtron, The Last Key, and BGES.",
   "Bring your own laptop for coding competitions (Prompt & Play and Enigtron).",
   "Reporting time starts at 09:00 AM on 16 January 2027 at Swami Vivekanand Park, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
 ];

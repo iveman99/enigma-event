@@ -19,7 +19,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "What is the registration fee and total prize pool for ENIGMA 2.0?",
     answer:
-      "Registration is ₹149 per participant across all four competitions, competing for a total ₹25,000+ cash prize pool across Prompt & Play (₹6,000), Enigtron (₹6,000), The Last Key (₹8,000), and BGES (₹5,000).",
+      "Registration is ₹149 per entry (solo or team) across all four competitions, competing for a total ₹25,000+ cash prize pool across Prompt & Play (₹6,000), Enigtron (₹8,000), The Last Key (₹6,000), and BGES (₹5,000).",
   },
   {
     question: "Who is eligible to participate in ENIGMA 2.0 at Mumbai University?",
@@ -29,7 +29,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "Can I participate solo or in a team?",
     answer:
-      "Prompt & Play, Enigtron, and The Last Key support solo entries as well as teams of up to 3 members, while BGES (Battlegrounds ENIGMA Series) allows solo, duo, trio, or 4-player squads.",
+      "Prompt & Play and The Last Key support solo entries as well as teams of up to 3 members, Enigtron is for teams of 2–3 members, and BGES (Battlegrounds ENIGMA Series) allows solo, duo, trio, or 4-player squads.",
   },
   {
     question: "What certificates and sponsor perks do participants receive?",
