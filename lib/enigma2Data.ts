@@ -38,8 +38,8 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     duration: "3 Hours",
     category: "Coding",
     badge: "Solo / Team",
-    fee: "₹149 / participant",
-    feeNote: "₹149 per participant (whether participating individually or in a team of up to 3).",
+    fee: "₹149",
+    feeNote: "₹149 entry (1–3 team members).",
     prizePool: "₹6,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹3,000" },
@@ -53,7 +53,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     rules: [
       "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
       "Participants must bring their own laptops.",
-      "Free AI tools such as ChatGPT, Gemini, and other AI coding tools are allowed.",
+      "AI tools such as ChatGPT, Gemini, Claude, and other AI coding tools are allowed.",
       "Participants must complete their prototype within the given time (3 hours).",
       "The prototype must be presented to the judge.",
       "Copying existing projects and presenting them as original work is not allowed.",
@@ -61,7 +61,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     participantNotes: [
       "Participants will receive the problem statement on the event day.",
-      "Participants can use free AI tools to build their prototypes.",
+      "Participants can use AI tools to build their prototypes.",
       "A working prototype and live demonstration are expected.",
       "Participants should ensure they have internet access."
     ],
