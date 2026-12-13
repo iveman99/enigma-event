@@ -906,7 +906,7 @@ export default function OrganiserDashboard() {
         )}
 
         {loading ? (
-          <div className="grid gap-4 py-10 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 py-10 sm:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
@@ -936,11 +936,11 @@ export default function OrganiserDashboard() {
             </div>
           </section>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
             {/* Desktop Sticky Grouped Sidebar + Mobile Horizontal Strip */}
-            <nav aria-label="Organiser sections" className="lg:sticky lg:top-[76px]">
+            <nav aria-label="Organiser sections" className="min-w-0 w-full lg:sticky lg:top-[76px]">
               {/* Mobile Tab Strip */}
-              <div className="flex gap-1.5 overflow-x-auto snap-x pb-2 lg:hidden">
+              <div className="flex gap-1.5 overflow-x-auto snap-x pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
                 {flatTabs.map((item) => {
                   const active = tab === item.key;
                   return (
@@ -1107,7 +1107,7 @@ export default function OrganiserDashboard() {
                   </section>
 
                   {/* 3 Radial Efficiency Gauges */}
-                  <section className="grid gap-3 sm:grid-cols-3">
+                  <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <RadialProgressRing
                       value={statusCounts.approved}
                       max={Math.max(1, statusCounts.approved + statusCounts.pending + statusCounts.rejected)}
@@ -1132,7 +1132,7 @@ export default function OrganiserDashboard() {
                   </section>
 
                   {/* Charts Grid: Daily Velocity + Top Colleges */}
-                  <section className="grid gap-5 lg:grid-cols-12">
+                  <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                     <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 lg:col-span-7">
                       <div className="mb-4 flex items-center justify-between gap-2">
                         <div>
@@ -1164,8 +1164,8 @@ export default function OrganiserDashboard() {
                   </section>
 
                   {/* Event Breakdown + Quick Actions */}
-                  <section className="grid gap-5 lg:grid-cols-12">
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-7">
+                  <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                    <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 lg:col-span-7">
                       <div className="mb-4 flex items-center justify-between">
                         <div>
                           <h2 className="text-sm font-semibold text-white">
@@ -1211,7 +1211,7 @@ export default function OrganiserDashboard() {
                         </div>
                       </div>
 
-                      <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => {
@@ -1261,8 +1261,8 @@ export default function OrganiserDashboard() {
               {tab === "queue" && (
                 <section className="space-y-4">
                   {/* Segmented Status Tabs */}
-                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                    <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0b1322] p-1.5 sm:flex-wrap">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between min-w-0">
+                    <div className="flex w-full sm:w-auto gap-1.5 overflow-x-auto snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-2xl border border-white/[0.08] bg-[#0b1322] p-1.5 sm:flex-wrap">
                       {(
                         [
                           ["pending", "Awaiting Review", statusCounts.pending],
@@ -1330,7 +1330,7 @@ export default function OrganiserDashboard() {
                   </div>
 
                   {/* Multi-Dimensional Power Filter Bar */}
-                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.85fr_0.85fr]">
+                  <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.85fr_0.85fr]">
                     <label className="relative">
                       <Search size={14} className="absolute left-3 top-3 text-slate-500" />
                       <input
@@ -1421,7 +1421,7 @@ export default function OrganiserDashboard() {
                   )}
 
                   {/* Split Queue + Inspector (Mobile Master-Detail Switch) */}
-                  <div className="grid gap-5 lg:grid-cols-[0.88fr_1.12fr]">
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.88fr_1.12fr]">
                     <section
                       aria-label="Registration queue"
                       className={`${
@@ -1616,7 +1616,7 @@ export default function OrganiserDashboard() {
                             </div>
                           )}
 
-                          <dl className="grid gap-3 text-xs sm:grid-cols-2 sm:text-sm">
+                          <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 sm:text-sm">
                             {Object.entries({
                               Email: selected.participant.email,
                               Phone: selected.participant.phone,
@@ -1658,7 +1658,7 @@ export default function OrganiserDashboard() {
                               <h3 className="font-mono text-[11px] uppercase tracking-wider text-cyan-200">
                                 Teammates ({selected.members.length})
                               </h3>
-                              <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 {selected.members.map((m) => (
                                   <div
                                     key={m.email}
@@ -1711,7 +1711,7 @@ export default function OrganiserDashboard() {
                             </div>
 
                             {(docsLoading || docs.receipt || docs.id) && (
-                              <div className="grid gap-3 sm:grid-cols-2">
+                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {docsLoading && !docs.receipt && !docs.id && (
                                   <div className="sm:col-span-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.05] p-4 text-xs text-cyan-200">
                                     Loading payment screenshot &amp; college ID…
@@ -1811,7 +1811,7 @@ export default function OrganiserDashboard() {
                                         {editMembers.map((member, mIdx) => (
                                           <div
                                             key={mIdx}
-                                            className="grid gap-2 rounded-xl border border-white/[0.08] bg-[#080f1d] p-3 sm:grid-cols-2"
+                                            className="grid grid-cols-1 gap-2 rounded-xl border border-white/[0.08] bg-[#080f1d] p-3 sm:grid-cols-2"
                                           >
                                             <input
                                               aria-label={`Teammate ${mIdx + 1} name`}
@@ -2102,8 +2102,8 @@ export default function OrganiserDashboard() {
                     </p>
                   </div>
 
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <article className="rounded-2xl border border-cyan-300/25 bg-[#0b1322] p-5 space-y-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <article className="min-w-0 rounded-2xl border border-cyan-300/25 bg-[#0b1322] p-4 sm:p-5 space-y-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-300">
@@ -2210,7 +2210,7 @@ export default function OrganiserDashboard() {
                       </div>
                     </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {COMPETITIONS.map((ev) => {
                         const relevant = registrations.filter(
                           (r) =>
@@ -2259,7 +2259,7 @@ export default function OrganiserDashboard() {
                   </div>
 
                   {/* Lead Drop-Off & Master Roster + Audit */}
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 space-y-3">
                       <h3 className="font-semibold text-white">Full Data &amp; Conversion Leads</h3>
                       <p className="text-xs text-slate-400">
@@ -2336,7 +2336,7 @@ export default function OrganiserDashboard() {
                     </p>
                     <h2 className="mt-1.5 text-2xl font-semibold">Events Performance</h2>
                   </div>
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {eventAnalytics.map((ev) => {
                       const comp = COMPETITIONS.find((c) => c.id === ev.id)!;
                       const gatePct = ev.players ? Math.round((ev.checkedIn / ev.players) * 100) : 0;
@@ -2451,7 +2451,7 @@ export default function OrganiserDashboard() {
                   </div>
 
                   {/* Student Filters */}
-                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.9fr]">
+                  <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_0.9fr]">
                     <label className="relative">
                       <Search size={14} className="absolute left-3 top-3 text-slate-500" />
                       <input
@@ -2639,8 +2639,8 @@ export default function OrganiserDashboard() {
               )}
 
               {tab === "settings" && settings && (
-                <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                  <section className="space-y-5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                  <section className="min-w-0 space-y-5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-6">
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
                         Portal Governance
@@ -2832,7 +2832,7 @@ export default function OrganiserDashboard() {
                     </div>
                   </div>
 
-                  <div className="grid gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-[1.4fr_1fr]">
+                  <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3 sm:grid-cols-[1.4fr_1fr]">
                     <label className="relative">
                       <Search size={14} className="absolute left-3 top-3 text-slate-500" />
                       <input

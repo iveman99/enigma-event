@@ -131,7 +131,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
       <div aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="enigma-auth-title" tabIndex={-1}
         style={{ boxShadow: "inset 1px 1px 0 rgba(224,242,254,0.16), 0 32px 110px rgba(0,0,0,0.82)" }}
-        className="relative my-auto grid w-full max-w-[920px] overflow-hidden rounded-[28px] border border-cyan-300/25 bg-[#070d19] outline-none md:grid-cols-[0.82fr_1.18fr]">
+        className="relative my-auto grid grid-cols-1 w-full max-w-[920px] overflow-hidden rounded-[28px] border border-cyan-300/25 bg-[#070d19] outline-none md:grid-cols-[0.82fr_1.18fr]">
         <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-white/10 bg-gradient-to-b from-[#0b172c] to-[#060c18] p-8 md:flex">
           <div aria-hidden="true" className="absolute -left-20 top-12 h-72 w-72 rounded-full border border-cyan-300/25 shadow-[0_0_90px_rgba(34,211,238,0.12)]" />
           <div aria-hidden="true" className="absolute -left-8 top-24 h-48 w-48 rounded-full border border-cyan-300/15" />
@@ -146,7 +146,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
           </div>
           <div className="relative flex items-center gap-2 text-xs text-slate-400"><LockKeyhole size={14} /> Verified email access</div>
         </aside>
-        <section className="max-h-[90dvh] overflow-y-auto p-4 sm:p-9">
+        <section className="min-w-0 max-h-[90dvh] overflow-y-auto p-4 sm:p-9">
           <div className="mb-6 flex items-center justify-between gap-4">
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-cyan-200">{user ? "Student account" : "Welcome to Enigma"}</span>
             <button type="button" onClick={onClose} aria-label="Close sign-in" className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"><X size={18} /></button>

@@ -317,8 +317,8 @@ export default function AttendanceDesk({
   });
 
   return (
-    <section className="flex flex-col gap-5 sm:gap-6">
-      <div className="order-2 lg:order-1 space-y-5">
+    <section className="min-w-0 w-full flex flex-col gap-5 sm:gap-6">
+      <div className="order-2 lg:order-1 min-w-0 space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[.22em] text-cyan-300">
@@ -398,8 +398,8 @@ export default function AttendanceDesk({
       </div>
 
       {/* Scanner + Verified Pass Panel (First on Mobile!) */}
-      <div className="order-1 lg:order-2 grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
-        <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
+      <div className="order-1 lg:order-2 grid grid-cols-1 gap-5 lg:grid-cols-[.9fr_1.1fr]">
+        <div className="min-w-0 space-y-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold">Scan a pass</h3>
             {camera && (
@@ -495,7 +495,7 @@ export default function AttendanceDesk({
         {/* Pass Result Card */}
         <div
           ref={passResultRef}
-          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 scroll-mt-24"
+          className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 scroll-mt-24"
         >
           {!person ? (
             <p className="py-16 text-center text-sm text-slate-400">

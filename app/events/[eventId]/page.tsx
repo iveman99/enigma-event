@@ -227,7 +227,7 @@ export default async function Page({
         </div>
 
         {/* Hero Section */}
-        <section className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
           <div className="space-y-5">
             <h1 className="font-[family-name:var(--font-orbitron)] text-3xl font-black leading-[1.12] tracking-tight sm:text-5xl xl:text-[3.4rem]">
               <span className={`text-transparent bg-clip-text bg-gradient-to-r ${theme.gradientText}`}>
@@ -293,8 +293,8 @@ export default async function Page({
         </dl>
 
         {/* Main 2-Column Content + Sticky Registration */}
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_360px]">
-          <div className="space-y-10">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_360px]">
+          <div className="min-w-0 space-y-10">
             {/* Prize Pool Podium Breakdown */}
             {event.prizeBreakdown && event.prizeBreakdown.length > 0 && (
               <section className="rounded-3xl border border-white/10 bg-[#070f1d]/85 p-5 sm:p-7 space-y-5">
