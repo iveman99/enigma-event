@@ -51,7 +51,7 @@ export function RegistrationVelocityChart({ series }: { series: DailyMetric[] })
 
       <svg
         viewBox={`0 0 ${svgW} ${svgH}`}
-        className="w-full h-44 sm:h-48 overflow-visible select-none"
+        className="w-full h-44 sm:h-48 overflow-hidden select-none"
         role="img"
         aria-label="Daily registration velocity chart"
       >
@@ -94,6 +94,7 @@ export function RegistrationVelocityChart({ series }: { series: DailyMetric[] })
           return (
             <g
               key={d.dateKey}
+              onClick={() => setHoveredIdx(idx)}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
               className="cursor-pointer"

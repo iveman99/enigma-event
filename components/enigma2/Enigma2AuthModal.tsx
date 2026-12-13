@@ -17,7 +17,7 @@ interface AuthModalProps {
   initialMessage?: string;
 }
 
-const fieldClass = "w-full rounded-xl border border-white/15 bg-[#0c1628]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15 disabled:opacity-50";
+const fieldClass = "w-full min-h-[44px] rounded-xl border border-white/15 bg-[#0c1628]/90 px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15 disabled:opacity-50";
 const buttonClass = "inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-5 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_24px_rgba(34,211,238,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300 cursor-pointer";
 
 export default function Enigma2AuthModal({ isOpen, onClose, onSuccess, initialMessage }: AuthModalProps) {
@@ -146,10 +146,10 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
           </div>
           <div className="relative flex items-center gap-2 text-xs text-slate-400"><LockKeyhole size={14} /> Verified email access</div>
         </aside>
-        <section className="max-h-[88dvh] overflow-y-auto p-6 sm:p-9">
-          <div className="mb-7 flex items-center justify-between gap-4">
+        <section className="max-h-[90dvh] overflow-y-auto p-4 sm:p-9">
+          <div className="mb-6 flex items-center justify-between gap-4">
             <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-cyan-200">{user ? "Student account" : "Welcome to Enigma"}</span>
-            <button type="button" onClick={onClose} aria-label="Close sign-in" className="rounded-full border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X size={18} /></button>
+            <button type="button" onClick={onClose} aria-label="Close sign-in" className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/10 p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"><X size={18} /></button>
           </div>
           <h2 id="enigma-auth-title" className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{title}</h2>
           {!user && <p className="mt-3 text-sm leading-relaxed text-slate-400">{stage === "otp" ? "Enter the six-digit code sent to " + sentTo + ". Never share your code." : "Sign in with Google, GitHub or a verification code sent to your email."}</p>}
@@ -219,7 +219,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
               <p className="mt-2 text-sm text-slate-400">{user.phone || "Add your phone number"}</p>
               {user.college && <p className="mt-3 text-sm text-slate-300">{user.college}</p>}
             </div>
-            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/10 p-5 text-sm"><div><p className="text-xs text-slate-500">Course</p><p className="mt-1">{user.course || "Not added"}</p></div><div><p className="text-xs text-slate-500">College ID</p><p className="mt-1">{user.hasIdCard ? "Uploaded" : "Not uploaded"}</p></div></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 rounded-2xl border border-white/10 p-4 sm:p-5 text-sm"><div><p className="text-xs text-slate-500">Course</p><p className="mt-1 break-words">{user.course || "Not added"}</p></div><div><p className="text-xs text-slate-500">College ID</p><p className="mt-1">{user.hasIdCard ? "Uploaded" : "Not uploaded"}</p></div></div>
             <Link href="/passes" onClick={onClose} className="flex items-center justify-between rounded-xl border border-cyan-300/30 bg-cyan-300/5 p-4 text-sm text-cyan-200">Passes & registration status<ArrowRight size={16}/></Link>
             <button type="button" className={buttonClass} onClick={() => { setError(null); setProfileStep(1); setOnboardingStep("edit"); }}>Edit profile<ArrowRight size={16} /></button>
             <button type="button" disabled={pending} onClick={() => void run(async () => { const result = await signOut(); if (result.success) { setStage("details"); setEmail(""); setPhone(""); setFirstName(""); setLastName(""); } return result; })} className="flex w-full items-center justify-center gap-2 text-sm text-slate-400 hover:text-white"><LogOut size={15} />Sign out</button>

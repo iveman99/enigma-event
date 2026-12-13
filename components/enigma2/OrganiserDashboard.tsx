@@ -717,11 +717,11 @@ export default function OrganiserDashboard() {
     : -1;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#060a12] text-slate-100 selection:bg-cyan-400/25">
+    <div className="min-h-screen overflow-x-clip bg-[#060a12] text-slate-100 selection:bg-cyan-400/25">
       {/* Sticky Enterprise Top Command Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070b14]/92 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 py-2.5 sm:px-6 sm:py-3">
-          <div className="flex items-center gap-3.5">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070b14]/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 sm:gap-3 px-3.5 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex items-center gap-3 min-w-0">
             <EnigmaBrand compact />
             <div className="hidden sm:flex items-center gap-2 border-l border-white/10 pl-3.5">
               <span className="rounded-md border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">
@@ -733,6 +733,18 @@ export default function OrganiserDashboard() {
               </span>
             </div>
           </div>
+
+          {allowed && currentOrganiser && (
+            <div className="order-4 flex w-full items-center justify-between gap-2 text-[11px] text-slate-400 sm:hidden border-t border-white/[0.06] pt-2">
+              <span className="inline-flex items-center gap-1.5 text-emerald-200 truncate">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+                <span className="truncate">{currentOrganiser.name}</span>
+              </span>
+              <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                {lastSyncedAt ? formatIst(lastSyncedAt) : "Syncing…"}
+              </span>
+            </div>
+          )}
 
           {/* Global Command Search */}
           {allowed && (
@@ -928,7 +940,7 @@ export default function OrganiserDashboard() {
             {/* Desktop Sticky Grouped Sidebar + Mobile Horizontal Strip */}
             <nav aria-label="Organiser sections" className="lg:sticky lg:top-[76px]">
               {/* Mobile Tab Strip */}
-              <div className="flex gap-1.5 overflow-x-auto pb-2 lg:hidden">
+              <div className="flex gap-1.5 overflow-x-auto snap-x pb-2 lg:hidden">
                 {flatTabs.map((item) => {
                   const active = tab === item.key;
                   return (
@@ -1038,7 +1050,7 @@ export default function OrganiserDashboard() {
                   </div>
 
                   {/* Top 5 KPI Metric Cards */}
-                  <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+                  <section className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
                     {[
                       {
                         label: "Verified Revenue",
@@ -1078,18 +1090,18 @@ export default function OrganiserDashboard() {
                     ].map((stat, idx) => (
                       <div
                         key={stat.label}
-                        className={`rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 ${
+                        className={`min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-3.5 sm:p-5 ${
                           idx === 4 ? "col-span-2 lg:col-span-1" : ""
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-medium text-slate-400">{stat.label}</span>
-                          <stat.icon size={15} className={stat.accent} />
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="truncate text-[11px] font-medium text-slate-400">{stat.label}</span>
+                          <stat.icon size={15} className={`${stat.accent} shrink-0`} />
                         </div>
-                        <p className="mt-2.5 font-mono text-2xl font-bold tabular-nums text-white sm:text-3xl">
+                        <p className="mt-2 font-mono text-xl font-bold tabular-nums text-white sm:mt-2.5 sm:text-3xl break-words">
                           {stat.value}
                         </p>
-                        <p className="mt-1 text-[11px] text-slate-400">{stat.sub}</p>
+                        <p className="mt-1 truncate text-[11px] text-slate-400">{stat.sub}</p>
                       </div>
                     ))}
                   </section>
@@ -1121,21 +1133,21 @@ export default function OrganiserDashboard() {
 
                   {/* Charts Grid: Daily Velocity + Top Colleges */}
                   <section className="grid gap-5 lg:grid-cols-12">
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-7">
+                    <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 lg:col-span-7">
                       <div className="mb-4 flex items-center justify-between gap-2">
                         <div>
                           <h2 className="text-sm font-semibold text-white">
                             Daily Registration &amp; Revenue Velocity
                           </h2>
                           <p className="text-xs text-slate-400">
-                            Hover bars to inspect daily confirmed submissions &amp; IST revenue
+                            Tap or hover bars to inspect daily confirmed submissions &amp; IST revenue
                           </p>
                         </div>
                       </div>
                       <RegistrationVelocityChart series={dailySeries} />
                     </div>
 
-                    <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 lg:col-span-5">
+                    <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 lg:col-span-5">
                       <div className="mb-4 flex items-center justify-between gap-2">
                         <div>
                           <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
@@ -1414,7 +1426,7 @@ export default function OrganiserDashboard() {
                       aria-label="Registration queue"
                       className={`${
                         mobileInspectorOpen && selected ? "hidden lg:block" : "block"
-                      } max-h-[70vh] lg:max-h-[760px] space-y-2 overflow-y-auto pr-1`}
+                      } min-w-0 space-y-2 lg:max-h-[760px] lg:overflow-y-auto lg:pr-1`}
                     >
                       {filteredQueue.length === 0 && (
                         <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-xs text-slate-400">
@@ -1477,7 +1489,7 @@ export default function OrganiserDashboard() {
                     <section
                       className={`${
                         mobileInspectorOpen && selected ? "block" : "hidden lg:block"
-                      } rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-6`}
+                      } min-w-0 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-6`}
                     >
                       {mobileInspectorOpen && selected && (
                         <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3 lg:hidden">
@@ -2910,11 +2922,11 @@ export default function OrganiserDashboard() {
               aria-modal="true"
               aria-label="All terminal sections"
               onClick={() => setMobileMoreOpen(false)}
-              className="fixed inset-0 z-40 flex items-end bg-black/75 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-50 flex items-end bg-black/75 backdrop-blur-sm lg:hidden"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full rounded-t-3xl border-t border-white/15 bg-[#09101f] p-5 pb-24 space-y-4 shadow-2xl max-h-[78dvh] overflow-y-auto"
+                className="w-full rounded-t-3xl border-t border-white/15 bg-[#09101f] p-5 pb-8 space-y-4 shadow-2xl max-h-[82dvh] overflow-y-auto"
               >
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
@@ -3146,7 +3158,7 @@ function StudentCrmDrawer({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-lg overflow-y-auto border-l border-white/15 bg-[#090f1d] p-5 sm:p-6 shadow-2xl space-y-5"
+        className="h-full w-full max-w-lg overflow-y-auto border-l border-white/15 bg-[#090f1d] p-4 pb-10 sm:p-6 shadow-2xl space-y-5"
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
           <div className="min-w-0">
@@ -3196,7 +3208,7 @@ function StudentCrmDrawer({
           </a>
         </div>
 
-        <dl className="grid grid-cols-2 gap-2.5 text-xs">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
             <dt className="font-mono text-[10px] uppercase text-slate-500">College</dt>
             <dd className="mt-1 text-slate-200">{college}</dd>
@@ -3354,7 +3366,7 @@ function RoomAttendanceDrawer({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-xl overflow-y-auto border-l border-white/15 bg-[#090f1d] p-5 sm:p-6 shadow-2xl space-y-4"
+        className="h-full w-full max-w-xl overflow-y-auto border-l border-white/15 bg-[#090f1d] p-4 pb-10 sm:p-6 shadow-2xl space-y-4"
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
           <div>
@@ -3403,7 +3415,7 @@ function RoomAttendanceDrawer({
                   type="button"
                   disabled={busy}
                   onClick={() => onToggleRoomCheckin(eventId, p.email, inRoom)}
-                  className={`min-h-[40px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-40 ${
+                  className={`min-h-[42px] w-full sm:w-auto shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-40 ${
                     inRoom
                       ? "border-emerald-400/50 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
                       : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-emerald-400/40"

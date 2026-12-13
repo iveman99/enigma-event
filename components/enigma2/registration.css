@@ -3,7 +3,7 @@
 .eg-registration-atmosphere i{position:absolute;width:420px;height:260px;border-radius:50%;filter:blur(90px);background:rgba(34,211,238,0.14);top:-130px;right:-140px}
 .eg-registration-atmosphere i:nth-child(2){top:65%;left:-220px;background:rgba(56,189,248,0.1)}
 .eg-registration-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.eg-registration-steps li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,0.08);border-radius:16px;background:rgba(255,255,255,0.02);color:#8998ac;transition:all .25s ease}
+.eg-registration-steps li{min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,0.08);border-radius:16px;background:rgba(255,255,255,0.02);color:#8998ac;transition:all .25s ease}
 .eg-registration-steps li>span{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border:1px solid rgba(255,255,255,0.18);border-radius:50%;font-size:12px;font-weight:700}
 .eg-registration-steps small{display:block;font-size:9px;letter-spacing:.18em;margin-bottom:2px;opacity:.75}
 .eg-registration-steps strong{display:block;font-size:13px;font-weight:600}
@@ -15,7 +15,7 @@
 .eg-registration-stage input[type=checkbox]{accent-color:#67e8f9;width:18px;height:18px;flex-shrink:0;margin-top:2px}
 .eg-payment-grid{display:grid;grid-template-columns:minmax(0,235px) minmax(0,1fr);gap:24px;align-items:center;padding:22px;border:1px solid rgba(103,232,249,0.22);border-radius:24px;background:linear-gradient(145deg,rgba(11,21,39,0.92),rgba(5,10,20,0.96))}
 .eg-payment-qr{background:white;padding:12px;border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.45)}.eg-payment-qr img{width:100%;max-height:280px;object-fit:contain}
-.eg-payment-details{display:flex;flex-direction:column;gap:14px}
+.eg-payment-details{min-width:0;display:flex;flex-direction:column;gap:14px}
 @keyframes eg-stage-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.eg-registration-steps{gap:6px}.eg-registration-steps li{padding:10px 8px;gap:8px;border-radius:12px}.eg-registration-steps li>span{width:26px;height:26px;font-size:10px}.eg-registration-steps strong{font-size:11px}.eg-registration-steps small{font-size:8px}.eg-payment-grid{grid-template-columns:1fr;padding:16px}.eg-payment-qr{width:200px;margin:auto}}
 @media(prefers-reduced-motion:reduce){.eg-registration-stage{animation:none}}

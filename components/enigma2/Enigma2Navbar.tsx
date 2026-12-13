@@ -75,7 +75,7 @@ export default function Enigma2Navbar({
             }`}
           >
             {/* University of Mumbai Logo */}
-            <div className="relative aspect-[192/226] h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
+            <div className="hidden min-[380px]:block relative aspect-[192/226] h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
               <Image
                 src="/images/logo-mu.png"
                 alt="University of Mumbai"
@@ -96,7 +96,7 @@ export default function Enigma2Navbar({
             </div>
 
             {/* UDCS Logo */}
-            <div className="relative aspect-square h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
+            <div className="hidden min-[380px]:block relative aspect-square h-5 sm:h-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] group-hover:scale-105 transition-transform shrink-0">
               <Image
                 src="/images/logo-udcs-clean.png"
                 alt="UDCS"
@@ -134,7 +134,7 @@ export default function Enigma2Navbar({
               <button
                 onClick={() => signOut()}
                 title="Sign out"
-                className="p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all cursor-pointer"
+                className="hidden min-[420px]:inline-flex p-1.5 sm:p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all cursor-pointer"
               >
                 <LogOut size={15} />
               </button>
@@ -182,13 +182,37 @@ export default function Enigma2Navbar({
               )}
             </a>
           ))}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5">
+            {user && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openProfile("portfolio");
+                  }}
+                  className="py-2.5 px-3 rounded-xl border border-cyan-400/35 bg-cyan-400/10 text-cyan-200 font-sans font-bold text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  Account &amp; Passes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    void signOut();
+                  }}
+                  className="py-2.5 px-3 rounded-xl border border-rose-400/30 bg-rose-400/10 text-rose-200 font-sans font-bold text-xs uppercase tracking-wider cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenRegister();
               }}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-sans font-bold text-xs uppercase tracking-wider"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-sans font-bold text-xs uppercase tracking-wider cursor-pointer"
             >
               Register Pass
             </button>
