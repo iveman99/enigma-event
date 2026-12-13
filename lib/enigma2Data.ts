@@ -93,7 +93,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Coding",
     badge: "Solo / Team",
     fee: "₹149",
-    feeNote: "₹149 entry (1–4 team members).",
+    feeNote: "₹149 entry (1–3 team members).",
     prizePool: "₹8,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹4,000" },
@@ -106,7 +106,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     accentColor: "magenta",
     rules: [
       "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
-      "Participants may compete individually or in teams of 1–4 members.",
+      "Participants may compete individually or in teams of 1–3 members.",
       "All four phases (Quiz, Big Bounty, Logic Codes, and AI Automation) must be completed within the total time limit of 180 minutes.",
       "Be present before the event briefing and follow the instructions announced by the organisers.",
       "Use only permitted tools, websites, software, and AI platforms for each round.",
@@ -132,7 +132,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "3 Hours (180 min)",
     minTeamSize: 1,
-    maxTeamSize: 4,
+    maxTeamSize: 3,
     coordinators: [
       { name: "Pranay Kokane", phone: "+91 88508 43581", role: "Event Coordinator" },
       { name: "Vivek Aghera", phone: "+91 93214 45584", role: "Event Coordinator" }
@@ -188,7 +188,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     category: "Gaming",
     badge: "Solo / Team",
     fee: "₹149",
-    feeNote: "₹149 entry (1–4 team members).",
+    feeNote: "₹149 entry (1–3 team members).",
     prizePool: "₹5,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹2,500" },
@@ -224,7 +224,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "2 Hours",
     minTeamSize: 1,
-    maxTeamSize: 4,
+    maxTeamSize: 3,
     coordinators: [
       { name: "Rawket (Om)", phone: "+91 99677 03018", role: "Tournament Admin" },
       { name: "Vansh Lad", phone: "+91 90282 80757", role: "Bracket Marshall" }
@@ -253,7 +253,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     venue: "UDCS Campus Ground & Exhibition Halls",
     schedule: "Full Day Exhibition",
     minTeamSize: 1,
-    maxTeamSize: 4,
+    maxTeamSize: 3,
     coordinators: [
       { name: "Pranav More", phone: "+91 81085 44239", role: "Expo Lead" },
       { name: "Mayur Shewale", phone: "+91 88280 69553", role: "Operations Lead" }

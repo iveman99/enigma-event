@@ -18,7 +18,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL("../supabase/migrations/202610300001_registrations.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202610300002_festival_checkin.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612040001_update_events_and_fees.sql", import.meta.url), "utf8"));
-  await db.exec(readFileSync(new URL("../supabase/migrations/202612130001_enigtron_team_1_to_4.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612130001_enigtron_team_1_to_3.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
@@ -41,8 +41,8 @@ describe("registration security and payment decisions", () => {
     expect(registrationSchema.safeParse({...base, transactionReference:"001234567890"}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates"}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member]}).success).toBe(true);
-    expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(true);
-    expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(false);
+    expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(false);
+    expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member]}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member]}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts"}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"Squad",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(true);
@@ -57,8 +57,8 @@ describe("registration security and payment decisions", () => {
     expect(result.rows[0].participant.email).toBe("student@example.com");
   });
   it("enforces updated team sizes and 149 fee across events", async () => {
-    await expect(submit("compile-vibes",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200000",receipt.replace("014.jpg","015.jpg"))).rejects.toThrow(/INVALID_TEAM/);
-    const enigtron=(await submit("blind-dates",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200001",receipt.replace("014.jpg","016.jpg"))).rows[0];
+    await expect(submit("blind-dates",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200000",receipt.replace("014.jpg","015.jpg"))).rejects.toThrow(/INVALID_TEAM/);
+    const enigtron=(await submit("blind-dates",[member, { ...member, email: "b@example.com" }],"UTR200001",receipt.replace("014.jpg","016.jpg"))).rows[0];
     expect(enigtron).toMatchObject({event_title:"Enigtron",amount:149});
     const lastKey=(await submit("decode-hunt",[member],"UTR200002",receipt.replace("014.jpg","017.jpg"))).rows[0];
     expect(lastKey).toMatchObject({event_title:"The Last Key",amount:149});

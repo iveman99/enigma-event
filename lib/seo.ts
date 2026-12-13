@@ -29,7 +29,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "Can I participate solo or in a team?",
     answer:
-      "Prompt & Play and The Last Key support solo entries as well as teams of up to 3 members, while Enigtron and BGES (Battlegrounds ENIGMA Series) support 1–4 team members.",
+      "Prompt & Play, Enigtron, and The Last Key support solo entries as well as teams of up to 3 members, while BGES (Battlegrounds ENIGMA Series) allows 1–4 team members.",
   },
   {
     question: "What certificates and sponsor perks do participants receive?",

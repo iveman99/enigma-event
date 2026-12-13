@@ -1,5 +1,5 @@
 -- Apply after 202612050001_restrict_organiser_allowlist.sql.
--- Updates Enigtron ('blind-dates') to support solo & team registrations (1-4 members).
+-- Updates Enigtron ('blind-dates') to support solo & team registrations (1-3 members).
 begin;
 
 create or replace function public.submit_event_registration(
@@ -51,7 +51,7 @@ begin
   if event_name is null
     or team_size < 1
     or team_size > 4
-    or (p_event in ('compile-vibes', 'decode-hunt') and team_size > 3)
+    or (p_event in ('compile-vibes', 'blind-dates', 'decode-hunt') and team_size > 3)
     or (team_size > 1 and length(trim(p_team)) < 2) then
     raise exception 'INVALID_TEAM';
   end if;
