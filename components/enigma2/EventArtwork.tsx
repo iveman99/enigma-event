@@ -11,7 +11,7 @@ const motifs = {
     badgeBg: "rgba(34,211,238,0.12)",
   },
   "blind-dates": {
-    label: "CONQUER THE LEVELS",
+    label: "THINK · SOLVE · WIN",
     word: "ENIGTRON",
     Icon: Cpu,
     color: "#f0abfc",

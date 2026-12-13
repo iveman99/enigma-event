@@ -69,7 +69,7 @@ const MILESTONES: Milestone[] = [
     id: "blind",
     time: "01:00 PM",
     title: "Enigtron",
-    description: "3-Hour Coding Gauntlet",
+    description: "4-Phase Hackathon (180m)",
     cx: 775,
     cy: 320,
     stalkTop: 182,
