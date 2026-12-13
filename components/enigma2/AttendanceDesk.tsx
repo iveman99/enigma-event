@@ -68,6 +68,7 @@ export default function AttendanceDesk({
   const [expressMode, setExpressMode] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const passResultRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -132,6 +133,9 @@ export default function AttendanceDesk({
 
         setCode(value.trim());
         setPerson(data.person);
+        requestAnimationFrame(() => {
+          passResultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
 
         if (action === "checkin") {
           if (data.result === "already_checked_in") {
@@ -313,36 +317,37 @@ export default function AttendanceDesk({
   });
 
   return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5">
+    <section className="flex flex-col gap-5 sm:gap-6">
+      <div className="order-2 lg:order-1 space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[.22em] text-cyan-300">
             Gate Operations · 16 January 2027
           </p>
-          <h2 className="mt-1.5 text-2xl font-semibold text-white">Arrival Check-In &amp; Scanner</h2>
+          <h2 className="mt-1.5 text-xl sm:text-2xl font-semibold text-white">Arrival Check-In &amp; Scanner</h2>
           <p className="mt-1 text-xs sm:text-sm text-slate-400">
             Universal QR scanner (iPhone, Android &amp; laptops). One unique pass per verified email.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
             disabled={!checkedInCount}
             onClick={() => download60dbCheckedInCsv(attendees)}
-            className="inline-flex items-center gap-2 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-3.5 py-2.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 disabled:opacity-40 cursor-pointer"
           >
-            <Download size={14} />
-            <span>60db.ai Checked-In ({checkedInCount})</span>
+            <Download size={14} className="shrink-0" />
+            <span className="truncate">60db.ai ({checkedInCount})</span>
           </button>
           <button
             type="button"
             disabled={!checkedInCount}
             onClick={() => downloadZenvikCertificatesCsv(attendees, true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-violet-300/35 bg-violet-400/10 px-3.5 py-2.5 text-xs font-semibold text-violet-200 hover:bg-violet-400/20 disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-violet-300/35 bg-violet-400/10 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-400/20 disabled:opacity-40 cursor-pointer"
           >
-            <FileSpreadsheet size={14} />
-            <span>Zenvik CSV ({checkedInCount})</span>
+            <FileSpreadsheet size={14} className="shrink-0" />
+            <span className="truncate">Zenvik ({checkedInCount})</span>
           </button>
         </div>
       </div>
@@ -379,7 +384,7 @@ export default function AttendanceDesk({
               type="checkbox"
               checked={expressMode}
               onChange={(e) => setExpressMode(e.target.checked)}
-              className="h-4 w-4 accent-amber-400 cursor-pointer"
+              className="h-5 w-5 accent-amber-400 cursor-pointer"
             />
           </div>
           <label htmlFor="express-checkin-toggle" className="mt-2 cursor-pointer">
@@ -390,9 +395,10 @@ export default function AttendanceDesk({
           </label>
         </div>
       </div>
+      </div>
 
-      {/* Scanner + Verified Pass Panel */}
-      <div className="grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
+      {/* Scanner + Verified Pass Panel (First on Mobile!) */}
+      <div className="order-1 lg:order-2 grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
         <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold">Scan a pass</h3>
@@ -409,11 +415,11 @@ export default function AttendanceDesk({
               ref={videoRef}
               muted
               playsInline
-              className="aspect-video w-full object-cover"
+              className="aspect-[4/3] sm:aspect-video w-full object-cover"
             />
             {/* Crisp Aim Reticle */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="relative h-40 w-40 sm:h-44 sm:w-44">
+              <div className="relative h-44 w-44">
                 <span className="absolute top-0 left-0 h-5 w-5 rounded-tl-md border-t-2 border-l-2 border-cyan-300" />
                 <span className="absolute top-0 right-0 h-5 w-5 rounded-tr-md border-t-2 border-r-2 border-cyan-300" />
                 <span className="absolute bottom-0 left-0 h-5 w-5 rounded-bl-md border-b-2 border-l-2 border-cyan-300" />
@@ -428,7 +434,7 @@ export default function AttendanceDesk({
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="flex flex-1 min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm cursor-pointer"
+                  className="flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-2.5 text-sm cursor-pointer"
                 >
                   <X size={16} />
                   Stop camera
@@ -437,7 +443,7 @@ export default function AttendanceDesk({
                   <button
                     type="button"
                     onClick={() => void toggleTorch()}
-                    className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm cursor-pointer ${
+                    className={`flex min-h-[46px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm cursor-pointer ${
                       torchOn
                         ? "border-amber-300 bg-amber-300/20 text-amber-200"
                         : "border-white/20 text-slate-200"
@@ -453,7 +459,7 @@ export default function AttendanceDesk({
                 type="button"
                 disabled={startingCamera}
                 onClick={() => void startCamera()}
-                className="flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 disabled:opacity-60 cursor-pointer"
+                className="flex w-full sm:w-auto min-h-[48px] items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 disabled:opacity-60 cursor-pointer"
               >
                 <Camera size={17} />
                 {startingCamera ? "Opening camera…" : "Open camera scanner"}
@@ -465,7 +471,7 @@ export default function AttendanceDesk({
             <label className="block text-sm text-slate-300">
               Code printed under the QR
               <input
-                className={flowField + " mt-2 font-mono text-xs sm:text-sm"}
+                className={flowField + " mt-2 font-mono"}
                 value={code}
                 onChange={(e) => {
                   setCode(e.target.value);
@@ -487,7 +493,10 @@ export default function AttendanceDesk({
         </div>
 
         {/* Pass Result Card */}
-        <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
+        <div
+          ref={passResultRef}
+          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 scroll-mt-24"
+        >
           {!person ? (
             <p className="py-16 text-center text-sm text-slate-400">
               Scan a QR pass, enter the code, or tap any student in the attendance list below.
@@ -534,18 +543,32 @@ export default function AttendanceDesk({
               </div>
 
               {person.checkedInAt ? (
-                <div className="mt-5 rounded-xl border border-emerald-300/25 bg-emerald-300/10 p-4 text-sm text-emerald-200">
-                  Checked in at {formatIst(person.checkedInAt)}
+                <div className="mt-5 space-y-2.5">
+                  <div className="rounded-xl border border-emerald-300/25 bg-emerald-300/10 p-4 text-sm text-emerald-200">
+                    Checked in at {formatIst(person.checkedInAt)}
+                  </div>
+                  {!camera && (
+                    <button
+                      type="button"
+                      onClick={() => void startCamera()}
+                      className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200 cursor-pointer lg:hidden"
+                    >
+                      <Camera size={17} />
+                      Scan Next Pass
+                    </button>
+                  )}
                 </div>
               ) : (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void request("checkin")}
-                  className="mt-5 w-full min-h-[48px] rounded-xl bg-emerald-300 px-4 py-3 font-semibold text-slate-950 hover:bg-emerald-200 disabled:opacity-50 cursor-pointer"
-                >
-                  Confirm arrival
-                </button>
+                <div className="mt-5 space-y-2.5">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void request("checkin")}
+                    className="w-full min-h-[48px] rounded-xl bg-emerald-300 px-4 py-3 font-semibold text-slate-950 hover:bg-emerald-200 disabled:opacity-50 cursor-pointer"
+                  >
+                    Confirm arrival
+                  </button>
+                </div>
               )}
 
               {person.checkedInAt && (
@@ -581,7 +604,7 @@ export default function AttendanceDesk({
       {duplicateAlert && (
         <div
           role="alert"
-          className="flex items-center gap-3 rounded-xl border border-amber-400/40 bg-amber-400/15 p-4 text-sm font-medium text-amber-100"
+          className="order-first lg:order-2 flex items-center gap-3 rounded-xl border border-amber-400/40 bg-amber-400/15 p-4 text-sm font-medium text-amber-100"
         >
           <AlertTriangle size={18} className="shrink-0 text-amber-300" />
           <span>{duplicateAlert}</span>
@@ -590,7 +613,7 @@ export default function AttendanceDesk({
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-rose-300/25 bg-rose-300/10 p-4 text-sm text-rose-200"
+          className="order-first lg:order-2 rounded-xl border border-rose-300/25 bg-rose-300/10 p-4 text-sm text-rose-200"
         >
           {error}
         </p>
@@ -598,14 +621,14 @@ export default function AttendanceDesk({
       {notice && (
         <p
           role="status"
-          className="rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-4 text-sm text-emerald-200"
+          className="order-first lg:order-2 rounded-xl border border-emerald-300/20 bg-emerald-300/10 p-4 text-sm text-emerald-200"
         >
           {notice}
         </p>
       )}
 
       {/* Searchable, Tap-to-Preview Attendance Roster */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
+      <div className="order-3 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div>
             <h3 className="font-semibold">Attendance list ({shown.length})</h3>

@@ -5,12 +5,14 @@ import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
+  ArrowLeft,
   ArrowUpDown,
   BarChart3,
   Building2,
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   Copy,
@@ -20,6 +22,7 @@ import {
   FileSpreadsheet,
   Filter,
   Images,
+  LayoutGrid,
   Phone,
   QrCode,
   RefreshCw,
@@ -109,9 +112,9 @@ const VALID_TABS = [
 ];
 
 const selectClass =
-  "w-full rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 outline-none transition focus:border-cyan-400/70";
+  "w-full min-h-[44px] rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-base sm:text-sm text-slate-100 outline-none transition focus:border-cyan-400/70";
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/70";
+  "w-full min-h-[44px] rounded-xl border border-white/10 bg-[#0b1322] px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-400/70";
 
 async function action(body: unknown) {
   const response = await fetch("/api/organiser", {
@@ -142,6 +145,8 @@ export default function OrganiserDashboard() {
 
   // Navigation & Global Search
   const [tab, setTabState] = useState("overview");
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -178,8 +183,13 @@ export default function OrganiserDashboard() {
 
   const setTab = useCallback((value: string) => {
     setTabState(value);
+    setMobileMoreOpen(false);
+    setMobileInspectorOpen(false);
     window.history.pushState(null, "", "#" + value);
     setNotice("");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, []);
 
   useEffect(() => {
@@ -277,6 +287,10 @@ export default function OrganiserDashboard() {
       setChecked(false);
       setDocs({});
       setNotice("");
+      setMobileInspectorOpen(true);
+      if (typeof window !== "undefined" && window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     },
     [registrations]
   );
@@ -538,12 +552,15 @@ export default function OrganiserDashboard() {
   ];
 
   const flatTabs = navGroups.flatMap((g) => g.items);
+  const selectedQueueIdx = selected
+    ? filteredQueue.findIndex((r) => r.id === selected.id)
+    : -1;
 
   return (
-    <div className="min-h-screen bg-[#060a12] text-slate-100 selection:bg-cyan-400/25">
+    <div className="min-h-screen overflow-x-hidden bg-[#060a12] text-slate-100 selection:bg-cyan-400/25">
       {/* Sticky Enterprise Top Command Bar */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070b14]/92 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-3.5">
             <EnigmaBrand compact />
             <div className="hidden sm:flex items-center gap-2 border-l border-white/10 pl-3.5">
@@ -560,16 +577,26 @@ export default function OrganiserDashboard() {
           {/* Global Command Search */}
           {allowed && (
             <div className="relative order-3 w-full sm:order-2 sm:w-72 md:w-96">
-              <Search size={14} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
+              <Search size={15} className="pointer-events-none absolute left-3 top-3 text-slate-500" />
               <input
                 ref={searchInputRef}
                 type="search"
                 aria-label="Quick find student, team or UTR"
                 value={globalQuery}
                 onChange={(e) => setGlobalQuery(e.target.value)}
-                placeholder="Search student, UTR, team or college… (Ctrl+K)"
-                className="w-full rounded-xl border border-white/10 bg-[#0b1322] py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/60"
+                placeholder="Search student, UTR, team or college…"
+                className="w-full min-h-[42px] rounded-xl border border-white/10 bg-[#0b1322] py-2 pl-9 pr-9 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400/60"
               />
+              {globalQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setGlobalQuery("")}
+                  className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              )}
               {globalMatches && (
                 <div className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-80 overflow-y-auto rounded-2xl border border-cyan-300/25 bg-[#0a1220] p-2 shadow-2xl">
                   {!globalMatches.regMatches.length && !globalMatches.stuMatches.length && (
@@ -656,7 +683,7 @@ export default function OrganiserDashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] px-3.5 py-5 pb-28 sm:px-6 sm:py-6 lg:pb-8">
         {error && (
           <div
             role="alert"
@@ -867,10 +894,12 @@ export default function OrganiserDashboard() {
                         accent: "text-violet-300",
                         icon: Users,
                       },
-                    ].map((stat) => (
+                    ].map((stat, idx) => (
                       <div
                         key={stat.label}
-                        className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5"
+                        className={`rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-5 ${
+                          idx === 4 ? "col-span-2 lg:col-span-1" : ""
+                        }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-medium text-slate-400">{stat.label}</span>
@@ -1036,8 +1065,8 @@ export default function OrganiserDashboard() {
               {tab === "queue" && (
                 <section className="space-y-4">
                   {/* Segmented Status Tabs */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-1.5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0b1322] p-1.5 sm:flex-wrap">
                       {(
                         [
                           ["pending", "Awaiting Review", statusCounts.pending],
@@ -1050,8 +1079,11 @@ export default function OrganiserDashboard() {
                         <button
                           key={label}
                           type="button"
-                          onClick={() => setFilter(val)}
-                          className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                          onClick={() => {
+                            setFilter(val);
+                            setMobileInspectorOpen(false);
+                          }}
+                          className={`inline-flex shrink-0 min-h-[38px] items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                             filter === val
                               ? "bg-cyan-300 text-slate-950 font-semibold"
                               : "text-slate-400 hover:text-white"
@@ -1066,7 +1098,7 @@ export default function OrganiserDashboard() {
                     <button
                       type="button"
                       onClick={() => downloadRegistrationsCsv(filteredQueue, true)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0b1322] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 cursor-pointer"
+                      className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0b1322] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 cursor-pointer"
                     >
                       <Download size={14} />
                       <span>Export Filtered ({filteredQueue.length})</span>
@@ -1155,11 +1187,13 @@ export default function OrganiserDashboard() {
                     </div>
                   )}
 
-                  {/* Split Queue + Inspector */}
+                  {/* Split Queue + Inspector (Mobile Master-Detail Switch) */}
                   <div className="grid gap-5 lg:grid-cols-[0.88fr_1.12fr]">
                     <section
                       aria-label="Registration queue"
-                      className="max-h-[760px] space-y-2 overflow-y-auto pr-1"
+                      className={`${
+                        mobileInspectorOpen && selected ? "hidden lg:block" : "block"
+                      } max-h-[70vh] lg:max-h-[760px] space-y-2 overflow-y-auto pr-1`}
                     >
                       {filteredQueue.length === 0 && (
                         <div className="rounded-2xl border border-dashed border-white/10 p-10 text-center text-xs text-slate-400">
@@ -1210,7 +1244,56 @@ export default function OrganiserDashboard() {
                       })}
                     </section>
 
-                    <section className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
+                    <section
+                      className={`${
+                        mobileInspectorOpen && selected ? "block" : "hidden lg:block"
+                      } rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 sm:p-6`}
+                    >
+                      {mobileInspectorOpen && selected && (
+                        <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3 lg:hidden">
+                          <button
+                            type="button"
+                            onClick={() => setMobileInspectorOpen(false)}
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-cyan-200 cursor-pointer"
+                          >
+                            <ArrowLeft size={14} />
+                            <span>Back to Queue ({filteredQueue.length})</span>
+                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              aria-label="Previous registration"
+                              disabled={selectedQueueIdx <= 0}
+                              onClick={() => {
+                                if (selectedQueueIdx > 0) {
+                                  choose(filteredQueue[selectedQueueIdx - 1].id);
+                                }
+                              }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-slate-200 disabled:opacity-35 cursor-pointer"
+                            >
+                              <ChevronLeft size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label="Next registration"
+                              disabled={
+                                selectedQueueIdx < 0 || selectedQueueIdx >= filteredQueue.length - 1
+                              }
+                              onClick={() => {
+                                if (
+                                  selectedQueueIdx >= 0 &&
+                                  selectedQueueIdx < filteredQueue.length - 1
+                                ) {
+                                  choose(filteredQueue[selectedQueueIdx + 1].id);
+                                }
+                              }}
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] text-slate-200 disabled:opacity-35 cursor-pointer"
+                            >
+                              <ChevronRight size={16} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
                       {!selected ? (
                         <div className="flex h-full min-h-[260px] flex-col items-center justify-center text-center text-slate-500">
                           <Eye size={28} className="mb-3 opacity-50" />
@@ -1514,10 +1597,10 @@ export default function OrganiserDashboard() {
                                   placeholder="Optional approval note, or exact correction needed."
                                 />
                               </label>
-                              <div className="flex flex-wrap gap-3">
+                              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 pt-1">
                                 <button
                                   type="button"
-                                  className="inline-flex items-center gap-2 rounded-full bg-emerald-400 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300 disabled:opacity-40 cursor-pointer"
+                                  className="inline-flex min-h-[46px] w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-emerald-400 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-950 hover:bg-emerald-300 disabled:opacity-40 cursor-pointer"
                                   disabled={busy || !checked}
                                   onClick={() =>
                                     void work(async () => {
@@ -1540,7 +1623,7 @@ export default function OrganiserDashboard() {
                                 <button
                                   type="button"
                                   disabled={busy || note.trim().length < 5}
-                                  className="rounded-full border border-rose-300/35 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-400/10 disabled:opacity-40 cursor-pointer"
+                                  className="min-h-[46px] w-full sm:w-auto rounded-full border border-rose-300/35 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-400/10 disabled:opacity-40 cursor-pointer"
                                   onClick={() =>
                                     void work(async () => {
                                       await action({
@@ -1722,7 +1805,7 @@ export default function OrganiserDashboard() {
                         return (
                           <div
                             key={ev.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#080f1d] p-4"
+                            className="flex flex-col items-stretch justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#080f1d] p-4 sm:flex-row sm:items-center"
                           >
                             <div>
                               <h4 className="font-semibold text-white">{ev.title}</h4>
@@ -1845,7 +1928,7 @@ export default function OrganiserDashboard() {
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-4 gap-2 text-center">
+                          <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
                             <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
                               <strong className="font-mono text-xl text-white">{ev.approved}</strong>
                               <p className="text-[10px] text-slate-400">Confirmed</p>
@@ -2178,7 +2261,7 @@ export default function OrganiserDashboard() {
                   </label>
                   <button
                     type="button"
-                    className={flowButton}
+                    className={flowButton + " w-full sm:w-auto min-h-[48px]"}
                     disabled={busy || !settingsDirty}
                     onClick={() =>
                       void work(async () => {
@@ -2293,6 +2376,125 @@ export default function OrganiserDashboard() {
           Private ENIGMA 2.0 Operations Console · All timestamps in India Standard Time (IST)
         </footer>
       </main>
+
+      {/* Mobile Fixed Bottom Command Bar & Slide-Up Drawer */}
+      {!loading && allowed && (
+        <>
+          {mobileMoreOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="All terminal sections"
+              onClick={() => setMobileMoreOpen(false)}
+              className="fixed inset-0 z-40 flex items-end bg-black/75 backdrop-blur-sm lg:hidden"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full rounded-t-3xl border-t border-white/15 bg-[#09101f] p-5 pb-24 space-y-4 shadow-2xl max-h-[78dvh] overflow-y-auto"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
+                      Ops Console
+                    </p>
+                    <p className="text-sm font-semibold text-white">All Sections &amp; Tools</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close menu"
+                    onClick={() => setMobileMoreOpen(false)}
+                    className="rounded-full border border-white/15 p-2 text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {flatTabs.map((item) => {
+                    const active = tab === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => setTab(item.key)}
+                        className={`flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-xs font-medium cursor-pointer ${
+                          active
+                            ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-200"
+                            : "border-white/[0.08] bg-[#0d1629] text-slate-300"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <item.icon size={15} className="shrink-0 text-cyan-300" />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {item.badge && (
+                          <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">
+                            {item.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <nav
+            aria-label="Mobile quick actions"
+            className="fixed bottom-0 inset-x-0 z-40 border-t border-white/12 bg-[#070b14]/96 backdrop-blur-xl lg:hidden pb-[env(safe-area-inset-bottom)]"
+          >
+            <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
+              {(
+                [
+                  { key: "overview", label: "Overview", icon: BarChart3, badge: null },
+                  {
+                    key: "queue",
+                    label: "Reviews",
+                    icon: CreditCard,
+                    badge: statusCounts.pending > 0 ? statusCounts.pending : null,
+                  },
+                  { key: "attendance", label: "Scan QR", icon: QrCode, badge: null },
+                ] as const
+              ).map((item) => {
+                const active = tab === item.key && !mobileMoreOpen;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setTab(item.key)}
+                    className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition cursor-pointer ${
+                      active ? "bg-cyan-400/15 text-cyan-200" : "text-slate-400"
+                    }`}
+                  >
+                    <item.icon size={18} className={active ? "text-cyan-300" : ""} />
+                    <span>{item.label}</span>
+                    {item.badge !== null && (
+                      <span className="absolute right-3 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.2 font-mono text-[9px] font-bold text-slate-950">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-expanded={mobileMoreOpen}
+                onClick={() => setMobileMoreOpen((v) => !v)}
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition cursor-pointer ${
+                  mobileMoreOpen ||
+                  ["events", "students", "exports", "settings", "activity"].includes(tab)
+                    ? "bg-cyan-400/15 text-cyan-200"
+                    : "text-slate-400"
+                }`}
+              >
+                <LayoutGrid size={18} />
+                <span>All Tools</span>
+              </button>
+            </div>
+          </nav>
+        </>
+      )}
 
       {/* Document Fullscreen Zoom Lightbox */}
       {zoomDoc && (

@@ -5,7 +5,7 @@ import EnigmaBrand from "./EnigmaBrand";
 import { X } from "lucide-react";
 
 export const flowField =
-  "w-full rounded-xl border border-white/15 bg-[#0c1628]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15";
+  "w-full min-h-[44px] rounded-xl border border-white/15 bg-[#0c1628]/90 px-4 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 outline-none transition focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15";
 
 export const flowButton =
   "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-amber-200 px-6 py-3 font-[family-name:var(--font-orbitron)] text-xs font-black uppercase tracking-wider text-[#050811] shadow-[0_0_24px_rgba(34,211,238,0.28)] hover:brightness-105 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer";
