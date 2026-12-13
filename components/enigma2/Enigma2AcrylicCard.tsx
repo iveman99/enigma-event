@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { 
   Users, 
@@ -35,7 +35,6 @@ export default function Enigma2AcrylicCard({
   idx,
 }: Enigma2AcrylicCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Natural 3D tilt perspective matching reference photo:
   // Shows LEFT face (connected to wall mount) and BOTTOM face, while keeping the FRONT face clearly facing the viewer!
@@ -65,11 +64,9 @@ export default function Enigma2AcrylicCard({
   const handleMouseLeave = () => {
     mouseX.set(0);
     mouseY.set(0);
-    setIsHovered(false);
   };
 
   const handleMouseEnter = () => {
-    setIsHovered(true);
     cyberAudio.playHover();
   };
 

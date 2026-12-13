@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { User, Volume2, VolumeX, Menu, X, ArrowUpRight, LogOut, Ticket, ShieldCheck } from "lucide-react";
+import { User, Menu, X, LogOut, Ticket, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import { useAuth } from "@/lib/authContext";
 import { SPONSORS } from "@/lib/partners";
@@ -10,14 +10,10 @@ import { cyberAudio } from "@/lib/audio";
 import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 
 interface Enigma2NavbarProps {
-  onOpenAuth: () => void;
-  onOpenPasses: () => void;
   onOpenRegister: () => void;
 }
 
 export default function Enigma2Navbar({
-  onOpenAuth,
-  onOpenPasses,
   onOpenRegister,
 }: Enigma2NavbarProps) {
   const { user, signOut, myRegistrations, openProfile, terminalAccess } = useAuth();

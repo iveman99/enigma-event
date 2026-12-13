@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { Linkedin } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
 

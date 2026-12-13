@@ -9,7 +9,6 @@ import {
   X, 
   ChevronLeft, 
   ChevronRight,
-  Sparkles,
   Maximize2,
   Film,
   Camera,

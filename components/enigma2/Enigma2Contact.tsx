@@ -4,11 +4,9 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
-  MapPin, 
   Navigation, 
   ExternalLink, 
   Building, 
-  Compass, 
   ChevronLeft, 
   ChevronRight,
   Camera

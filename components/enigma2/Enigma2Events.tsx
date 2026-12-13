@@ -4,22 +4,9 @@ import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { 
-  Code, 
-  Binary, 
-  Compass, 
-  Gamepad2, 
-  Users, 
-  Clock, 
-  MapPin, 
-  ChevronRight, 
   CheckCircle2, 
   Phone, 
-  Sparkles, 
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-  Flame,
-  Award
+  ArrowRight
 } from "lucide-react";
 import { ENIGMA2_EVENTS, Enigma2Event } from "@/lib/enigma2Data";
 import { eventPath } from "@/lib/registration";
@@ -39,17 +26,6 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [activeEventModal, setActiveEventModal] = useState<Enigma2Event | null>(null);
 
-  const handleSelectTrack = (trackId: string) => {
-    const el = document.getElementById(`event-card-${trackId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-cyan-400", "scale-[1.02]");
-      setTimeout(() => {
-        el.classList.remove("ring-2", "ring-cyan-400", "scale-[1.02]");
-      }, 1400);
-    }
-  };
-
   // Parallax scroll for the Futuristic Competition Arena Background
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -66,82 +42,6 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
     if (selectedCategory === "All") return true;
     return e.category === selectedCategory;
   });
-
-  // Track-specific themes, colors, and iconography
-  const eventThemes: Record<
-    string,
-    {
-      icon: React.ComponentType<{ className?: string; size?: number }>;
-      accentName: string;
-      glowColor: string;
-      cardBorder: string;
-      iconBg: string;
-      iconColor: string;
-      tagBg: string;
-      tagText: string;
-      tagBorder: string;
-      exploreBtn: string;
-      registerBtn: string;
-      hoverGlow: string;
-    }
-  > = {
-    "compile-vibes": {
-      icon: Code,
-      accentName: "Electric Cyan",
-      glowColor: "from-cyan-500/20 via-cyan-500/5 to-transparent",
-      cardBorder: "border-cyan-500/25 hover:border-cyan-400/60",
-      iconBg: "bg-cyan-500/10 border-cyan-500/30 text-cyan-400",
-      iconColor: "text-cyan-400",
-      tagBg: "bg-cyan-950/60",
-      tagText: "text-cyan-300",
-      tagBorder: "border-cyan-500/30",
-      exploreBtn: "text-cyan-300 hover:text-white border-cyan-500/30 hover:border-cyan-400 bg-cyan-950/30 hover:bg-cyan-900/40",
-      registerBtn: "bg-gradient-to-r from-cyan-500 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-black shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(6,182,212,0.6)]",
-      hoverGlow: "group-hover:shadow-[0_0_40px_rgba(6,182,212,0.18)]",
-    },
-    "blind-dates": {
-      icon: Binary,
-      accentName: "Neon Magenta",
-      glowColor: "from-fuchsia-500/20 via-fuchsia-500/5 to-transparent",
-      cardBorder: "border-fuchsia-500/25 hover:border-fuchsia-400/60",
-      iconBg: "bg-fuchsia-500/10 border-fuchsia-500/30 text-fuchsia-400",
-      iconColor: "text-fuchsia-400",
-      tagBg: "bg-fuchsia-950/60",
-      tagText: "text-fuchsia-300",
-      tagBorder: "border-fuchsia-500/30",
-      exploreBtn: "text-fuchsia-300 hover:text-white border-fuchsia-500/30 hover:border-fuchsia-400 bg-fuchsia-950/30 hover:bg-fuchsia-900/40",
-      registerBtn: "bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white shadow-[0_0_20px_rgba(217,70,239,0.35)] hover:shadow-[0_0_30px_rgba(217,70,239,0.6)]",
-      hoverGlow: "group-hover:shadow-[0_0_40px_rgba(217,70,239,0.18)]",
-    },
-    "decode-hunt": {
-      icon: Compass,
-      accentName: "Cyber Violet",
-      glowColor: "from-purple-500/20 via-purple-500/5 to-transparent",
-      cardBorder: "border-purple-500/25 hover:border-purple-400/60",
-      iconBg: "bg-purple-500/10 border-purple-500/30 text-purple-400",
-      iconColor: "text-purple-400",
-      tagBg: "bg-purple-950/60",
-      tagText: "text-purple-300",
-      tagBorder: "border-purple-500/30",
-      exploreBtn: "text-purple-300 hover:text-white border-purple-500/30 hover:border-purple-400 bg-purple-950/30 hover:bg-purple-900/40",
-      registerBtn: "bg-gradient-to-r from-purple-500 to-violet-400 hover:from-purple-400 hover:to-violet-300 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] hover:shadow-[0_0_30px_rgba(168,85,247,0.6)]",
-      hoverGlow: "group-hover:shadow-[0_0_40px_rgba(168,85,247,0.18)]",
-    },
-    "fifa-addicts": {
-      icon: Gamepad2,
-      accentName: "Neon Emerald",
-      glowColor: "from-emerald-500/20 via-emerald-500/5 to-transparent",
-      cardBorder: "border-emerald-500/25 hover:border-emerald-400/60",
-      iconBg: "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
-      iconColor: "text-emerald-400",
-      tagBg: "bg-emerald-950/60",
-      tagText: "text-emerald-300",
-      tagBorder: "border-emerald-500/30",
-      exploreBtn: "text-emerald-300 hover:text-white border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/30 hover:bg-emerald-900/40",
-      registerBtn: "bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)]",
-      hoverGlow: "group-hover:shadow-[0_0_40px_rgba(16,185,129,0.18)]",
-    },
-  };
 
   return (
     <section

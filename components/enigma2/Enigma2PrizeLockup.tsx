@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
@@ -8,7 +8,6 @@ import { cyberAudio } from "@/lib/audio";
 interface Enigma2PrizeLockupProps {
   eventDate?: string;
   targetAmount?: number;
-  tagline?: string;
   formatSubtitle?: string;
   onRegister?: () => void;
   className?: string;
@@ -17,18 +16,15 @@ interface Enigma2PrizeLockupProps {
 export default function Enigma2PrizeLockup({
   eventDate = "16 JAN 2027",
   targetAmount = 25000,
-  tagline = "THE FUTURE IS YOURS TO CRACK.",
   formatSubtitle = "ONE DAY. MULTIPLE CHALLENGES.",
   onRegister,
   className = "",
 }: Enigma2PrizeLockupProps) {
   const [displayNumber, setDisplayNumber] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
   const [isFlashing, setIsFlashing] = useState(false);
 
   // Car-launch odometer count-up animation over 2.6 seconds
-  const runLaunchAnimation = () => {
-    setIsComplete(false);
+  const runLaunchAnimation = useCallback(() => {
     setIsFlashing(false);
     const duration = 2600; // 2.6s dramatic reveal
     const startTime = performance.now();
@@ -47,21 +43,20 @@ export default function Enigma2PrizeLockup({
         requestAnimationFrame(animate);
       } else {
         setDisplayNumber(targetAmount);
-        setIsComplete(true);
         setIsFlashing(true);
         setTimeout(() => setIsFlashing(false), 600);
       }
     };
 
     requestAnimationFrame(animate);
-  };
+  }, [targetAmount]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       runLaunchAnimation();
     }, 400);
     return () => clearTimeout(timer);
-  }, [targetAmount]);
+  }, [runLaunchAnimation]);
 
   const handleRegister = () => {
     cyberAudio.playClick();

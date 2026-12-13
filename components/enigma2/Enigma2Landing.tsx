@@ -87,10 +87,6 @@ function Enigma2Content() {
     cyberAudio.playClick();
   };
 
-  const handleOpenPasses = () => {
-    router.push("/passes");
-  };
-
   return (
     <div className="min-h-screen bg-[#07080b] text-gray-100 selection:bg-amber-500/30 selection:text-white relative">
       {/* Scroll Progress Bar + Scroll Indicator */}
@@ -104,16 +100,12 @@ function Enigma2Content() {
 
       {/* Top Navigation */}
       <Enigma2Navbar
-        onOpenAuth={handleOpenAuth}
-        onOpenPasses={handleOpenPasses}
         onOpenRegister={() => handleOpenRegister()}
       />
 
       <main className="relative">
         <Enigma2Hero
           onOpenRegister={() => handleOpenRegister()}
-          onOpenAuth={handleOpenAuth}
-          onOpenPasses={handleOpenPasses}
         />
         <Enigma2About />
         <Enigma2Events onSelectEventForRegister={(eventId) => handleOpenRegister(eventId)} />

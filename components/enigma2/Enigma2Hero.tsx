@@ -2,21 +2,16 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Calendar, Trophy } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
 import Image from "next/image";
 import Enigma2PrizeLockup from "@/components/enigma2/Enigma2PrizeLockup";
 
 interface Enigma2HeroProps {
   onOpenRegister?: () => void;
-  onOpenAuth?: () => void;
-  onOpenPasses?: () => void;
 }
 
 export default function Enigma2Hero({
   onOpenRegister,
-  onOpenAuth,
-  onOpenPasses
 }: Enigma2HeroProps) {
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -128,7 +123,6 @@ export default function Enigma2Hero({
           <Enigma2PrizeLockup
             eventDate="16 JAN 2027"
             targetAmount={25000}
-            tagline="THE FUTURE IS YOURS TO CRACK."
             formatSubtitle="ONE DAY. MULTIPLE CHALLENGES."
             onRegister={onOpenRegister}
           />

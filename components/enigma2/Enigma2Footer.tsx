@@ -5,7 +5,6 @@ import AskEnigmaAI from "./AskEnigmaAI";
 import Link from "next/link";
 import Image from "next/image";
 import { 
-  Terminal, 
   Instagram, 
   MapPin, 
   Navigation,
