@@ -47,7 +47,10 @@ function Entry({ eventId, title }: { eventId: string; title: string }) {
   }, [user, eventId, showAuthModal, onboardingStep, setShowAuthModal]);
 
   const existing = myRegistrations.find(
-    (entry) => entry.event_id === eventId && entry.status !== "rejected"
+    (entry) =>
+      entry.event_id === eventId &&
+      entry.status !== "rejected" &&
+      entry.status !== "archived"
   );
 
   const begin = () => {

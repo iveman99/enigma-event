@@ -190,3 +190,46 @@ export function computeDuplicateUtrSet(registrations: EventRegistration[]): Set<
       .map(([ref]) => ref)
   );
 }
+
+/**
+ * Flags active registrations whose leader or teammate email appears in >1 active entry for the SAME event.
+ */
+export function computeTeammateClashMap(
+  registrations: EventRegistration[]
+): Map<string, string[]> {
+  const byEventAndEmail = new Map<string, Set<string>>();
+  for (const r of registrations) {
+    if (r.status === "archived" || r.status === "rejected") continue;
+    const emails = [r.participant?.email, ...(r.members || []).map((m) => m.email)]
+      .map((e) => (e || "").trim().toLowerCase())
+      .filter(Boolean);
+    for (const email of new Set(emails)) {
+      const key = `${r.event_id}::${email}`;
+      let ids = byEventAndEmail.get(key);
+      if (!ids) {
+        ids = new Set<string>();
+        byEventAndEmail.set(key, ids);
+      }
+      ids.add(r.id);
+    }
+  }
+
+  const clashes = new Map<string, string[]>();
+  for (const r of registrations) {
+    if (r.status === "archived" || r.status === "rejected") continue;
+    const emails = [r.participant?.email, ...(r.members || []).map((m) => m.email)]
+      .map((e) => (e || "").trim().toLowerCase())
+      .filter(Boolean);
+    const hits: string[] = [];
+    for (const email of new Set(emails)) {
+      const ids = byEventAndEmail.get(`${r.event_id}::${email}`);
+      if (ids && ids.size > 1) {
+        hits.push(email);
+      }
+    }
+    if (hits.length > 0) {
+      clashes.set(r.id, hits);
+    }
+  }
+  return clashes;
+}

@@ -1,17 +1,32 @@
 import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
+import { AUTHORISED_ORGANISER_EMAILS } from "@/lib/organisers";
 import { eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
+
+const memberEditSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    email: z.email().max(254).transform((v) => v.toLowerCase()),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\+[1-9][0-9]{7,14}$/, "Enter a phone number with country code, such as +919876543210."),
+    college: z.string().trim().min(2).max(200),
+  })
+  .strict();
 
 const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("review"), id: z.uuid(), version: z.number().int().positive(), decision: z.enum(["approved", "rejected"]), note: z.string().trim().max(1000) }).strict(),
   z.object({ action: z.literal("document"), id: z.uuid(), kind: z.enum(["id", "receipt"]) }).strict(),
   z.object({ action: z.literal("settings"), enabled: z.boolean(), payee: z.string().trim().max(120), upiId: z.string().trim().max(150), qrPath: z.string().max(200), events: z.array(z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"])).max(4) }).strict(),
   z.object({ action: z.literal("manage"), id: z.uuid(), version: z.number().int().positive(), operation: z.enum(["edit", "archive"]), teamName: z.string().trim().max(80), note: z.string().trim().min(5).max(1000) }).strict(),
+  z.object({ action: z.literal("updateMembers"), id: z.uuid(), version: z.number().int().positive(), teamName: z.string().trim().max(80), members: z.array(memberEditSchema).max(3), note: z.string().trim().min(5).max(1000) }).strict(),
+  z.object({ action: z.literal("eventCheckin"), eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]), email: z.email().max(254).transform((v) => v.toLowerCase()), present: z.boolean() }).strict(),
 ]);
 export async function GET() {
   return authRoute(async () => {
-    const { service } = await requireOrganiser();
+    const { user, service } = await requireOrganiser();
     const { data, error } = await service.from("event_registrations").select("*").order("created_at", { ascending: false }).limit(2000);
     const { data: activity, error: activityError } = await service.from("registration_audit").select("id,registration_id,actor_id,action,note,details,created_at").order("created_at", { ascending: false }).limit(250);
     if (error || activityError) throw new AuthHttpError(503, "The review queue couldn't be loaded.");
@@ -20,16 +35,67 @@ export async function GET() {
     const names = new Map((actors || []).map(a => [a.id, `${a.first_name} ${a.last_name}`.trim()]));
     const { data: profiles, error: profilesError } = await service.from("profiles").select("id,first_name,last_name,phone,college,course,year,created_at,updated_at").order("created_at", { ascending: false }).limit(2000);
     if (profilesError) throw new AuthHttpError(503, "The student directory couldn't be loaded.");
-    const students = [];
+    const students: Array<{
+      id: string;
+      email: string;
+      emailVerified: boolean;
+      lastSignIn: string | null;
+      createdAt: string;
+    }> = [];
     for (let page = 1; page <= 10; page++) {
       const { data: users, error: usersError } = await service.auth.admin.listUsers({ page, perPage: 200 });
       if (usersError) throw new AuthHttpError(503, "The sign-in directory couldn't be loaded.");
       students.push(...users.users.map(u => ({ id: u.id, email: u.email || "", emailVerified: !!u.email_confirmed_at, lastSignIn: u.last_sign_in_at || null, createdAt: u.created_at })));
       if (users.users.length < 200) break;
     }
+    const { data: organiserRows } = await service.from("organisers").select("user_id").limit(50);
+    const { data: eventCheckinsData, error: eventCheckinsError } = await service.from("event_checkins").select("event_id,email,checked_in_at,checked_in_by").limit(2000);
+    const eventCheckins = eventCheckinsError ? [] : eventCheckinsData || [];
+    const organiserIds = new Set((organiserRows || []).map((o: { user_id: string }) => o.user_id));
     const profileById = new Map((profiles || []).map(p => [p.id, p]));
-    const registrations = (data || []).map(r => ({ ...r, event_title: eventTitle(r.event_id, r.event_title) }));
-    return authJson({ success: true, registrations, activity: (activity || []).map(a => ({ ...a, actor_name: names.get(a.actor_id) || "Account" })), settings: await paymentSettings(), students: students.map(s => ({ ...s, profile: profileById.get(s.id) || null })) });
+    const studentById = new Map(students.map(s => [s.id, s]));
+    const formatActor = (actorId: string) => {
+      const p = profileById.get(actorId);
+      const fromProfile = p ? `${p.first_name} ${p.last_name}`.trim() : "";
+      if (fromProfile) return fromProfile;
+      const fromNames = names.get(actorId);
+      if (fromNames) return fromNames;
+      const fromAuth = studentById.get(actorId)?.email;
+      return fromAuth ? fromAuth.split("@")[0] : "Organiser";
+    };
+    const organiserRoster = AUTHORISED_ORGANISER_EMAILS.map((email) => {
+      const match = students.find((s) => s.email.toLowerCase() === email);
+      const profile = match ? profileById.get(match.id) : null;
+      const profileName = profile ? `${profile.first_name} ${profile.last_name}`.trim() : "";
+      return {
+        email,
+        accountCreated: Boolean(match),
+        emailVerified: Boolean(match?.emailVerified),
+        inOrganisersTable: Boolean(match && organiserIds.has(match.id)),
+        lastSignIn: match?.lastSignIn || null,
+        displayName: profileName || null,
+      };
+    });
+    const currentOrganiser = {
+      id: user.id,
+      email: (user.email || "").toLowerCase(),
+      name: formatActor(user.id),
+    };
+    const registrations = (data || []).map(r => ({
+      ...r,
+      event_title: eventTitle(r.event_id, r.event_title),
+      reviewer_name: r.reviewed_by ? formatActor(r.reviewed_by) : null,
+    }));
+    return authJson({
+      success: true,
+      currentOrganiser,
+      organiserRoster,
+      eventCheckins,
+      registrations,
+      activity: (activity || []).map(a => ({ ...a, actor_name: formatActor(a.actor_id) })),
+      settings: await paymentSettings(),
+      students: students.map(s => ({ ...s, profile: profileById.get(s.id) || null })),
+    });
   });
 }
 export async function POST(request: Request) {
@@ -58,6 +124,36 @@ export async function POST(request: Request) {
         if (error.message.includes("REVIEW_CONFLICT")) throw new AuthHttpError(409, "This entry changed. Refresh before trying again.");
         if (error.message.includes("INVALID_MANAGEMENT")) throw new AuthHttpError(400, "Check the team name and provide a reason.");
         throw new AuthHttpError(503, "The change couldn't be saved.");
+      }
+      return authJson({ success: true });
+    }
+    if (input.action === "updateMembers") {
+      const { error } = await service.rpc("update_registration_members", {
+        p_actor: user.id,
+        p_id: input.id,
+        p_version: input.version,
+        p_team: input.teamName,
+        p_members: input.members,
+        p_note: input.note,
+      });
+      if (error) {
+        if (error.message.includes("SELF_REVIEW")) throw new AuthHttpError(403, "Another organiser must manage your own entry.");
+        if (error.message.includes("REVIEW_CONFLICT")) throw new AuthHttpError(409, "This entry changed or was archived. Refresh before trying again.");
+        if (error.message.includes("INVALID_MANAGEMENT")) throw new AuthHttpError(400, "Check the team name, member count, and provide a reason (5+ characters).");
+        throw new AuthHttpError(503, "Teammate details couldn't be saved.");
+      }
+      return authJson({ success: true });
+    }
+    if (input.action === "eventCheckin") {
+      const { error } = await service.rpc("toggle_event_room_checkin", {
+        p_actor: user.id,
+        p_event_id: input.eventId,
+        p_email: input.email,
+        p_present: input.present,
+      });
+      if (error) {
+        if (error.message.includes("INVALID_CHECKIN")) throw new AuthHttpError(400, "Invalid room check-in request.");
+        throw new AuthHttpError(503, "Room attendance couldn't be updated. Run the latest DB migration first.");
       }
       return authJson({ success: true });
     }

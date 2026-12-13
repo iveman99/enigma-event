@@ -1,6 +1,6 @@
 "use client";
 import "./registration.css";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -65,8 +65,48 @@ function RegistrationFlow({
 
   const event = COMPETITIONS.find((e) => e.id === eventId) || COMPETITIONS[0];
   const existing = myRegistrations.find((r) => r.event_id === eventId);
+  const prefilledIdRef = useRef<string | null>(null);
   const ready = Boolean(user?.isRegistrationReady);
   const amount = entryFee(members.length + 1);
+
+  const applyPrefillFor = useCallback((entry: typeof existing) => {
+    if (entry && (entry.status === "rejected" || entry.status === "archived")) {
+      setTeamName(entry.team_name || "");
+      setMembers(
+        Array.isArray(entry.members)
+          ? entry.members.map((m) => ({
+              name: m.name || "",
+              email: m.email || "",
+              phone: m.phone || "",
+              college: m.college || "",
+            }))
+          : []
+      );
+      setReceipt(entry.status === "rejected" ? entry.receipt_path || "" : "");
+      setReference(entry.status === "rejected" ? entry.transaction_reference || "" : "");
+      setPaid(false);
+      setConfirmed(false);
+    } else {
+      setMembers([]);
+      setTeamName("");
+      setPaid(false);
+      setReceipt("");
+      setReference("");
+      setConfirmed(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = existing?.id ?? null;
+    if (prefilledIdRef.current === id) return;
+    prefilledIdRef.current = id;
+    if (!existing || (existing.status !== "rejected" && existing.status !== "archived")) {
+      return;
+    }
+    void Promise.resolve().then(() => {
+      applyPrefillFor(existing);
+    });
+  }, [existing, applyPrefillFor]);
 
   const loadSettings = async () => {
     setError("");
@@ -100,12 +140,9 @@ function RegistrationFlow({
 
   const selectCompetition = (nextId: string) => {
     setEventId(nextId);
-    setMembers([]);
-    setTeamName("");
-    setPaid(false);
-    setReceipt("");
-    setReference("");
-    setConfirmed(false);
+    const nextExisting = myRegistrations.find((r) => r.event_id === nextId);
+    prefilledIdRef.current = nextExisting?.id ?? null;
+    applyPrefillFor(nextExisting);
     setError("");
   };
 
@@ -308,7 +345,7 @@ function RegistrationFlow({
                   </div>
                 </div>
 
-                {existing && existing.status !== "rejected" ? (
+                {existing && existing.status !== "rejected" && existing.status !== "archived" ? (
                   <p className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
                     This event is already submitted. Check <strong>My Account</strong> for its latest status.
                   </p>
@@ -316,8 +353,15 @@ function RegistrationFlow({
                   <>
                     {existing?.status === "rejected" && (
                       <p className="rounded-2xl border border-rose-300/30 bg-rose-300/10 p-4 text-sm text-rose-100">
-                        <strong>Correction requested:</strong> {existing.review_note}. You may
-                        update and resubmit here without paying again unless requested.
+                        <strong>Correction requested:</strong> {existing.review_note}. Your
+                        previous details are pre-filled below — update what&apos;s needed and resubmit.
+                      </p>
+                    )}
+                    {existing?.status === "archived" && (
+                      <p className="rounded-2xl border border-cyan-300/30 bg-cyan-300/10 p-4 text-sm text-cyan-100">
+                        Your previous entry was cancelled
+                        {existing.review_note ? ` (${existing.review_note})` : ""}. Your team
+                        details are pre-filled below so you can re-register cleanly.
                       </p>
                     )}
 

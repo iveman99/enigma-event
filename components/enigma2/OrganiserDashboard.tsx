@@ -2,6 +2,7 @@
 import EnigmaBrand from "./EnigmaBrand";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -23,13 +24,19 @@ import {
   Filter,
   Images,
   LayoutGrid,
+  LogOut,
+  Mail,
+  MessageCircle,
   Phone,
+  Plus,
   QrCode,
   RefreshCw,
   Search,
   Settings2,
   ShieldCheck,
   Sparkles,
+  Trash2,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -41,18 +48,22 @@ import {
 } from "@/lib/registration";
 import {
   download60dbCheckedInCsv,
+  downloadAllEventSheetsCombinedCsv,
   downloadDropoffLeadsCsv,
   downloadEventSheetCsv,
+  downloadFinanceLedgerCsv,
   downloadRegistrationsCsv,
   downloadZenvikCertificatesCsv,
   formatIst,
   type EnrichedAttendee,
+  type RoomCheckinRecord,
 } from "@/lib/terminal-exports";
 import {
   computeCollegeBreakdown,
   computeDailySeries,
   computeDuplicateUtrSet,
   computeEventAnalytics,
+  computeTeammateClashMap,
   normalizeCollegeName,
 } from "@/lib/terminal-analytics";
 import { cyberAudio } from "@/lib/audio";
@@ -93,6 +104,39 @@ interface Student {
   } | null;
 }
 
+interface OrganiserRegistration extends EventRegistration {
+  reviewer_name?: string | null;
+}
+
+interface OrganiserRosterItem {
+  email: string;
+  accountCreated: boolean;
+  emailVerified: boolean;
+  inOrganisersTable: boolean;
+  lastSignIn: string | null;
+  displayName: string | null;
+}
+
+interface CurrentOrganiser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+interface MemberDraft {
+  name: string;
+  email: string;
+  phone: string;
+  college: string;
+}
+
+const QUICK_REJECTION_REASONS = [
+  "UTR / transaction reference does not match the payment screenshot.",
+  "Payment screenshot is blurry, cropped, or missing amount/UTR.",
+  "College ID card photo is unclear, unreadable, or incomplete.",
+  "Received UPI amount does not match the team size fee.",
+] as const;
+
 type DuplicateAudit = {
   uniqueApprovedEmails: number;
   totalPasses: number;
@@ -128,18 +172,24 @@ async function action(body: unknown) {
 }
 
 export default function OrganiserDashboard() {
-  const [registrations, setRegistrations] = useState<EventRegistration[]>([]);
+  const router = useRouter();
+  const [registrations, setRegistrations] = useState<OrganiserRegistration[]>([]);
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [attendees, setAttendees] = useState<EnrichedAttendee[]>([]);
   const [passAudit, setPassAudit] = useState<DuplicateAudit | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [settingsDirty, setSettingsDirty] = useState(false);
+  const settingsDirtyRef = useRef(false);
+  const [currentOrganiser, setCurrentOrganiser] = useState<CurrentOrganiser | null>(null);
+  const [organiserRoster, setOrganiserRoster] = useState<OrganiserRosterItem[]>([]);
+  const [eventCheckins, setEventCheckins] = useState<RoomCheckinRecord[]>([]);
 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
@@ -159,14 +209,24 @@ export default function OrganiserDashboard() {
   const [onlyFlaggedUtr, setOnlyFlaggedUtr] = useState(false);
   const [queueSort, setQueueSort] = useState<"newest" | "oldest" | "amount" | "name">("newest");
 
-  // Selected Review State + Dual Document Viewer
+  // Selected Review State + Fast Review + Dual Document Viewer
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  const prevSelectedIdRef = useRef<string | null>(null);
   const [note, setNote] = useState("");
   const [checked, setChecked] = useState(false);
   const [editTeam, setEditTeam] = useState("");
+  const [editMembers, setEditMembers] = useState<MemberDraft[]>([]);
+  const [autoLoadDocs, setAutoLoadDocs] = useState(true);
+  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [docsLoading, setDocsLoading] = useState(false);
   const [docs, setDocs] = useState<{ receipt?: string; id?: string }>({});
   const [zoomDoc, setZoomDoc] = useState<{ url: string; label: string } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // CRM 360 & Room Roster Drawers
+  const [inspectedStudentEmail, setInspectedStudentEmail] = useState<string | null>(null);
+  const [roomEventId, setRoomEventId] = useState<string | null>(null);
 
   // Students Filters
   const [studentSearch, setStudentSearch] = useState("");
@@ -214,6 +274,11 @@ export default function OrganiserDashboard() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const markSettingsDirty = useCallback((dirty: boolean) => {
+    settingsDirtyRef.current = dirty;
+    setSettingsDirty(dirty);
+  }, []);
+
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
@@ -227,9 +292,12 @@ export default function OrganiserDashboard() {
       setRegistrations(d.registrations || []);
       setActivity(d.activity || []);
       setStudents(d.students || []);
-      if (!silent) {
+      if (d.currentOrganiser) setCurrentOrganiser(d.currentOrganiser);
+      if (Array.isArray(d.organiserRoster)) setOrganiserRoster(d.organiserRoster);
+      if (Array.isArray(d.eventCheckins)) setEventCheckins(d.eventCheckins);
+      if (!silent || !settingsDirtyRef.current) {
         setSettings(d.settings);
-        setSettingsDirty(false);
+        markSettingsDirty(false);
       }
       setError("");
       setLastSyncedAt(new Date().toISOString());
@@ -253,13 +321,13 @@ export default function OrganiserDashboard() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, []);
+  }, [markSettingsDirty]);
 
   useEffect(() => {
     void Promise.resolve().then(() => refresh());
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") void refresh(true);
-    }, 30000);
+    }, 90000);
     return () => clearInterval(timer);
   }, [refresh]);
 
@@ -279,29 +347,75 @@ export default function OrganiserDashboard() {
 
   const selected = registrations.find((r) => r.id === selectedId);
 
+  const loadDocsSilent = useCallback(async (regId: string) => {
+    setDocsLoading(true);
+    try {
+      const [receiptRes, idRes] = await Promise.all([
+        action({ action: "document", id: regId, kind: "receipt" }),
+        action({ action: "document", id: regId, kind: "id" }),
+      ]);
+      if (selectedIdRef.current === regId) {
+        setDocs({ receipt: receiptRes.url, id: idRes.url });
+      }
+    } catch {
+      // Keep manual document buttons available on transient error
+    } finally {
+      if (selectedIdRef.current === regId) {
+        setDocsLoading(false);
+      }
+    }
+  }, []);
+
   const choose = useCallback(
     (id: string) => {
+      const target = registrations.find((r) => r.id === id);
+      selectedIdRef.current = id;
+      prevSelectedIdRef.current = id;
       setSelectedId(id);
       setNote("");
-      setEditTeam(registrations.find((r) => r.id === id)?.team_name || "");
+      setEditTeam(target?.team_name || "");
+      setEditMembers(
+        (target?.members || []).map((m) => ({
+          name: m.name || "",
+          email: m.email || "",
+          phone: m.phone || "",
+          college: m.college || "",
+        }))
+      );
       setChecked(false);
       setDocs({});
       setNotice("");
       setMobileInspectorOpen(true);
+      if (autoLoadDocs) {
+        void loadDocsSilent(id);
+      }
       if (typeof window !== "undefined" && window.innerWidth < 1024) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [registrations]
+    [registrations, autoLoadDocs, loadDocsSilent]
   );
 
   useEffect(() => {
+    const nextId = selected?.id ?? null;
+    if (prevSelectedIdRef.current === nextId) return;
+    prevSelectedIdRef.current = nextId;
+    selectedIdRef.current = nextId;
     void Promise.resolve().then(() => {
       setChecked(false);
       setNote("");
       setDocs({});
+      setEditTeam(selected?.team_name || "");
+      setEditMembers(
+        (selected?.members || []).map((m) => ({
+          name: m.name || "",
+          email: m.email || "",
+          phone: m.phone || "",
+          college: m.college || "",
+        }))
+      );
     });
-  }, [selected?.id, selected?.version]);
+  }, [selected]);
 
   const copyValue = async (key: string, val: string) => {
     cyberAudio.playClick();
@@ -316,6 +430,26 @@ export default function OrganiserDashboard() {
 
   // Analytics & Aggregations
   const duplicateUtrSet = useMemo(() => computeDuplicateUtrSet(registrations), [registrations]);
+  const teammateClashMap = useMemo(() => computeTeammateClashMap(registrations), [registrations]);
+  const courseByEmail = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of students) {
+      if (s.profile?.course) {
+        map.set(
+          s.email.toLowerCase(),
+          s.profile.year ? `${s.profile.course} (${s.profile.year})` : s.profile.course
+        );
+      }
+    }
+    return map;
+  }, [students]);
+  const roomCheckinSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const row of eventCheckins) {
+      set.add(`${row.event_id}::${row.email.trim().toLowerCase()}`);
+    }
+    return set;
+  }, [eventCheckins]);
   const dailySeries = useMemo(() => computeDailySeries(registrations, 14), [registrations]);
   const collegeMetrics = useMemo(() => computeCollegeBreakdown(registrations, 7), [registrations]);
   const eventAnalytics = useMemo(
@@ -488,20 +622,46 @@ export default function OrganiserDashboard() {
     if (q.length < 2) return null;
     const regMatches = registrations
       .filter((r) =>
-        `${r.participant.name} ${r.participant.email} ${r.team_name} ${r.transaction_reference} ${r.ticket_code || ""}`
+        `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${r.ticket_code || ""} ${r.members
+          .map((m) => `${m.name} ${m.email} ${m.college}`)
+          .join(" ")}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 6);
+    const stuMatches = students
+      .filter((s) =>
+        `${s.profile?.first_name || ""} ${s.profile?.last_name || ""} ${s.email} ${s.profile?.phone || ""} ${s.profile?.college || ""} ${s.profile?.course || ""}`
           .toLowerCase()
           .includes(q)
       )
       .slice(0, 5);
-    const stuMatches = students
-      .filter((s) =>
-        `${s.profile?.first_name || ""} ${s.profile?.last_name || ""} ${s.email} ${s.profile?.college || ""}`
-          .toLowerCase()
-          .includes(q)
-      )
-      .slice(0, 4);
     return { regMatches, stuMatches };
   }, [globalQuery, registrations, students]);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const toggleRoomCheckin = async (eventId: string, email: string, currentlyPresent: boolean) => {
+    await work(async () => {
+      await action({
+        action: "eventCheckin",
+        eventId,
+        email,
+        present: !currentlyPresent,
+      });
+      await refresh(true);
+      setNotice(!currentlyPresent ? `Marked ${email} present in room.` : `Removed ${email} room check-in.`);
+    });
+  };
 
   const loadBothDocuments = async (regId: string) => {
     await work(async () => {
@@ -640,7 +800,7 @@ export default function OrganiserDashboard() {
                           key={s.id}
                           type="button"
                           onClick={() => {
-                            setStudentSearch(s.email);
+                            setInspectedStudentEmail(s.email.toLowerCase());
                             setTab("students");
                             setGlobalQuery("");
                           }}
@@ -664,6 +824,15 @@ export default function OrganiserDashboard() {
           )}
 
           <div className="order-2 flex items-center gap-2 sm:order-3">
+            {allowed && currentOrganiser && (
+              <span
+                title={currentOrganiser.email}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-200"
+              >
+                <UserCheck size={12} className="text-emerald-300" />
+                <span className="max-w-[140px] truncate">{currentOrganiser.name}</span>
+              </span>
+            )}
             <button
               type="button"
               onClick={() => void refresh()}
@@ -679,6 +848,18 @@ export default function OrganiserDashboard() {
             >
               ← Site
             </Link>
+            {allowed && (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                title="Sign out of Organiser Terminal"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/25 bg-rose-400/10 px-2.5 py-2 text-xs font-medium text-rose-200 hover:bg-rose-400/20 disabled:opacity-40 cursor-pointer"
+              >
+                <LogOut size={13} />
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -1040,13 +1221,16 @@ export default function OrganiserDashboard() {
                         <button
                           type="button"
                           onClick={() =>
-                            COMPETITIONS.forEach((ev) =>
-                              downloadEventSheetCsv(ev.id, registrations, attendees, false)
+                            downloadAllEventSheetsCombinedCsv(
+                              registrations,
+                              attendees,
+                              false,
+                              { courseByEmail, roomCheckins: eventCheckins }
                             )
                           }
                           className="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/5 cursor-pointer"
                         >
-                          All 4 Event Sheets
+                          Combined Master Sheet
                         </button>
                         <button
                           type="button"
@@ -1095,14 +1279,42 @@ export default function OrganiserDashboard() {
                       ))}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => downloadRegistrationsCsv(filteredQueue, true)}
-                      className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0b1322] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 cursor-pointer"
-                    >
-                      <Download size={14} />
-                      <span>Export Filtered ({filteredQueue.length})</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setAutoLoadDocs((v) => !v)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                          autoLoadDocs
+                            ? "border-cyan-300/40 bg-cyan-300/15 text-cyan-200"
+                            : "border-white/10 bg-[#0b1322] text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        <Images size={13} />
+                        <span>Auto-load Proof: {autoLoadDocs ? "ON" : "OFF"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAutoAdvance((v) => !v)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                          autoAdvance
+                            ? "border-emerald-300/40 bg-emerald-300/15 text-emerald-200"
+                            : "border-white/10 bg-[#0b1322] text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        <Sparkles size={13} />
+                        <span>Auto-next: {autoAdvance ? "ON" : "OFF"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          downloadRegistrationsCsv(filteredQueue, true, courseByEmail)
+                        }
+                        className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0b1322] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/40 cursor-pointer"
+                      >
+                        <Download size={14} />
+                        <span>Export Filtered ({filteredQueue.length})</span>
+                      </button>
+                    </div>
                   </div>
 
                   {/* Multi-Dimensional Power Filter Bar */}
@@ -1187,6 +1399,15 @@ export default function OrganiserDashboard() {
                     </div>
                   )}
 
+                  {teammateClashMap.size > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-2.5 text-xs text-rose-100">
+                      <AlertTriangle size={14} className="text-rose-300 shrink-0" />
+                      <span>
+                        {teammateClashMap.size} active registration(s) share a participant email within the same competition. Review flagged cards carefully.
+                      </span>
+                    </div>
+                  )}
+
                   {/* Split Queue + Inspector (Mobile Master-Detail Switch) */}
                   <div className="grid gap-5 lg:grid-cols-[0.88fr_1.12fr]">
                     <section
@@ -1204,6 +1425,7 @@ export default function OrganiserDashboard() {
                         const isDupUtr = duplicateUtrSet.has(
                           r.transaction_reference.trim().toUpperCase()
                         );
+                        const hasClash = teammateClashMap.has(r.id);
                         const isSelected = selectedId === r.id;
                         return (
                           <button
@@ -1232,12 +1454,20 @@ export default function OrganiserDashboard() {
                             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                               <span>
                                 {statusLabel[r.status]} · {formatIst(r.created_at)}
+                                {r.reviewer_name ? ` · by ${r.reviewer_name}` : ""}
                               </span>
-                              {isDupUtr && (
-                                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
-                                  DUP UTR
-                                </span>
-                              )}
+                              <span className="flex items-center gap-1">
+                                {hasClash && (
+                                  <span className="rounded bg-rose-400/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-200">
+                                    TEAM CLASH
+                                  </span>
+                                )}
+                                {isDupUtr && (
+                                  <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                                    DUP UTR
+                                  </span>
+                                )}
+                              </span>
                             </div>
                           </button>
                         );
@@ -1318,16 +1548,45 @@ export default function OrganiserDashboard() {
                                 · Submitted {formatIst(selected.created_at)}
                               </p>
                             </div>
-                            {selected.participant.phone && (
-                              <a
-                                href={`tel:${selected.participant.phone}`}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-cyan-200 hover:bg-white/[0.08]"
-                              >
-                                <Phone size={13} />
-                                Call Leader
-                              </a>
-                            )}
+                            <div className="flex flex-wrap items-center gap-2">
+                              {selected.participant.phone && (
+                                <>
+                                  <a
+                                    href={`tel:${selected.participant.phone}`}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-medium text-cyan-200 hover:bg-white/[0.08]"
+                                  >
+                                    <Phone size={13} />
+                                    Call
+                                  </a>
+                                  <a
+                                    href={`https://wa.me/${selected.participant.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+                                      `Hi ${selected.participant.name}, regarding your ENIGMA 2.0 (${selected.event_title}) registration:`
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs font-medium text-emerald-200 hover:bg-emerald-400/20"
+                                  >
+                                    <MessageCircle size={13} />
+                                    WhatsApp
+                                  </a>
+                                </>
+                              )}
+                            </div>
                           </div>
+
+                          {teammateClashMap.get(selected.id) && (
+                            <div
+                              role="alert"
+                              className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-400/15 p-3.5 text-xs text-rose-100"
+                            >
+                              <AlertTriangle size={16} className="mt-0.5 shrink-0 text-rose-300" />
+                              <span>
+                                Same-event teammate clash detected:{" "}
+                                <strong>{teammateClashMap.get(selected.id)!.join(", ")}</strong>{" "}
+                                appears in another active entry for {selected.event_title}.
+                              </span>
+                            </div>
+                          )}
 
                           {duplicateUtrSet.has(
                             selected.transaction_reference.trim().toUpperCase()
@@ -1439,8 +1698,13 @@ export default function OrganiserDashboard() {
                               ))}
                             </div>
 
-                            {(docs.receipt || docs.id) && (
+                            {(docsLoading || docs.receipt || docs.id) && (
                               <div className="grid gap-3 sm:grid-cols-2">
+                                {docsLoading && !docs.receipt && !docs.id && (
+                                  <div className="sm:col-span-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.05] p-4 text-xs text-cyan-200">
+                                    Loading payment screenshot &amp; college ID…
+                                  </div>
+                                )}
                                 {docs.receipt && (
                                   <figure className="overflow-hidden rounded-xl border border-white/15 bg-white p-2">
                                     <img
@@ -1484,24 +1748,134 @@ export default function OrganiserDashboard() {
                           {selected.status !== "archived" && (
                             <details className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                               <summary className="cursor-pointer text-xs font-medium text-cyan-200">
-                                Manage team name / cancel registration
+                                Manage team, teammates / cancel registration
                               </summary>
                               <div className="mt-4 space-y-3">
                                 <p className="text-xs text-slate-400">
-                                  Changes are logged in the audit trail. Archiving invalidates confirmed
-                                  passes cleanly.
+                                  Edit team name or teammate records (automatically syncs gate passes on approved entries). Archiving invalidates passes.
                                 </p>
-                                {selected.members.length > 0 && (
-                                  <label className="block text-xs text-slate-300">
-                                    Team name
-                                    <input
-                                      className={inputClass + " mt-1.5"}
-                                      value={editTeam}
-                                      maxLength={80}
-                                      onChange={(e) => setEditTeam(e.target.value)}
-                                    />
-                                  </label>
-                                )}
+                                {(() => {
+                                  const maxMembers =
+                                    (COMPETITIONS.find((c) => c.id === selected.event_id)?.max ?? 3) - 1;
+                                  return (
+                                    <div className="space-y-3">
+                                      {(editMembers.length > 0 || selected.members.length > 0) && (
+                                        <label className="block text-xs text-slate-300">
+                                          Team name
+                                          <input
+                                            className={inputClass + " mt-1.5"}
+                                            value={editTeam}
+                                            maxLength={80}
+                                            onChange={(e) => setEditTeam(e.target.value)}
+                                          />
+                                        </label>
+                                      )}
+                                      <div className="space-y-2">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-xs font-medium text-slate-300">
+                                            Teammates ({editMembers.length} / {maxMembers})
+                                          </span>
+                                          {editMembers.length < maxMembers && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setEditMembers((prev) => [
+                                                  ...prev,
+                                                  {
+                                                    name: "",
+                                                    email: "",
+                                                    phone: "+91",
+                                                    college: selected.participant.college || "",
+                                                  },
+                                                ])
+                                              }
+                                              className="inline-flex items-center gap-1 rounded-lg border border-cyan-300/35 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-300/10 cursor-pointer"
+                                            >
+                                              <Plus size={12} />
+                                              Add Teammate
+                                            </button>
+                                          )}
+                                        </div>
+                                        {editMembers.map((member, mIdx) => (
+                                          <div
+                                            key={mIdx}
+                                            className="grid gap-2 rounded-xl border border-white/[0.08] bg-[#080f1d] p-3 sm:grid-cols-2"
+                                          >
+                                            <input
+                                              aria-label={`Teammate ${mIdx + 1} name`}
+                                              placeholder="Full name"
+                                              className={inputClass}
+                                              value={member.name}
+                                              onChange={(e) =>
+                                                setEditMembers((prev) =>
+                                                  prev.map((item, i) =>
+                                                    i === mIdx ? { ...item, name: e.target.value } : item
+                                                  )
+                                                )
+                                              }
+                                            />
+                                            <input
+                                              aria-label={`Teammate ${mIdx + 1} email`}
+                                              placeholder="Email address"
+                                              type="email"
+                                              className={inputClass}
+                                              value={member.email}
+                                              onChange={(e) =>
+                                                setEditMembers((prev) =>
+                                                  prev.map((item, i) =>
+                                                    i === mIdx ? { ...item, email: e.target.value } : item
+                                                  )
+                                                )
+                                              }
+                                            />
+                                            <input
+                                              aria-label={`Teammate ${mIdx + 1} phone`}
+                                              placeholder="+919876543210"
+                                              className={inputClass}
+                                              value={member.phone}
+                                              onChange={(e) =>
+                                                setEditMembers((prev) =>
+                                                  prev.map((item, i) =>
+                                                    i === mIdx ? { ...item, phone: e.target.value } : item
+                                                  )
+                                                )
+                                              }
+                                            />
+                                            <div className="flex gap-1.5">
+                                              <input
+                                                aria-label={`Teammate ${mIdx + 1} college`}
+                                                placeholder="College"
+                                                className={inputClass}
+                                                value={member.college}
+                                                onChange={(e) =>
+                                                  setEditMembers((prev) =>
+                                                    prev.map((item, i) =>
+                                                      i === mIdx
+                                                        ? { ...item, college: e.target.value }
+                                                        : item
+                                                    )
+                                                  )
+                                                }
+                                              />
+                                              <button
+                                                type="button"
+                                                aria-label={`Remove teammate ${mIdx + 1}`}
+                                                onClick={() =>
+                                                  setEditMembers((prev) =>
+                                                    prev.filter((_, i) => i !== mIdx)
+                                                  )
+                                                }
+                                                className="shrink-0 rounded-xl border border-rose-400/30 px-2.5 text-rose-300 hover:bg-rose-400/10 cursor-pointer"
+                                              >
+                                                <Trash2 size={14} />
+                                              </button>
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                                 <label className="block text-xs text-slate-300">
                                   Audit reason (min 5 chars)
                                   <input
@@ -1512,33 +1886,32 @@ export default function OrganiserDashboard() {
                                   />
                                 </label>
                                 <div className="flex flex-wrap gap-2">
-                                  {selected.members.length > 0 && (
-                                    <button
-                                      type="button"
-                                      className="rounded-xl border border-cyan-300/30 px-4 py-2 text-xs text-cyan-200 disabled:opacity-40 cursor-pointer"
-                                      disabled={
-                                        busy ||
-                                        note.trim().length < 5 ||
-                                        editTeam.trim().length < 2
-                                      }
-                                      onClick={() =>
-                                        void work(async () => {
-                                          await action({
-                                            action: "manage",
-                                            id: selected.id,
-                                            version: selected.version,
-                                            operation: "edit",
-                                            teamName: editTeam,
-                                            note,
-                                          });
-                                          await refresh(true);
-                                          setNotice("Team name updated.");
-                                        })
-                                      }
-                                    >
-                                      Save team name
-                                    </button>
-                                  )}
+                                  <button
+                                    type="button"
+                                    className="rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-xs font-medium text-cyan-200 disabled:opacity-40 cursor-pointer"
+                                    disabled={
+                                      busy ||
+                                      note.trim().length < 5 ||
+                                      (editMembers.length > 0 && editTeam.trim().length < 2)
+                                    }
+                                    onClick={() =>
+                                      void work(async () => {
+                                        await action({
+                                          action: "updateMembers",
+                                          id: selected.id,
+                                          version: selected.version,
+                                          teamName: editMembers.length > 0 ? editTeam.trim() : "",
+                                          members: editMembers,
+                                          note,
+                                        });
+                                        await refresh(true);
+                                        setNote("");
+                                        setNotice("Team & teammate roster updated.");
+                                      })
+                                    }
+                                  >
+                                    Save Team &amp; Teammates
+                                  </button>
                                   <button
                                     type="button"
                                     className="rounded-xl border border-rose-300/30 px-4 py-2 text-xs text-rose-200 disabled:opacity-40 cursor-pointer"
@@ -1586,6 +1959,27 @@ export default function OrganiserDashboard() {
                                   I confirmed received amount, UTR reference, payee &amp; college ID.
                                 </span>
                               </label>
+                              <div className="space-y-2">
+                                <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                                  1-Tap Rejection Reasons
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {QUICK_REJECTION_REASONS.map((reason) => (
+                                    <button
+                                      key={reason}
+                                      type="button"
+                                      onClick={() => setNote(reason)}
+                                      className={`rounded-lg border px-2.5 py-1 text-[11px] transition cursor-pointer ${
+                                        note === reason
+                                          ? "border-rose-300 bg-rose-400/20 text-rose-100"
+                                          : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-rose-300/40"
+                                      }`}
+                                    >
+                                      {reason.split(",")[0]}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
                               <label className="block text-xs text-slate-300">
                                 Note / correction message (min 5 chars for rejection)
                                 <textarea
@@ -1594,7 +1988,7 @@ export default function OrganiserDashboard() {
                                   maxLength={1000}
                                   value={note}
                                   onChange={(e) => setNote(e.target.value)}
-                                  placeholder="Optional approval note, or exact correction needed."
+                                  placeholder="Optional approval note, or tap a rejection reason above."
                                 />
                               </label>
                               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 pt-1">
@@ -1604,21 +1998,29 @@ export default function OrganiserDashboard() {
                                   disabled={busy || !checked}
                                   onClick={() =>
                                     void work(async () => {
+                                      const currentId = selected.id;
+                                      const nextPending = filteredQueue.find(
+                                        (r) => r.id !== currentId && r.status === "pending"
+                                      );
                                       await action({
                                         action: "review",
-                                        id: selected.id,
+                                        id: currentId,
                                         version: selected.version,
                                         decision: "approved",
                                         note,
                                       });
                                       await refresh(true);
-                                      setNotice("Payment approved & pass issued.");
                                       setChecked(false);
+                                      setNote("");
+                                      setNotice("Payment approved & pass issued.");
+                                      if (autoAdvance && nextPending) {
+                                        choose(nextPending.id);
+                                      }
                                     })
                                   }
                                 >
                                   <CheckCircle2 size={15} />
-                                  Approve payment
+                                  {autoAdvance ? "Approve & Next" : "Approve payment"}
                                 </button>
                                 <button
                                   type="button"
@@ -1626,16 +2028,24 @@ export default function OrganiserDashboard() {
                                   className="min-h-[46px] w-full sm:w-auto rounded-full border border-rose-300/35 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-400/10 disabled:opacity-40 cursor-pointer"
                                   onClick={() =>
                                     void work(async () => {
+                                      const currentId = selected.id;
+                                      const nextPending = filteredQueue.find(
+                                        (r) => r.id !== currentId && r.status === "pending"
+                                      );
                                       await action({
                                         action: "review",
-                                        id: selected.id,
+                                        id: currentId,
                                         version: selected.version,
                                         decision: "rejected",
                                         note,
                                       });
                                       await refresh(true);
-                                      setNotice("Correction requested.");
                                       setChecked(false);
+                                      setNote("");
+                                      setNotice("Correction requested.");
+                                      if (autoAdvance && nextPending) {
+                                        choose(nextPending.id);
+                                      }
                                     })
                                   }
                                 >
@@ -1652,6 +2062,7 @@ export default function OrganiserDashboard() {
                                 </p>
                               )}
                               <p className="mt-2 text-slate-500">
+                                {selected.reviewer_name ? `Reviewed by ${selected.reviewer_name} · ` : ""}
                                 Updated {formatIst(selected.updated_at)}
                               </p>
                             </div>
@@ -1772,19 +2183,17 @@ export default function OrganiserDashboard() {
                         <button
                           type="button"
                           onClick={() =>
-                            COMPETITIONS.forEach((ev) =>
-                              downloadEventSheetCsv(
-                                ev.id,
-                                registrations,
-                                attendees,
-                                includePendingInSheets
-                              )
+                            downloadAllEventSheetsCombinedCsv(
+                              registrations,
+                              attendees,
+                              includePendingInSheets,
+                              { courseByEmail, roomCheckins: eventCheckins }
                             )
                           }
                           className="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-300/20 cursor-pointer"
                         >
                           <FileSpreadsheet size={14} />
-                          <span>Download All 4 Event Sheets</span>
+                          <span>Combined Master Sheet (CSV)</span>
                         </button>
                       </div>
                     </div>
@@ -1822,7 +2231,8 @@ export default function OrganiserDashboard() {
                                   ev.id,
                                   registrations,
                                   attendees,
-                                  includePendingInSheets
+                                  includePendingInSheets,
+                                  { courseByEmail, roomCheckins: eventCheckins }
                                 )
                               }
                               className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 disabled:opacity-40 cursor-pointer"
@@ -1846,7 +2256,7 @@ export default function OrganiserDashboard() {
                       <div className="flex flex-wrap gap-2 pt-1">
                         <button
                           type="button"
-                          onClick={() => downloadRegistrationsCsv(registrations, true)}
+                          onClick={() => downloadRegistrationsCsv(registrations, true, courseByEmail)}
                           className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/5 cursor-pointer"
                         >
                           <Download size={13} />
@@ -1858,6 +2268,15 @@ export default function OrganiserDashboard() {
                           className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 cursor-pointer"
                         >
                           Summary CSV
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!registrations.length}
+                          onClick={() => downloadFinanceLedgerCsv(registrations)}
+                          className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/35 bg-emerald-400/10 px-3.5 py-2 text-xs font-medium text-emerald-200 hover:bg-emerald-400/20 disabled:opacity-40 cursor-pointer"
+                        >
+                          <CreditCard size={13} />
+                          Finance Reconciliation CSV
                         </button>
                         <button
                           type="button"
@@ -1961,17 +2380,34 @@ export default function OrganiserDashboard() {
                             >
                               Open in review queue →
                             </button>
-                            <button
-                              type="button"
-                              disabled={!ev.approved}
-                              onClick={() =>
-                                downloadEventSheetCsv(ev.id, registrations, attendees, false)
-                              }
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
-                            >
-                              <Download size={13} />
-                              <span>Excel Day Sheet</span>
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={!ev.approved}
+                                onClick={() => setRoomEventId(ev.id)}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300/35 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-400/20 disabled:opacity-40 cursor-pointer"
+                              >
+                                <UserCheck size={13} />
+                                <span>
+                                  Room Attendance (
+                                  {eventCheckins.filter((c) => c.event_id === ev.id).length})
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={!ev.approved}
+                                onClick={() =>
+                                  downloadEventSheetCsv(ev.id, registrations, attendees, false, {
+                                    courseByEmail,
+                                    roomCheckins: eventCheckins,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/5 disabled:opacity-40 cursor-pointer"
+                              >
+                                <Download size={13} />
+                                <span>Excel Day Sheet</span>
+                              </button>
+                            </div>
                           </div>
                         </article>
                       );
@@ -2069,7 +2505,8 @@ export default function OrganiserDashboard() {
                       return (
                         <article
                           key={s.id}
-                          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 space-y-2 text-xs"
+                          onClick={() => setInspectedStudentEmail(s.email.toLowerCase())}
+                          className="rounded-2xl border border-white/[0.08] bg-[#0b1322] p-4 space-y-2 text-xs hover:border-cyan-400/40 cursor-pointer transition"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
@@ -2088,13 +2525,17 @@ export default function OrganiserDashboard() {
                           </p>
                           <div className="flex items-center justify-between text-slate-400 pt-1">
                             {s.profile?.phone ? (
-                              <a href={`tel:${s.profile.phone}`} className="text-cyan-300">
+                              <a
+                                href={`tel:${s.profile.phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-cyan-300"
+                              >
                                 {s.profile.phone}
                               </a>
                             ) : (
                               <span>No phone</span>
                             )}
-                            <span>{s.lastSignIn ? formatIst(s.lastSignIn) : "Never signed in"}</span>
+                            <span className="text-cyan-200/80">Tap for 360° profile →</span>
                           </div>
                         </article>
                       );
@@ -2124,7 +2565,11 @@ export default function OrganiserDashboard() {
                         {filteredStudents.map((s) => {
                           const entryCount = entryCountByEmail.get(s.email.toLowerCase()) || 0;
                           return (
-                            <tr key={s.id} className="hover:bg-white/[0.025]">
+                            <tr
+                              key={s.id}
+                              onClick={() => setInspectedStudentEmail(s.email.toLowerCase())}
+                              className="hover:bg-cyan-400/[0.04] cursor-pointer transition"
+                            >
                               <td className="p-4">
                                 <strong className="text-white">
                                   {`${s.profile?.first_name || ""} ${s.profile?.last_name || ""}`.trim() ||
@@ -2143,6 +2588,7 @@ export default function OrganiserDashboard() {
                                 {s.profile?.phone ? (
                                   <a
                                     href={`tel:${s.profile.phone}`}
+                                    onClick={(e) => e.stopPropagation()}
                                     className="font-mono text-xs text-cyan-300 hover:underline"
                                   >
                                     {s.profile.phone}
@@ -2181,106 +2627,184 @@ export default function OrganiserDashboard() {
               )}
 
               {tab === "settings" && settings && (
-                <section className="max-w-2xl space-y-5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
-                      Portal Governance
+                <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                  <section className="space-y-5 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
+                        Portal Governance
+                      </p>
+                      <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold">
+                        <Settings2 size={18} className="text-cyan-300" />
+                        UPI &amp; Registration Controls
+                      </h2>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-400">
+                      Entry fee is ₹149 per entry. Configure payee, UPI ID, QR, and open tracks.
                     </p>
-                    <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold">
-                      <Settings2 size={18} className="text-cyan-300" />
-                      UPI &amp; Registration Controls
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-400">
-                    Entry fee is ₹149 per entry. Configure payee, UPI ID, QR, and open tracks.
-                  </p>
-                  {(["payee", "upiId"] as const).map((key) => (
-                    <label key={key} className="block text-xs sm:text-sm text-slate-300">
-                      {key === "payee" ? "Payee name (as shown in bank app)" : "UPI ID"}
-                      <input
-                        className={flowField + " mt-1.5"}
-                        maxLength={key === "payee" ? 120 : 150}
-                        value={settings[key]}
-                        onChange={(e) => {
-                          setSettings({ ...settings, [key]: e.target.value });
-                          setSettingsDirty(true);
-                        }}
-                      />
-                    </label>
-                  ))}
-                  {settings.qrUrl && (
-                    <img
-                      src={settings.qrUrl}
-                      alt="Current payment QR"
-                      className="max-w-[190px] rounded-xl bg-white p-3"
-                    />
-                  )}
-                  <DocumentUpload
-                    kind="qr"
-                    label="Upload official payment QR"
-                    onUploaded={(path) => {
-                      setSettings({ ...settings, qrPath: path });
-                      setSettingsDirty(true);
-                    }}
-                  />
-                  <fieldset className="space-y-2.5 rounded-xl border border-white/[0.08] p-4">
-                    <legend className="px-1 text-xs font-mono uppercase tracking-wider text-slate-400">
-                      Active Events
-                    </legend>
-                    {COMPETITIONS.map((e) => (
-                      <label key={e.id} className="flex items-center gap-3 text-sm cursor-pointer">
+                    {(["payee", "upiId"] as const).map((key) => (
+                      <label key={key} className="block text-xs sm:text-sm text-slate-300">
+                        {key === "payee" ? "Payee name (as shown in bank app)" : "UPI ID"}
                         <input
-                          type="checkbox"
-                          checked={settings.events.includes(e.id)}
-                          onChange={(v) => {
-                            setSettings({
-                              ...settings,
-                              events: v.target.checked
-                                ? [...settings.events, e.id]
-                                : settings.events.filter((id) => id !== e.id),
-                            });
-                            setSettingsDirty(true);
+                          className={flowField + " mt-1.5"}
+                          maxLength={key === "payee" ? 120 : 150}
+                          value={settings[key]}
+                          onChange={(e) => {
+                            setSettings({ ...settings, [key]: e.target.value });
+                            markSettingsDirty(true);
                           }}
-                          className="h-4 w-4 accent-cyan-300"
                         />
-                        {e.title}
                       </label>
                     ))}
-                  </fieldset>
-                  <label className="flex items-center gap-3 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] p-4 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={settings.enabled}
-                      onChange={(e) => {
-                        setSettings({ ...settings, enabled: e.target.checked });
-                        setSettingsDirty(true);
+                    {settings.qrUrl && (
+                      <img
+                        src={settings.qrUrl}
+                        alt="Current payment QR"
+                        className="max-w-[190px] rounded-xl bg-white p-3"
+                      />
+                    )}
+                    <DocumentUpload
+                      kind="qr"
+                      label="Upload official payment QR"
+                      onUploaded={(path) => {
+                        setSettings({ ...settings, qrPath: path });
+                        markSettingsDirty(true);
                       }}
-                      className="h-4 w-4 accent-cyan-300"
                     />
-                    Open public registrations &amp; payment instructions
-                  </label>
-                  <button
-                    type="button"
-                    className={flowButton + " w-full sm:w-auto min-h-[48px]"}
-                    disabled={busy || !settingsDirty}
-                    onClick={() =>
-                      void work(async () => {
-                        await action({
-                          action: "settings",
-                          enabled: settings.enabled,
-                          payee: settings.payee,
-                          upiId: settings.upiId,
-                          qrPath: settings.qrPath || "",
-                          events: settings.events,
-                        });
-                        setNotice("Payment and event controls saved.");
-                        await refresh();
-                      })
-                    }
-                  >
-                    Save settings
-                  </button>
-                </section>
+                    <fieldset className="space-y-2.5 rounded-xl border border-white/[0.08] p-4">
+                      <legend className="px-1 text-xs font-mono uppercase tracking-wider text-slate-400">
+                        Active Events
+                      </legend>
+                      {COMPETITIONS.map((e) => (
+                        <label key={e.id} className="flex items-center gap-3 text-sm cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={settings.events.includes(e.id)}
+                            onChange={(v) => {
+                              setSettings({
+                                ...settings,
+                                events: v.target.checked
+                                  ? [...settings.events, e.id]
+                                  : settings.events.filter((id) => id !== e.id),
+                              });
+                              markSettingsDirty(true);
+                            }}
+                            className="h-4 w-4 accent-cyan-300"
+                          />
+                          {e.title}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <label className="flex items-center gap-3 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.06] p-4 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={settings.enabled}
+                        onChange={(e) => {
+                          setSettings({ ...settings, enabled: e.target.checked });
+                          markSettingsDirty(true);
+                        }}
+                        className="h-4 w-4 accent-cyan-300"
+                      />
+                      Open public registrations &amp; payment instructions
+                    </label>
+                    <button
+                      type="button"
+                      className={flowButton + " w-full sm:w-auto min-h-[48px]"}
+                      disabled={busy || !settingsDirty}
+                      onClick={() =>
+                        void work(async () => {
+                          await action({
+                            action: "settings",
+                            enabled: settings.enabled,
+                            payee: settings.payee,
+                            upiId: settings.upiId,
+                            qrPath: settings.qrPath || "",
+                            events: settings.events,
+                          });
+                          markSettingsDirty(false);
+                          setNotice("Payment and event controls saved.");
+                          await refresh();
+                        })
+                      }
+                    >
+                      Save settings
+                    </button>
+                  </section>
+
+                  <section className="space-y-4 rounded-2xl border border-white/[0.08] bg-[#0b1322] p-5 sm:p-6 self-start">
+                    <div>
+                      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+                        Access Control Roster
+                      </p>
+                      <h3 className="mt-1 flex items-center gap-2 text-lg font-semibold text-white">
+                        <ShieldCheck size={17} className="text-emerald-300" />
+                        Authorised Organisers (4)
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Only these four <code className="text-cyan-200">@enigmaudcs.in</code> accounts can open this console. After a new organiser creates their account, re-run <code className="text-cyan-200">setup-organisers.sql</code> in Supabase if &ldquo;DB Synced&rdquo; is pending.
+                      </p>
+                    </div>
+                    <div className="space-y-2.5">
+                      {organiserRoster.map((org) => {
+                        const ready = org.accountCreated && org.emailVerified && org.inOrganisersTable;
+                        return (
+                          <div
+                            key={org.email}
+                            className={`rounded-xl border p-3.5 text-xs ${
+                              ready
+                                ? "border-emerald-400/25 bg-emerald-400/[0.05]"
+                                : "border-amber-400/30 bg-amber-400/[0.06]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <strong className="text-white truncate">
+                                {org.displayName || org.email.split("@")[0]}
+                              </strong>
+                              <span
+                                className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${
+                                  ready
+                                    ? "bg-emerald-400/20 text-emerald-200"
+                                    : "bg-amber-400/20 text-amber-200"
+                                }`}
+                              >
+                                {ready ? "ACTIVE" : "ACTION NEEDED"}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-slate-300 break-all">{org.email}</p>
+                            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-mono">
+                              <span
+                                className={`rounded px-1.5 py-0.5 ${
+                                  org.accountCreated
+                                    ? "bg-emerald-400/15 text-emerald-300"
+                                    : "bg-rose-400/15 text-rose-200"
+                                }`}
+                              >
+                                {org.accountCreated ? "✓ Account" : "✕ No Account"}
+                              </span>
+                              <span
+                                className={`rounded px-1.5 py-0.5 ${
+                                  org.emailVerified
+                                    ? "bg-emerald-400/15 text-emerald-300"
+                                    : "bg-amber-400/15 text-amber-200"
+                                }`}
+                              >
+                                {org.emailVerified ? "✓ Verified" : "✕ Unverified"}
+                              </span>
+                              <span
+                                className={`rounded px-1.5 py-0.5 ${
+                                  org.inOrganisersTable
+                                    ? "bg-emerald-400/15 text-emerald-300"
+                                    : "bg-amber-400/15 text-amber-200"
+                                }`}
+                              >
+                                {org.inOrganisersTable ? "✓ DB Synced" : "✕ Run setup-organisers.sql"}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                </div>
               )}
 
               {tab === "activity" && (
@@ -2496,6 +3020,43 @@ export default function OrganiserDashboard() {
         </>
       )}
 
+      {/* Student 360° CRM Slide-Over Drawer */}
+      {inspectedStudentEmail && (
+        <StudentCrmDrawer
+          email={inspectedStudentEmail}
+          students={students}
+          attendees={attendees}
+          registrations={registrations}
+          roomCheckinSet={roomCheckinSet}
+          busy={busy}
+          onClose={() => setInspectedStudentEmail(null)}
+          onInspectEntry={(regId) => {
+            setInspectedStudentEmail(null);
+            setFilter("");
+            setTab("queue");
+            choose(regId);
+          }}
+          onToggleRoomCheckin={(eventId, email, inRoom) => {
+            void toggleRoomCheckin(eventId, email, inRoom);
+          }}
+        />
+      )}
+
+      {/* Competition On-Day Room Attendance Slide-Over Drawer */}
+      {roomEventId && (
+        <RoomAttendanceDrawer
+          eventId={roomEventId}
+          registrations={registrations}
+          attendees={attendees}
+          roomCheckinSet={roomCheckinSet}
+          busy={busy}
+          onClose={() => setRoomEventId(null)}
+          onToggleRoomCheckin={(eventId, email, inRoom) => {
+            void toggleRoomCheckin(eventId, email, inRoom);
+          }}
+        />
+      )}
+
       {/* Document Fullscreen Zoom Lightbox */}
       {zoomDoc && (
         <div
@@ -2527,6 +3088,334 @@ export default function OrganiserDashboard() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function StudentCrmDrawer({
+  email,
+  students,
+  attendees,
+  registrations,
+  roomCheckinSet,
+  busy,
+  onClose,
+  onInspectEntry,
+  onToggleRoomCheckin,
+}: {
+  email: string;
+  students: Student[];
+  attendees: EnrichedAttendee[];
+  registrations: OrganiserRegistration[];
+  roomCheckinSet: Set<string>;
+  busy: boolean;
+  onClose: () => void;
+  onInspectEntry: (registrationId: string) => void;
+  onToggleRoomCheckin: (eventId: string, email: string, inRoom: boolean) => void;
+}) {
+  const emailLower = email.toLowerCase();
+  const student = students.find((s) => s.email.toLowerCase() === emailLower) || null;
+  const passRecord = attendees.find((a) => a.email.toLowerCase() === emailLower) || null;
+  const matchedRegs = registrations.filter((r) => {
+    if (r.participant?.email?.toLowerCase() === emailLower) return true;
+    return (r.members || []).some((m) => m.email?.toLowerCase() === emailLower);
+  });
+  const fullName =
+    `${student?.profile?.first_name || ""} ${student?.profile?.last_name || ""}`.trim() ||
+    passRecord?.name ||
+    emailLower;
+  const phone = student?.profile?.phone || passRecord?.phone || "";
+  const college = student?.profile?.college || passRecord?.college || "Not added";
+  const course = student?.profile?.course || passRecord?.course || "Not added";
+  const waDigits = phone.replace(/\D/g, "");
+  const hasPending = matchedRegs.some((r) => r.status === "pending");
+  const waTemplate =
+    matchedRegs.length === 0
+      ? `Hi ${fullName}, we noticed your ENIGMA 2.0 account (${college}) is ready! Register before slots fill up at https://www.enigmaudcs.in`
+      : hasPending
+        ? `Hi ${fullName}, we are reviewing your ENIGMA 2.0 payment & entry right now. Reach out if you need any help!`
+        : `Hi ${fullName}, your ENIGMA 2.0 festival entry is confirmed! Bring your college ID card & Festival Pass QR on 16 January 2027 at UDCS Mumbai.`;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Student profile ${fullName}`}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+    >
+      <aside
+        onClick={(e) => e.stopPropagation()}
+        className="h-full w-full max-w-lg overflow-y-auto border-l border-white/15 bg-[#090f1d] p-5 sm:p-6 shadow-2xl space-y-5"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div className="min-w-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">
+              Student 360° Profile
+            </span>
+            <h2 className="mt-1 truncate text-xl font-semibold text-white">{fullName}</h2>
+            <p className="mt-0.5 break-all text-xs text-slate-400">{emailLower}</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close student drawer"
+            onClick={onClose}
+            className="rounded-xl border border-white/15 p-2 text-slate-300 hover:text-white cursor-pointer"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {waDigits && (
+            <a
+              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(waTemplate)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300"
+            >
+              <MessageCircle size={14} />
+              WhatsApp
+            </a>
+          )}
+          {phone && (
+            <a
+              href={`tel:${phone}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20"
+            >
+              <Phone size={14} />
+              Call {phone}
+            </a>
+          )}
+          <a
+            href={`mailto:${emailLower}?subject=${encodeURIComponent("ENIGMA 2.0 · UDCS University of Mumbai")}`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/5"
+          >
+            <Mail size={14} />
+            Email
+          </a>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-2.5 text-xs">
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+            <dt className="font-mono text-[10px] uppercase text-slate-500">College</dt>
+            <dd className="mt-1 text-slate-200">{college}</dd>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+            <dt className="font-mono text-[10px] uppercase text-slate-500">Course</dt>
+            <dd className="mt-1 text-slate-200">
+              {course}
+              {student?.profile?.year ? ` · ${student.profile.year}` : ""}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+            <dt className="font-mono text-[10px] uppercase text-slate-500">Account Status</dt>
+            <dd className="mt-1 text-slate-200">
+              {student?.emailVerified ? "Email Verified" : "Unverified"} ·{" "}
+              {student?.lastSignIn ? formatIst(student.lastSignIn) : "No sign-in"}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+            <dt className="font-mono text-[10px] uppercase text-slate-500">Gate Pass</dt>
+            <dd className="mt-1 font-mono text-slate-200">
+              {passRecord
+                ? passRecord.checkedInAt
+                  ? `Checked In (${formatIst(passRecord.checkedInAt)})`
+                  : "Issued · Not at gate"
+                : "Not issued yet"}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="space-y-2.5">
+          <h3 className="font-mono text-[11px] uppercase tracking-wider text-cyan-200">
+            Competitions ({matchedRegs.length})
+          </h3>
+          {matchedRegs.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-white/10 p-4 text-xs text-slate-400">
+              Signed in but hasn&apos;t submitted any event registration yet (conversion lead).
+            </p>
+          ) : (
+            matchedRegs.map((reg) => {
+              const isLeader = reg.participant?.email?.toLowerCase() === emailLower;
+              const inRoom = roomCheckinSet.has(`${reg.event_id}::${emailLower}`);
+              return (
+                <div
+                  key={reg.id}
+                  className="rounded-xl border border-white/[0.08] bg-[#0b1322] p-3.5 space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <strong className="text-sm text-white">{reg.event_title}</strong>
+                      <p className="text-slate-400">
+                        {isLeader ? "Team Leader" : "Teammate"} ·{" "}
+                        {reg.team_name || "Solo Entry"} · UTR{" "}
+                        <span className="font-mono text-slate-300">
+                          {reg.transaction_reference}
+                        </span>
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-cyan-300/30 bg-cyan-300/10 px-2 py-0.5 font-mono text-[10px] text-cyan-200">
+                      {statusLabel[reg.status]}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onInspectEntry(reg.id)}
+                      className="rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-medium text-cyan-200 hover:bg-white/5 cursor-pointer"
+                    >
+                      Inspect Payment Entry →
+                    </button>
+                    {reg.status === "approved" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onToggleRoomCheckin(reg.event_id, emailLower, inRoom)}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer disabled:opacity-40 ${
+                          inRoom
+                            ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
+                            : "border-white/15 text-slate-300 hover:border-emerald-400/40"
+                        }`}
+                      >
+                        <UserCheck size={12} />
+                        {inRoom ? "Room Checked In ✓" : "Mark Room Present"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function RoomAttendanceDrawer({
+  eventId,
+  registrations,
+  attendees,
+  roomCheckinSet,
+  busy,
+  onClose,
+  onToggleRoomCheckin,
+}: {
+  eventId: string;
+  registrations: OrganiserRegistration[];
+  attendees: EnrichedAttendee[];
+  roomCheckinSet: Set<string>;
+  busy: boolean;
+  onClose: () => void;
+  onToggleRoomCheckin: (eventId: string, email: string, inRoom: boolean) => void;
+}) {
+  const comp = COMPETITIONS.find((c) => c.id === eventId);
+  const approvedEntries = registrations
+    .filter((r) => r.event_id === eventId && r.status === "approved")
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const participantRows = approvedEntries.flatMap((entry) => {
+    const teamLabel = entry.team_name || "Solo Entry";
+    return [
+      {
+        key: `${entry.id}-leader`,
+        name: entry.participant.name,
+        email: entry.participant.email.toLowerCase(),
+        phone: entry.participant.phone,
+        college: entry.participant.college,
+        role: "Leader",
+        team: teamLabel,
+      },
+      ...(entry.members || []).map((m, idx) => ({
+        key: `${entry.id}-m-${idx}`,
+        name: m.name,
+        email: m.email.toLowerCase(),
+        phone: m.phone,
+        college: m.college,
+        role: "Teammate",
+        team: teamLabel,
+      })),
+    ];
+  });
+  const gateSet = new Set(
+    attendees.filter((a) => Boolean(a.checkedInAt)).map((a) => a.email.toLowerCase())
+  );
+  const roomPresentCount = participantRows.filter((p) =>
+    roomCheckinSet.has(`${eventId}::${p.email}`)
+  ).length;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${comp?.title || eventId} Room Attendance`}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
+    >
+      <aside
+        onClick={(e) => e.stopPropagation()}
+        className="h-full w-full max-w-xl overflow-y-auto border-l border-white/15 bg-[#090f1d] p-5 sm:p-6 shadow-2xl space-y-4"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+          <div>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+              On-Day Room Attendance Desk
+            </span>
+            <h2 className="mt-1 text-xl font-semibold text-white">
+              {comp?.title || eventId}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Room Present: <strong className="text-emerald-300">{roomPresentCount}</strong> / {participantRows.length} approved participants
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close room attendance drawer"
+            onClick={onClose}
+            className="rounded-xl border border-white/15 p-2 text-slate-300 hover:text-white cursor-pointer"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {participantRows.map((p) => {
+            const inRoom = roomCheckinSet.has(`${eventId}::${p.email}`);
+            const atGate = gateSet.has(p.email);
+            return (
+              <div
+                key={p.key}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0b1322] p-3 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <strong className="block truncate text-sm text-white">{p.name}</strong>
+                  <p className="truncate text-slate-400">
+                    {p.role} · {p.team} · {p.college}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-mono">
+                    <span className={atGate ? "text-cyan-300" : "text-slate-500"}>
+                      {atGate ? "✓ Gate Checked-In" : "Gate Pending"}
+                    </span>
+                    <span className="text-slate-500">{p.email}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onToggleRoomCheckin(eventId, p.email, inRoom)}
+                  className={`min-h-[40px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-40 ${
+                    inRoom
+                      ? "border-emerald-400/50 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+                      : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-emerald-400/40"
+                  }`}
+                >
+                  {inRoom ? "Present ✓" : "Mark Present"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </aside>
     </div>
   );
 }

@@ -19,6 +19,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL("../supabase/migrations/202610300002_festival_checkin.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612040001_update_events_and_fees.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612130001_enigtron_team_1_to_3.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612130002_preprod_crm_hardening.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
@@ -27,7 +28,7 @@ beforeAll(async () => {
   await db.exec("update public.payment_settings set payee='Enigma',upi_id='enigma@bank',qr_path='test/qr.jpg',enabled=true");
 });
 afterAll(async () => { await db?.close(); });
-beforeEach(async () => { await db.exec("reset role; delete from public.registration_audit; delete from public.event_registrations; update public.payment_settings set enabled=true;"); });
+beforeEach(async () => { await db.exec("reset role; delete from public.event_checkins; delete from public.festival_passes; delete from public.registration_audit; delete from public.event_registrations; update public.payment_settings set enabled=true;"); });
 const submit = (event="compile-vibes",members: unknown[]=[],reference="UTR123456",path=receipt,actor=student) => db.query<{id:string;event_title:string;amount:number;status:string;version:number;ticket_code:string|null}>("select * from public.submit_event_registration($1,$2,'Test Team',$3::jsonb,$4,$5)",[actor,event,JSON.stringify(members),path,reference]);
 const review = (id:string,version=1,decision="approved",actor=organiser,note="") => db.query<{status:string;ticket_code:string;version:number}>("select * from public.review_event_registration($1,$2,$3,$4,$5)",[actor,id,version,decision,note]);
 describe("registration security and payment decisions", () => {
@@ -108,5 +109,30 @@ describe("registration security and payment decisions", () => {
     await expect(db.query("select * from public.manage_event_registration($1,$2,2,'archive','','Cancelled on request')",[organiser,row.id])).rejects.toThrow(/REVIEW_CONFLICT/);
     const audit=await db.query<{action:string}>("select action from public.registration_audit order by id");
     expect(audit.rows.map(r=>r.action)).toEqual(["submitted","approved","archive"]);
+  });
+  it("frees UTR on archived entries and allows student resubmission cleanly", async () => {
+    const first = (await submit("compile-vibes", [], "UTR555777", receipt)).rows[0];
+    await review(first.id, 1, "approved");
+    await db.query("select * from public.manage_event_registration($1,$2,2,'archive','','Cancelled by mistake')",[organiser,first.id]);
+    const resubmitted = (await submit("compile-vibes", [member], "UTR555777", receipt.replace("014.jpg","019.jpg"))).rows[0];
+    expect(resubmitted.status).toBe("pending");
+    expect(resubmitted.version).toBe(4);
+  });
+  it("allows organiser to update team and teammates while syncing festival passes", async () => {
+    const row = (await submit("compile-vibes", [member], "UTR888999", receipt)).rows[0];
+    await review(row.id, 1, "approved");
+    const newTeammate = { name: "Kiran Joshi", email: "kiran@example.com", phone: "+919900112233", college: "UDCS" };
+    const updated = await db.query<{team_name:string;version:number}>("select * from public.update_registration_members($1,$2,2,'ByteForce',$3::jsonb,'Added missing teammate')",[organiser,row.id,JSON.stringify([member, newTeammate])]);
+    expect(updated.rows[0]).toMatchObject({team_name:"ByteForce",version:3});
+    const passes = await db.query<{email:string}>("select email from public.festival_passes order by email");
+    expect(passes.rows.map(p=>p.email)).toEqual(["asha@example.com","kiran@example.com","student@example.com"]);
+  });
+  it("toggles per-event room check-ins cleanly for authorised organisers", async () => {
+    await db.query("select public.toggle_event_room_checkin($1,'compile-vibes','student@example.com',true)",[organiser]);
+    let present = await db.query<{email:string}>("select email from public.event_checkins where event_id='compile-vibes'");
+    expect(present.rows).toEqual([{email:"student@example.com"}]);
+    await db.query("select public.toggle_event_room_checkin($1,'compile-vibes','student@example.com',false)",[organiser]);
+    present = await db.query<{email:string}>("select email from public.event_checkins where event_id='compile-vibes'");
+    expect(present.rows).toEqual([]);
   });
 });

@@ -148,41 +148,59 @@ export function downloadZenvikCertificatesCsv(
   );
 }
 
-export function buildEventSheetRows(
+export interface RoomCheckinRecord {
+  event_id: string;
+  email: string;
+  checked_in_at?: string | null;
+}
+
+export interface EventSheetOptions {
+  courseByEmail?: Map<string, string>;
+  roomCheckins?: RoomCheckinRecord[];
+}
+
+const EVENT_SHEET_HEADERS = [
+  "Entry #",
+  "Event",
+  "Team / Entry Name",
+  "Role",
+  "Participant Name",
+  "Email",
+  "Phone",
+  "College",
+  "Course",
+  "Pass Code",
+  "Payment Status",
+  "Fee (INR)",
+  "UTR / Reference",
+  "Gate Checked-In",
+  "Check-In Time (IST)",
+  "Room Checked-In",
+  "Event Desk Check-In / Score / Remarks",
+];
+
+function buildEventBodyRows(
   eventId: string,
   registrations: EventRegistration[],
   attendees: EnrichedAttendee[],
-  includePending = false
-) {
+  includePending = false,
+  options?: EventSheetOptions
+): Array<Array<string | number>> {
   const event = COMPETITIONS.find((c) => c.id === eventId);
   const title = event?.title || eventId;
   const attendeeMap = new Map(attendees.map((a) => [a.email.toLowerCase(), a]));
+  const roomSet = new Set(
+    (options?.roomCheckins || [])
+      .filter((c) => c.event_id === eventId)
+      .map((c) => c.email.trim().toLowerCase())
+  );
 
   const allowedStatuses = includePending ? new Set(["approved", "pending"]) : new Set(["approved"]);
   const entries = registrations
     .filter((r) => r.event_id === eventId && allowedStatuses.has(r.status))
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
 
-  const rows: Array<Array<string | number>> = [
-    [
-      "Entry #",
-      "Event",
-      "Team / Entry Name",
-      "Role",
-      "Participant Name",
-      "Email",
-      "Phone",
-      "College",
-      "Course",
-      "Pass Code",
-      "Payment Status",
-      "Fee (INR)",
-      "UTR / Reference",
-      "Gate Checked-In",
-      "Check-In Time (IST)",
-      "Event Desk Check-In / Score / Remarks",
-    ],
-  ];
+  const rows: Array<Array<string | number>> = [];
 
   entries.forEach((entry, idx) => {
     const entryNum = idx + 1;
@@ -196,18 +214,23 @@ export function buildEventSheetRows(
         college: entry.participant.college || "",
         course: entry.participant.course || "",
       },
-      ...(entry.members || []).map((m) => ({
-        role: "Teammate",
-        name: m.name || "",
-        email: m.email || "",
-        phone: m.phone || "",
-        college: m.college || "",
-        course: "",
-      })),
+      ...(entry.members || []).map((m) => {
+        const key = (m.email || "").trim().toLowerCase();
+        const pass = attendeeMap.get(key);
+        return {
+          role: "Teammate",
+          name: m.name || "",
+          email: m.email || "",
+          phone: m.phone || "",
+          college: m.college || "",
+          course: pass?.course || options?.courseByEmail?.get(key) || "",
+        };
+      }),
     ];
 
     participants.forEach((p, pIdx) => {
-      const pass = attendeeMap.get(p.email.toLowerCase());
+      const emailKey = p.email.trim().toLowerCase();
+      const pass = attendeeMap.get(emailKey);
       rows.push([
         entryNum,
         title,
@@ -224,12 +247,26 @@ export function buildEventSheetRows(
         pIdx === 0 ? entry.transaction_reference : "(with leader)",
         pass?.checkedInAt ? "YES" : "NO",
         formatIst(pass?.checkedInAt),
+        roomSet.has(emailKey) ? "YES" : "NO",
         "",
       ]);
     });
   });
 
   return rows;
+}
+
+export function buildEventSheetRows(
+  eventId: string,
+  registrations: EventRegistration[],
+  attendees: EnrichedAttendee[],
+  includePending = false,
+  options?: EventSheetOptions
+) {
+  return [
+    EVENT_SHEET_HEADERS,
+    ...buildEventBodyRows(eventId, registrations, attendees, includePending, options),
+  ];
 }
 
 /**
@@ -240,12 +277,102 @@ export function downloadEventSheetCsv(
   eventId: string,
   registrations: EventRegistration[],
   attendees: EnrichedAttendee[],
-  includePending = false
+  includePending = false,
+  options?: EventSheetOptions
 ) {
   const slug = eventSlug(eventId);
   triggerCsvDownload(
     `enigma-2.0-event-sheet-${slug}.csv`,
-    buildEventSheetRows(eventId, registrations, attendees, includePending)
+    buildEventSheetRows(eventId, registrations, attendees, includePending, options)
+  );
+}
+
+/**
+ * Single combined master workbook CSV across all competitions (no browser multi-download popups).
+ */
+export function buildAllEventSheetsCombinedRows(
+  registrations: EventRegistration[],
+  attendees: EnrichedAttendee[],
+  includePending = false,
+  options?: EventSheetOptions
+) {
+  const rows: Array<Array<string | number>> = [EVENT_SHEET_HEADERS];
+  for (const comp of COMPETITIONS) {
+    rows.push(...buildEventBodyRows(comp.id, registrations, attendees, includePending, options));
+  }
+  return rows;
+}
+
+export function downloadAllEventSheetsCombinedCsv(
+  registrations: EventRegistration[],
+  attendees: EnrichedAttendee[],
+  includePending = false,
+  options?: EventSheetOptions
+) {
+  triggerCsvDownload(
+    "enigma-2.0-all-events-master-sheet.csv",
+    buildAllEventSheetsCombinedRows(registrations, attendees, includePending, options)
+  );
+}
+
+/**
+ * Finance & UPI reconciliation ledger (1 row per entry for matching UTRs against bank statements).
+ */
+export function buildFinanceLedgerRows(
+  registrations: Array<
+    EventRegistration & { reviewer_name?: string | null; reviewed_at?: string | null }
+  >,
+  includeArchived = false
+) {
+  const entries = registrations
+    .filter((r) => includeArchived || r.status !== "archived")
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  return [
+    [
+      "Registration ID",
+      "Event",
+      "Team / Entry",
+      "Team Size",
+      "Amount (INR)",
+      "Status",
+      "UTR / Reference",
+      "Reviewed By",
+      "Reviewed At (IST)",
+      "Submitted At (IST)",
+      "Leader Name",
+      "Leader Email",
+      "Leader Phone",
+      "Review / Correction Note",
+    ],
+    ...entries.map((r) => [
+      r.id,
+      r.event_title,
+      r.team_name || "Solo Entry",
+      1 + (r.members?.length || 0),
+      r.amount,
+      statusLabel[r.status],
+      r.transaction_reference,
+      r.reviewer_name || "",
+      formatIst(r.reviewed_at),
+      formatIst(r.created_at),
+      r.participant.name || "",
+      r.participant.email || "",
+      r.participant.phone || "",
+      r.review_note || "",
+    ]),
+  ];
+}
+
+export function downloadFinanceLedgerCsv(
+  registrations: Array<
+    EventRegistration & { reviewer_name?: string | null; reviewed_at?: string | null }
+  >,
+  includeArchived = false
+) {
+  triggerCsvDownload(
+    "enigma-2.0-finance-reconciliation.csv",
+    buildFinanceLedgerRows(registrations, includeArchived)
   );
 }
 
@@ -254,7 +381,8 @@ export function downloadEventSheetCsv(
  */
 export function downloadRegistrationsCsv(
   registrations: EventRegistration[],
-  includeTeammates = true
+  includeTeammates = true,
+  courseByEmail?: Map<string, string>
 ) {
   if (!includeTeammates) {
     const rows = [
@@ -326,7 +454,7 @@ export function downloadRegistrationsCsv(
         email: m.email || "",
         phone: m.phone || "",
         college: m.college || "",
-        course: "",
+        course: courseByEmail?.get((m.email || "").trim().toLowerCase()) || "",
       })),
     ];
     people.forEach((p, idx) => {

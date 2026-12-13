@@ -6,6 +6,7 @@ import {
   computeDailySeries,
   computeDuplicateUtrSet,
   computeEventAnalytics,
+  computeTeammateClashMap,
   normalizeCollegeName,
 } from "../lib/terminal-analytics";
 
@@ -263,5 +264,46 @@ describe("computeDuplicateUtrSet", () => {
     expect(dupes.has("UTR999")).toBe(true);
     expect(dupes.has("UTR111")).toBe(false);
     expect(dupes.size).toBe(1);
+  });
+});
+
+describe("computeTeammateClashMap", () => {
+  it("flags overlapping leader or teammate emails within the same competition while ignoring cross-event or archived entries", () => {
+    const regs = [
+      makeReg({
+        id: "e1",
+        event_id: "compile-vibes",
+        status: "approved",
+        participant: { name: "Aarav", email: "aarav@example.com", phone: "1", college: "UDCS", course: "MSc" },
+        members: [{ name: "Neha", email: "NEHA@example.com", phone: "+919111111111", college: "UDCS" }],
+      }),
+      makeReg({
+        id: "e2",
+        event_id: "compile-vibes",
+        status: "pending",
+        participant: { name: "Neha", email: "neha@example.com", phone: "2", college: "UDCS", course: "MSc" },
+        members: [],
+      }),
+      makeReg({
+        id: "e3",
+        event_id: "decode-hunt",
+        status: "approved",
+        participant: { name: "Neha", email: "neha@example.com", phone: "2", college: "UDCS", course: "MSc" },
+        members: [],
+      }),
+      makeReg({
+        id: "e4",
+        event_id: "compile-vibes",
+        status: "archived",
+        participant: { name: "Aarav", email: "aarav@example.com", phone: "1", college: "UDCS", course: "MSc" },
+        members: [],
+      }),
+    ];
+
+    const clashes = computeTeammateClashMap(regs);
+    expect(clashes.get("e1")).toEqual(["neha@example.com"]);
+    expect(clashes.get("e2")).toEqual(["neha@example.com"]);
+    expect(clashes.has("e3")).toBe(false);
+    expect(clashes.has("e4")).toBe(false);
   });
 });

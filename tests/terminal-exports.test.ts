@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   build60dbCheckedInRows,
+  buildAllEventSheetsCombinedRows,
   buildEventSheetRows,
+  buildFinanceLedgerRows,
   csvCell,
   type EnrichedAttendee,
 } from "@/lib/terminal-exports";
@@ -73,12 +75,67 @@ describe("terminal exports & deduplication", () => {
         updated_at: "2026-12-05T10:05:00.000Z",
       },
     ];
-    const rows = buildEventSheetRows("compile-vibes", regs, attendees, false);
+    const rows = buildEventSheetRows("compile-vibes", regs, attendees, false, {
+      roomCheckins: [{ event_id: "compile-vibes", email: "asha@example.com" }],
+    });
     expect(rows).toHaveLength(3); // Header + Leader + Teammate
     expect(rows[1][3]).toBe("Leader");
     expect(rows[1][13]).toBe("YES"); // Asha checked in
+    expect(rows[1][15]).toBe("YES"); // Asha room checked in
     expect(rows[2][3]).toBe("Teammate");
+    expect(rows[2][8]).toBe("BSc CS"); // Course enriched from attendee/profile
     expect(rows[2][13]).toBe("NO"); // Ravi not yet checked in
+  });
+
+  it("builds a combined single-workbook master sheet and finance reconciliation ledger", () => {
+    const regs = [
+      {
+        id: "reg-1",
+        event_id: "compile-vibes",
+        event_title: "Prompt & Play",
+        team_name: "ByteCrew",
+        members: [],
+        participant: { name: "Asha Patil", email: "asha@example.com", phone: "+919876543210", college: "UDCS", course: "MSc CS" },
+        id_card_path: "u1/id/1.jpg",
+        receipt_path: "u1/receipt/1.jpg",
+        transaction_reference: "UTR998877",
+        amount: 149,
+        status: "approved" as const,
+        review_note: "",
+        reviewer_name: "Mayur Shewale",
+        ticket_code: "ENG27-ABC",
+        version: 1,
+        created_at: "2026-12-05T10:00:00.000Z",
+        updated_at: "2026-12-05T10:05:00.000Z",
+      },
+      {
+        id: "reg-2",
+        event_id: "decode-hunt",
+        event_title: "The Last Key",
+        team_name: "",
+        members: [],
+        participant: { name: "Ravi More", email: "ravi@example.com", phone: "+919876543211", college: "UDCS", course: "BSc CS" },
+        id_card_path: "u2/id/1.jpg",
+        receipt_path: "u2/receipt/1.jpg",
+        transaction_reference: "UTR112233",
+        amount: 149,
+        status: "archived" as const,
+        review_note: "Cancelled",
+        reviewer_name: "Veman Chippa",
+        ticket_code: null,
+        version: 2,
+        created_at: "2026-12-05T11:00:00.000Z",
+        updated_at: "2026-12-05T11:05:00.000Z",
+      },
+    ];
+
+    const combined = buildAllEventSheetsCombinedRows(regs, attendees, false);
+    expect(combined).toHaveLength(2); // 1 shared header + 1 approved participant row across all competitions
+
+    const finance = buildFinanceLedgerRows(regs);
+    expect(finance).toHaveLength(2); // Excludes archived by default
+    expect(finance[1][6]).toBe("UTR998877");
+    expect(finance[1][7]).toBe("Mayur Shewale");
   });
 
   it("escapes CSV formula injection safely", () => {

@@ -21,7 +21,7 @@ export default function InformationLayout({ title, summary, children }: { title:
         <Link href="/account-information" className="underline underline-offset-4">About student accounts</Link>
         <Link href="/privacy" className="underline underline-offset-4">Privacy policy</Link>
         <Link href="/terms" className="underline underline-offset-4">Terms of use</Link>
-        <a href="mailto:info.veman99@gmail.com" className="underline underline-offset-4">Contact the team</a>
+        <a href="mailto:veman@enigmaudcs.in" className="underline underline-offset-4">Contact the team</a>
       </nav>
       <p className="mt-6 text-xs leading-6 text-slate-500">Enigma organising team · Department of Computer Science · University of Mumbai</p>
     </div>
