@@ -102,6 +102,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     shortDescription: "A fast-paced four-phase hackathon in 180 minutes—Quiz, Big Bounty, Logic Codes, and AI Automation. Think. Solve. Win.",
     fullDescription: "ENIGTRON is a fast-paced, four-phase hackathon designed to test participants’ technical knowledge, problem-solving ability, logic, and creativity across 180 minutes: Phase 1 – Quiz, Phase 2 – Big Bounty, Phase 3 – Logic Codes, and Phase 4 – AI Automation.",
+    videoUrl: "/videos/events/enigtron.mp4",
     cyberTheme: "OPTICAL_BLACKOUT_ZERO",
     accentColor: "magenta",
     rules: [
