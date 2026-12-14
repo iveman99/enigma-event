@@ -1,4 +1,5 @@
 import "@/app/enigma2/typography.css";
+import { ArrowLeft } from "lucide-react";
 import EnigmaBrand from "./EnigmaBrand";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,10 +41,17 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
             <EnigmaBrand compact />
           </Link>
 
-          <nav className="flex items-center gap-1.5 sm:gap-3 text-[11px] sm:text-xs font-medium shrink-0">
+          <nav className="flex items-center gap-1 sm:gap-2.5 text-[11px] sm:text-xs font-medium shrink-0">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 sm:px-3.5 py-1.5 text-slate-100 hover:border-cyan-300/50 hover:bg-white/[0.12] hover:text-white transition-all whitespace-nowrap"
+            >
+              <ArrowLeft size={12} className="shrink-0" />
+              <span>Home</span>
+            </Link>
             <Link
               href="/events"
-              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 sm:px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
+              className="rounded-full border border-white/10 bg-white/[0.04] px-2 sm:px-3.5 py-1.5 text-slate-200 hover:border-cyan-300/40 hover:bg-white/[0.08] hover:text-white transition-all"
             >
               Events
             </Link>
@@ -55,7 +63,7 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
             </Link>
             <Link
               href="/passes"
-              className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-3 sm:px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-2.5 sm:px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all whitespace-nowrap"
             >
               My account ↗
             </Link>
