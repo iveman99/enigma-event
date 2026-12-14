@@ -48,6 +48,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     shortDescription: "From your first prompt to a working prototype, use AI tools to code, create and innovate!",
     fullDescription: "Prompt & Play is a 3-hour AI Vibe Coding Challenge where ideas meet innovation! Use AI tools to build creative prototypes and bring them to life through a live demo.",
+    videoUrl: "/videos/events/prompt-and-play.mp4",
     cyberTheme: "NEURAL_SYNTHESIS_V2",
     accentColor: "cyan",
     rules: [
