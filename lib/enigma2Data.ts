@@ -199,6 +199,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     shortDescription: "Ready to dominate, gamers?! Show off your skills, crush the competition, and fight your way to the top.",
     fullDescription: "Ready to dominate, gamers?! Show off your skills, crush the competition, and fight your way to the top. It's time to play, compete, and claim victory at our Tech Fest!",
+    videoUrl: "/videos/events/bges.mp4",
     cyberTheme: "CYBER_ARENA_KNOCKOUT",
     accentColor: "green",
     rules: [
