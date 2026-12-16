@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Github, LoaderCircle, LockKeyhole, LogOut, Mail, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Github, LoaderCircle, LockKeyhole, LogOut, Mail, Phone, ShieldCheck, X } from "lucide-react";
 import { useAuth, type AuthResult, type OtpRequest } from "@/lib/authContext";
 import { basicProfileSchema, requestOtpSchema } from "@/lib/auth/validation";
 import EnigmaBrand from "./EnigmaBrand";
@@ -224,7 +224,39 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
             <button type="button" className={buttonClass} onClick={() => { setError(null); setProfileStep(1); setOnboardingStep("edit"); }}>Edit profile<ArrowRight size={16} /></button>
             <button type="button" disabled={pending} onClick={() => void run(async () => { const result = await signOut(); if (result.success) { setStage("details"); setEmail(""); setPhone(""); setFirstName(""); setLastName(""); } return result; })} className="flex w-full items-center justify-center gap-2 text-sm text-slate-400 hover:text-white"><LogOut size={15} />Sign out</button>
           </div>}
-          <div className="mt-7 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-500">Need help? <a href="tel:+918828069553" className="text-slate-300 underline underline-offset-4">Contact the organising team</a>.</div>
+          <div className="mt-7 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400">
+            <p className="font-medium text-slate-300">Need help? Contact the organising team:</p>
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <a
+                href="mailto:veman@enigmaudcs.in"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200"
+              >
+                <Mail size={13} className="shrink-0 text-cyan-300" />
+                <span className="truncate">veman@enigmaudcs.in</span>
+              </a>
+              <a
+                href="mailto:mayur@enigmaudcs.in"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200"
+              >
+                <Mail size={13} className="shrink-0 text-cyan-300" />
+                <span className="truncate">mayur@enigmaudcs.in</span>
+              </a>
+              <a
+                href="tel:+918828069553"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200"
+              >
+                <Phone size={13} className="shrink-0 text-emerald-300" />
+                <span className="truncate">Mayur · +91 88280 69553</span>
+              </a>
+              <a
+                href="tel:+918010233295"
+                className="flex min-w-0 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-slate-200 transition hover:border-cyan-300/40 hover:text-cyan-200"
+              >
+                <Phone size={13} className="shrink-0 text-emerald-300" />
+                <span className="truncate">Sairaj · +91 80102 33295</span>
+              </a>
+            </div>
+          </div>
         </section>
       </div>
     </div>, document.body
