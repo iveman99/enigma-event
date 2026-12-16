@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/lib/authContext";
@@ -44,6 +44,18 @@ function Enigma2Content() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isPassesOpen, setIsPassesOpen] = useState(false);
 
+  const scrollToEventsSection = useCallback((replace = false) => {
+    const eventsSection = document.getElementById("events");
+    if (eventsSection) {
+      eventsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (typeof window !== "undefined") {
+        window.history[replace ? "replaceState" : "pushState"](null, "", "/#events");
+      }
+      return;
+    }
+    router[replace ? "replace" : "push"]("/#events");
+  }, [router]);
+
   useEffect(() => {
     if (!user?.isRegistrationReady) return;
     if (showAuthModal && (onboardingStep === "edit" || onboardingStep === "profile")) return;
@@ -51,7 +63,7 @@ function Enigma2Content() {
     if (!eventId) return;
     if (eventId === "choose") {
       sessionStorage.removeItem("enigma-registration-event");
-      router.replace("/#events");
+      scrollToEventsSection(true);
       return;
     }
     if (COMPETITIONS.some((event) => event.id === eventId)) {
@@ -67,7 +79,7 @@ function Enigma2Content() {
       setIsRegisterOpen(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [user, showAuthModal, onboardingStep, setShowAuthModal, router]);
+  }, [user, showAuthModal, onboardingStep, setShowAuthModal, router, scrollToEventsSection]);
 
   const authModalOpen = isAuthOpen || showAuthModal;
   const handleCloseAuth = () => {
@@ -79,7 +91,11 @@ function Enigma2Content() {
 
   const handleOpenRegister = (eventId?: string) => {
     const event = COMPETITIONS.find((item) => item.id === eventId);
-    router.push(event ? eventPath(event.id) : "/#events");
+    if (event) {
+      router.push(eventPath(event.id));
+      return;
+    }
+    scrollToEventsSection(false);
   };
 
   const handleOpenAuth = () => {

@@ -47,7 +47,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
     <section
       id="events"
       ref={sectionRef}
-      className="py-24 sm:py-32 relative overflow-hidden bg-[#07080b] select-none"
+      className="py-24 sm:py-32 scroll-mt-20 relative overflow-hidden bg-[#07080b] select-none"
     >
       {/* 1. Cinematic Arena Background - High-Tech Battleground Stadium */}
       <motion.div
