@@ -34,7 +34,7 @@ export default function Enigma2Events({ onSelectEventForRegister }: Enigma2Event
 
   const bgY = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
 
-  const categories = ["All", "Coding", "Problem Solving", "Gaming"];
+  const categories = ["All", "Coding", "Treasure Hunt", "Gaming"];
 
   // Filter 4 core competitive arena events (The Arcade is featured in its own dedicated section)
   const filteredEvents = ENIGMA2_EVENTS.filter((e) => {

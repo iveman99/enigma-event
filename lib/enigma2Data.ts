@@ -5,7 +5,7 @@ export interface Enigma2Event {
   day: string;
   date: string;
   duration?: string;
-  category: "Coding" | "Problem Solving" | "Gaming" | "Innovation";
+  category: "Coding" | "Treasure Hunt" | "Gaming" | "Innovation";
   badge: "Solo" | "Team" | "Solo / Team";
   fee: string;
   feeNote?: string;
@@ -147,7 +147,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     day: "16 Jan 2027",
     date: "16 January 2027",
     duration: "2 Hours",
-    category: "Problem Solving",
+    category: "Treasure Hunt",
     badge: "Solo / Team",
     fee: "₹149",
     feeNote: "₹149 entry (1–3 team members).",
