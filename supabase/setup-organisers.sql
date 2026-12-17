@@ -1,5 +1,5 @@
--- Strict 4-account ENIGMA 2.0 organiser provisioning script.
--- Each listed account must sign in and verify its email before running this script.
+-- Strict 5-account ENIGMA 2.0 organiser provisioning script.
+-- Run after applying supabase/migrations/202612170001_expand_organiser_allowlist_and_auto_sync.sql.
 begin;
 
 delete from public.organisers o
@@ -12,7 +12,8 @@ where not exists (
       'veman@enigmaudcs.in',
       'deeksha@enigmaudcs.in',
       'mayur@enigmaudcs.in',
-      'priyanka@enigmaudcs.in'
+      'priyanka@enigmaudcs.in',
+      'aditya@enigmaudcs.in'
     )
 );
 
@@ -23,7 +24,8 @@ where email_confirmed_at is not null
     'veman@enigmaudcs.in',
     'deeksha@enigmaudcs.in',
     'mayur@enigmaudcs.in',
-    'priyanka@enigmaudcs.in'
+    'priyanka@enigmaudcs.in',
+    'aditya@enigmaudcs.in'
   )
 on conflict(user_id) do nothing;
 

@@ -9,6 +9,7 @@ export const AUTHORISED_ORGANISER_EMAILS = [
   "deeksha@enigmaudcs.in",
   "mayur@enigmaudcs.in",
   "priyanka@enigmaudcs.in",
+  "aditya@enigmaudcs.in",
 ] as const;
 
 const ORGANISER_EMAIL_SET: ReadonlySet<string> = new Set(AUTHORISED_ORGANISER_EMAILS);

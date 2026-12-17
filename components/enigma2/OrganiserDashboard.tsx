@@ -2749,10 +2749,10 @@ export default function OrganiserDashboard() {
                       </p>
                       <h3 className="mt-1 flex items-center gap-2 text-lg font-semibold text-white">
                         <ShieldCheck size={17} className="text-emerald-300" />
-                        Authorised Organisers (4)
+                        Authorised Organisers ({organiserRoster.length || 5})
                       </h3>
                       <p className="mt-1 text-xs text-slate-400">
-                        Only these four <code className="text-cyan-200">@enigmaudcs.in</code> accounts can open this console. After a new organiser creates their account, re-run <code className="text-cyan-200">setup-organisers.sql</code> in Supabase if &ldquo;DB Synced&rdquo; is pending.
+                        Only these five <code className="text-cyan-200">@enigmaudcs.in</code> accounts can open this console. Verified accounts auto-sync via database trigger after applying the latest migration (or run <code className="text-cyan-200">setup-organisers.sql</code> in Supabase if &ldquo;DB Synced&rdquo; is pending).
                       </p>
                     </div>
                     <div className="space-y-2.5">

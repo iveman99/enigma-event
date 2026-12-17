@@ -198,6 +198,8 @@ function AuthProviderRoot({ children }: { children: React.ReactNode }) {
               setTerminalAccess(false);
               terminalCheckedUserRef.current = null;
               lastRegistrationsCheckRef.current = 0;
+            } else if (force && !terminalAccessRef.current) {
+              terminalCheckedUserRef.current = null;
             }
             void fetchTerminalAccessForUser(nextUser.id, current);
             return nextUser;
@@ -251,7 +253,9 @@ function AuthProviderRoot({ children }: { children: React.ReactNode }) {
       terminalAccessRef.current = cached.terminalAccess;
       lastSessionCheckRef.current = cached.checkedAt;
       lastRegistrationsCheckRef.current = cached.checkedAt;
-      terminalCheckedUserRef.current = cached.user.id;
+      const shouldRecheckOrganiser =
+        !cached.terminalAccess && cached.user.email.toLowerCase().endsWith("@enigmaudcs.in");
+      terminalCheckedUserRef.current = shouldRecheckOrganiser ? null : cached.user.id;
       void Promise.resolve().then(() => {
         if (!active) return;
         setUser(cached.user);
@@ -259,6 +263,9 @@ function AuthProviderRoot({ children }: { children: React.ReactNode }) {
         setTerminalAccess(cached.terminalAccess);
         setConfigured(true);
         setIsLoading(false);
+        if (shouldRecheckOrganiser) {
+          void fetchTerminalAccessForUser(cached.user.id, generation.current);
+        }
       });
 
       if (!isSessionCheckFresh(cached.checkedAt)) {
@@ -297,7 +304,7 @@ function AuthProviderRoot({ children }: { children: React.ReactNode }) {
       active = false;
       window.removeEventListener("focus", onFocus);
     };
-  }, [refreshSession, router]);
+  }, [fetchTerminalAccessForUser, refreshSession, router]);
 
   const requestEmailOtp = async (input: OtpRequest): Promise<AuthResult> => {
     try {

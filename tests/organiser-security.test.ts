@@ -76,13 +76,14 @@ beforeEach(() => {
   });
 });
 
-describe("strict 4-account organiser allowlist", () => {
-  it("allows only the 4 authorised @enigmaudcs.in emails (case-insensitive)", () => {
+describe("strict 5-account organiser allowlist", () => {
+  it("allows only the 5 authorised @enigmaudcs.in emails (case-insensitive)", () => {
     expect(AUTHORISED_ORGANISER_EMAILS).toEqual([
       "veman@enigmaudcs.in",
       "deeksha@enigmaudcs.in",
       "mayur@enigmaudcs.in",
       "priyanka@enigmaudcs.in",
+      "aditya@enigmaudcs.in",
     ]);
 
     for (const email of AUTHORISED_ORGANISER_EMAILS) {
@@ -178,7 +179,7 @@ describe("strict 4-account organiser allowlist", () => {
     expect(await (await accessCheck()).json()).toEqual({ allowed: false });
   });
 
-  it("permits each of the 4 verified allowlisted accounts with public.organisers membership", async () => {
+  it("permits each of the 5 verified allowlisted accounts with public.organisers membership", async () => {
     mocks.roleData = { user_id: uid };
     for (const email of AUTHORISED_ORGANISER_EMAILS) {
       mocks.getUser.mockResolvedValue({
@@ -292,6 +293,36 @@ describe("database organiser allowlist migration", () => {
         [vemanId, staleId]
       );
       expect(checks.rows[0]).toEqual({ ok_veman: true, ok_stale: false });
+
+      await db.exec(
+        readFileSync(
+          new URL("../supabase/migrations/202612170001_expand_organiser_allowlist_and_auto_sync.sql", import.meta.url),
+          "utf8"
+        )
+      );
+
+      // Verify Aditya starts unconfirmed -> no access, then auto-provisions once email_confirmed_at is set.
+      const adityaId = "00000000-0000-4000-8000-000000000105";
+      const outsiderDomainId = "00000000-0000-4000-8000-000000000197";
+      await db.query(
+        `insert into auth.users(id, email, email_confirmed_at) values
+          ($1, 'aditya@enigmaudcs.in', null),
+          ($2, 'someone@enigmaudcs.in', now())`,
+        [adityaId, outsiderDomainId]
+      );
+      expect(
+        (await db.query<{ ok: boolean }>("select public.is_authorised_organiser($1) as ok", [adityaId])).rows[0].ok
+      ).toBe(false);
+      expect(
+        (await db.query<{ ok: boolean }>("select public.is_authorised_organiser($1) as ok", [outsiderDomainId])).rows[0].ok
+      ).toBe(false);
+
+      await db.query("update auth.users set email_confirmed_at = now() where id = $1", [adityaId]);
+      const finalRows = await db.query<{ user_id: string }>("select user_id from public.organisers order by user_id");
+      expect(finalRows.rows.map((r) => r.user_id)).toEqual([vemanId, deekshaId, mayurId, priyankaId, adityaId]);
+      expect(
+        (await db.query<{ ok: boolean }>("select public.is_authorised_organiser($1) as ok", [adityaId])).rows[0].ok
+      ).toBe(true);
     } finally {
       await db.close();
     }
