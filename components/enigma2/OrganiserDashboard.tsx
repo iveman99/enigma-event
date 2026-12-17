@@ -184,6 +184,8 @@ export default function OrganiserDashboard() {
   const [currentOrganiser, setCurrentOrganiser] = useState<CurrentOrganiser | null>(null);
   const [organiserRoster, setOrganiserRoster] = useState<OrganiserRosterItem[]>([]);
   const [eventCheckins, setEventCheckins] = useState<RoomCheckinRecord[]>([]);
+  const [roomCheckinPending, setRoomCheckinPending] = useState<Set<string>>(() => new Set());
+  const roomCheckinPendingRef = useRef<Set<string>>(new Set());
 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -282,7 +284,10 @@ export default function OrganiserDashboard() {
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const r = await fetch("/api/organiser", { cache: "no-store" });
+      const [r, arrivalResponse] = await Promise.all([
+        fetch("/api/organiser", { cache: "no-store" }),
+        fetch("/api/organiser/check-in", { cache: "no-store" }).catch(() => null),
+      ]);
       const d = await r.json();
       if (!r.ok) {
         if (r.status === 401 || r.status === 403) setAllowed(false);
@@ -302,17 +307,21 @@ export default function OrganiserDashboard() {
       setError("");
       setLastSyncedAt(new Date().toISOString());
 
-      try {
-        const arrivalResponse = await fetch("/api/organiser/check-in", { cache: "no-store" });
-        const arrivals = await arrivalResponse.json();
-        if (arrivalResponse.ok) {
-          setAttendees(arrivals.attendees || []);
-          setPassAudit(arrivals.duplicateAudit || null);
-        } else {
+      if (arrivalResponse) {
+        try {
+          const arrivals = await arrivalResponse.json();
+          if (arrivalResponse.ok) {
+            setAttendees(arrivals.attendees || []);
+            setPassAudit(arrivals.duplicateAudit || null);
+          } else {
+            setAttendees([]);
+            setPassAudit(null);
+          }
+        } catch {
           setAttendees([]);
           setPassAudit(null);
         }
-      } catch {
+      } else {
         setAttendees([]);
         setPassAudit(null);
       }
@@ -651,16 +660,65 @@ export default function OrganiserDashboard() {
   };
 
   const toggleRoomCheckin = async (eventId: string, email: string, currentlyPresent: boolean) => {
-    await work(async () => {
+    const emailLower = email.trim().toLowerCase();
+    const key = `${eventId}::${emailLower}`;
+    if (roomCheckinPendingRef.current.has(key)) return;
+
+    const nextPending = new Set(roomCheckinPendingRef.current);
+    nextPending.add(key);
+    roomCheckinPendingRef.current = nextPending;
+    setRoomCheckinPending(nextPending);
+    setError("");
+
+    let previousRow: RoomCheckinRecord | undefined;
+    const optimisticAt = new Date().toISOString();
+    setEventCheckins((prev) => {
+      previousRow = prev.find(
+        (c) => c.event_id === eventId && c.email.toLowerCase() === emailLower
+      );
+      if (!currentlyPresent) {
+        if (previousRow) return prev;
+        return [
+          ...prev,
+          {
+            event_id: eventId,
+            email: emailLower,
+            checked_in_at: optimisticAt,
+            checked_in_by: currentOrganiser?.id || null,
+          },
+        ];
+      }
+      return prev.filter(
+        (c) => !(c.event_id === eventId && c.email.toLowerCase() === emailLower)
+      );
+    });
+
+    cyberAudio.playClick();
+    setNotice(!currentlyPresent ? `Marked ${emailLower} present in room.` : `Removed ${emailLower} room check-in.`);
+
+    try {
       await action({
         action: "eventCheckin",
         eventId,
-        email,
+        email: emailLower,
         present: !currentlyPresent,
       });
-      await refresh(true);
-      setNotice(!currentlyPresent ? `Marked ${email} present in room.` : `Removed ${email} room check-in.`);
-    });
+    } catch (e) {
+      // Roll back only this row if server failed
+      setEventCheckins((prev) => {
+        const cleaned = prev.filter(
+          (c) => !(c.event_id === eventId && c.email.toLowerCase() === emailLower)
+        );
+        return currentlyPresent && previousRow ? [...cleaned, previousRow] : cleaned;
+      });
+      setNotice("");
+      setError(e instanceof Error ? e.message : "Room attendance couldn't be updated.");
+    } finally {
+      const done = new Set(roomCheckinPendingRef.current);
+      done.delete(key);
+      roomCheckinPendingRef.current = done;
+      setRoomCheckinPending(done);
+    }
   };
 
   const loadBothDocuments = async (regId: string) => {
@@ -3040,7 +3098,7 @@ export default function OrganiserDashboard() {
           attendees={attendees}
           registrations={registrations}
           roomCheckinSet={roomCheckinSet}
-          busy={busy}
+          pendingRoomKeys={roomCheckinPending}
           onClose={() => setInspectedStudentEmail(null)}
           onInspectEntry={(regId) => {
             setInspectedStudentEmail(null);
@@ -3061,7 +3119,7 @@ export default function OrganiserDashboard() {
           registrations={registrations}
           attendees={attendees}
           roomCheckinSet={roomCheckinSet}
-          busy={busy}
+          pendingRoomKeys={roomCheckinPending}
           onClose={() => setRoomEventId(null)}
           onToggleRoomCheckin={(eventId, email, inRoom) => {
             void toggleRoomCheckin(eventId, email, inRoom);
@@ -3110,7 +3168,7 @@ function StudentCrmDrawer({
   attendees,
   registrations,
   roomCheckinSet,
-  busy,
+  pendingRoomKeys,
   onClose,
   onInspectEntry,
   onToggleRoomCheckin,
@@ -3120,7 +3178,7 @@ function StudentCrmDrawer({
   attendees: EnrichedAttendee[];
   registrations: OrganiserRegistration[];
   roomCheckinSet: Set<string>;
-  busy: boolean;
+  pendingRoomKeys: Set<string>;
   onClose: () => void;
   onInspectEntry: (registrationId: string) => void;
   onToggleRoomCheckin: (eventId: string, email: string, inRoom: boolean) => void;
@@ -3282,9 +3340,9 @@ function StudentCrmDrawer({
                     {reg.status === "approved" && (
                       <button
                         type="button"
-                        disabled={busy}
+                        disabled={pendingRoomKeys.has(`${reg.event_id}::${emailLower}`)}
                         onClick={() => onToggleRoomCheckin(reg.event_id, emailLower, inRoom)}
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer disabled:opacity-40 ${
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer disabled:opacity-70 ${
                           inRoom
                             ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
                             : "border-white/15 text-slate-300 hover:border-emerald-400/40"
@@ -3310,7 +3368,7 @@ function RoomAttendanceDrawer({
   registrations,
   attendees,
   roomCheckinSet,
-  busy,
+  pendingRoomKeys,
   onClose,
   onToggleRoomCheckin,
 }: {
@@ -3318,7 +3376,7 @@ function RoomAttendanceDrawer({
   registrations: OrganiserRegistration[];
   attendees: EnrichedAttendee[];
   roomCheckinSet: Set<string>;
-  busy: boolean;
+  pendingRoomKeys: Set<string>;
   onClose: () => void;
   onToggleRoomCheckin: (eventId: string, email: string, inRoom: boolean) => void;
 }) {
@@ -3413,9 +3471,9 @@ function RoomAttendanceDrawer({
                 </div>
                 <button
                   type="button"
-                  disabled={busy}
+                  disabled={pendingRoomKeys.has(`${eventId}::${p.email}`)}
                   onClick={() => onToggleRoomCheckin(eventId, p.email, inRoom)}
-                  className={`min-h-[42px] w-full sm:w-auto shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-40 ${
+                  className={`min-h-[42px] w-full sm:w-auto shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition cursor-pointer disabled:opacity-70 ${
                     inRoom
                       ? "border-emerald-400/50 bg-emerald-400 text-slate-950 hover:bg-emerald-300"
                       : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-emerald-400/40"
