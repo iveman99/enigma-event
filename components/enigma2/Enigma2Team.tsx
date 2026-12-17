@@ -13,7 +13,7 @@ interface TeamMember {
   lead?: boolean;
 }
 
-// Exactly 16 Team Members split 8 by 8 into two parallel auto-scrolling rows
+// 18 Team Members split 9 by 9 into two parallel auto-scrolling rows
 const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "iVeman", 
@@ -119,6 +119,12 @@ const ROW_2_MEMBERS: TeamMember[] = [
     role: "Core Volunteer", 
     linkedin: "https://www.linkedin.com/in/nikita-tiwari-a91026285", 
     image: "/images/team/nikita.png" 
+  },
+  { 
+    name: "Sairaj Patil", 
+    role: "Core Volunteer", 
+    linkedin: "https://www.linkedin.com/", 
+    image: "/images/team/sairaj.png" 
   },
 ];
 
