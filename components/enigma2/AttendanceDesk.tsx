@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import jsQR from "jsqr";
 import {
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   Flashlight,
   Phone,
+  RefreshCw,
   RotateCcw,
   Search,
   ShieldCheck,
@@ -18,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { COMPETITIONS } from "@/lib/registration";
+import { parsePassCode } from "@/lib/festival-pass";
 import { cyberAudio } from "@/lib/audio";
 import {
   download60dbCheckedInCsv,
@@ -42,7 +44,23 @@ type DuplicateAudit = {
   duplicateEmails: string[];
 };
 
+type ScanHud = {
+  tone: "success" | "warn" | "error";
+  title: string;
+  detail?: string;
+};
+
 type Detector = { detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>> };
+
+function toPreview(attendee: EnrichedAttendee): Preview {
+  return {
+    name: attendee.name,
+    email: attendee.email,
+    phone: attendee.phone,
+    checkedInAt: attendee.checkedInAt,
+    events: attendee.events.map((ev) => ({ id: ev.id, title: ev.title, team: ev.team })),
+  };
+}
 
 export default function AttendanceDesk({
   onAttendanceUpdated,
@@ -61,11 +79,13 @@ export default function AttendanceDesk({
   const [duplicateAlert, setDuplicateAlert] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [camera, setCamera] = useState(false);
   const [startingCamera, setStartingCamera] = useState(false);
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
-  const [expressMode, setExpressMode] = useState(false);
+  const [expressMode, setExpressMode] = useState(true);
+  const [scanHud, setScanHud] = useState<ScanHud | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const passResultRef = useRef<HTMLDivElement>(null);
@@ -73,14 +93,47 @@ export default function AttendanceDesk({
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
   const lastFrame = useRef(0);
-  const scanning = useRef(false);
-  const expressRef = useRef(false);
+  const frameTickRef = useRef(0);
+  const lastAnyScanRef = useRef(0);
+  const recentScansRef = useRef<Map<string, number>>(new Map());
+  const inFlightTokensRef = useRef<Set<string>>(new Set());
+  const hudTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const expressRef = useRef(true);
+
+  const passByToken = useMemo(() => {
+    const map = new Map<string, EnrichedAttendee>();
+    for (const attendee of attendees) {
+      const token = parsePassCode(attendee.passCode);
+      if (token) map.set(token, attendee);
+    }
+    return map;
+  }, [attendees]);
+
+  const passByTokenRef = useRef(passByToken);
+  useEffect(() => {
+    passByTokenRef.current = passByToken;
+  }, [passByToken]);
 
   useEffect(() => {
     expressRef.current = expressMode;
   }, [expressMode]);
 
-  const refresh = useCallback(async () => {
+  const showHud = useCallback((hud: ScanHud) => {
+    if (hudTimerRef.current) clearTimeout(hudTimerRef.current);
+    setScanHud(hud);
+    hudTimerRef.current = setTimeout(() => {
+      setScanHud(null);
+    }, 2800);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hudTimerRef.current) clearTimeout(hudTimerRef.current);
+    };
+  }, []);
+
+  const refresh = useCallback(async (manual = false) => {
+    if (manual) setSyncing(true);
     try {
       const response = await fetch("/api/organiser/check-in", { cache: "no-store" });
       const data = await response.json();
@@ -89,11 +142,13 @@ export default function AttendanceDesk({
       setAudit(data.duplicateAudit || null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Attendance couldn't be loaded.");
+    } finally {
+      if (manual) setSyncing(false);
     }
   }, []);
 
   useEffect(() => {
-    void Promise.resolve().then(refresh);
+    void Promise.resolve().then(() => refresh(false));
   }, [refresh]);
 
   const stopCamera = useCallback(() => {
@@ -107,13 +162,157 @@ export default function AttendanceDesk({
     setTorchOn(false);
     setCamera(false);
     setStartingCamera(false);
+    setScanHud(null);
   }, []);
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
+  const patchAttendeeCheckIn = useCallback(
+    (email: string, checkedInAt: string | null) => {
+      const normalizedEmail = email.trim().toLowerCase();
+      setAttendees((prev) =>
+        prev.map((a) =>
+          a.email.trim().toLowerCase() === normalizedEmail ? { ...a, checkedInAt } : a
+        )
+      );
+      setPerson((prev) =>
+        prev && prev.email.trim().toLowerCase() === normalizedEmail
+          ? { ...prev, checkedInAt }
+          : prev
+      );
+    },
+    []
+  );
+
   const request = useCallback(
-    async (action: "preview" | "checkin" | "reverse", value = code) => {
+    async (
+      action: "preview" | "checkin" | "reverse",
+      value = code,
+      options?: { fromCamera?: boolean }
+    ) => {
+      const trimmedCode = value.trim();
+      if (!trimmedCode) return;
+      const token = parsePassCode(trimmedCode);
+      const localMatch = token ? passByTokenRef.current.get(token) : undefined;
+
+      // Instant 0ms local preview when student is already loaded in the attendance roster
+      if (action === "preview" && localMatch) {
+        setError("");
+        setNotice("");
+        setCode(localMatch.passCode || trimmedCode);
+        setPerson(toPreview(localMatch));
+        if (localMatch.checkedInAt) {
+          setDuplicateAlert(`Already checked in at ${formatIst(localMatch.checkedInAt)}.`);
+          if (options?.fromCamera) {
+            showHud({
+              tone: "warn",
+              title: "Already checked in",
+              detail: `${localMatch.name} · ${formatIst(localMatch.checkedInAt)}`,
+            });
+          }
+        } else {
+          setDuplicateAlert("");
+          if (options?.fromCamera) {
+            showHud({
+              tone: "success",
+              title: "Pass ready to confirm",
+              detail: localMatch.name,
+            });
+          }
+        }
+        if (!options?.fromCamera) {
+          requestAnimationFrame(() => {
+            passResultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        }
+        return;
+      }
+
+      // Luma-instant optimistic check-in (<10ms UI response) backed by fast server commit
+      if (action === "checkin" && localMatch && token) {
+        if (localMatch.checkedInAt) {
+          const msg = `Duplicate scan blocked — already checked in at ${formatIst(localMatch.checkedInAt)}.`;
+          setCode(trimmedCode);
+          setPerson(toPreview(localMatch));
+          setError("");
+          setNotice("");
+          setDuplicateAlert(msg);
+          showHud({
+            tone: "warn",
+            title: "Already checked in",
+            detail: `${localMatch.name} · ${formatIst(localMatch.checkedInAt)}`,
+          });
+          if (typeof navigator !== "undefined" && navigator.vibrate) {
+            navigator.vibrate([120, 60, 120]);
+          }
+          return;
+        }
+
+        if (inFlightTokensRef.current.has(token)) return;
+        inFlightTokensRef.current.add(token);
+
+        const optimisticAt = new Date().toISOString();
+        const optimisticPerson: Preview = { ...toPreview(localMatch), checkedInAt: optimisticAt };
+        setCode(trimmedCode);
+        setPerson(optimisticPerson);
+        setError("");
+        setDuplicateAlert("");
+        setNotice(`Arrival confirmed for ${localMatch.name}.`);
+        patchAttendeeCheckIn(localMatch.email, optimisticAt);
+        showHud({
+          tone: "success",
+          title: `Checked in · ${localMatch.name}`,
+          detail: "Ready for next pass",
+        });
+        cyberAudio.playClick();
+        if (typeof navigator !== "undefined" && navigator.vibrate) {
+          navigator.vibrate(50);
+        }
+
+        try {
+          const response = await fetch("/api/organiser/check-in", {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "checkin", code: trimmedCode, fast: true }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Check-in failed.");
+
+          const confirmedAt: string | null = data.person?.checkedInAt ?? optimisticAt;
+          patchAttendeeCheckIn(localMatch.email, confirmedAt);
+          if (data.result === "already_checked_in") {
+            setNotice("");
+            setDuplicateAlert(
+              `Duplicate scan blocked — already checked in at ${formatIst(confirmedAt)}.`
+            );
+            showHud({
+              tone: "warn",
+              title: "Already checked in",
+              detail: `${localMatch.name} · ${formatIst(confirmedAt)}`,
+            });
+            if (typeof navigator !== "undefined" && navigator.vibrate) {
+              navigator.vibrate([120, 60, 120]);
+            }
+          } else {
+            onAttendanceUpdated?.();
+          }
+        } catch (cause) {
+          patchAttendeeCheckIn(localMatch.email, null);
+          setNotice("");
+          const errMsg = cause instanceof Error ? cause.message : "The pass couldn't be checked.";
+          setError(errMsg);
+          showHud({ tone: "error", title: "Check-in failed", detail: errMsg });
+        } finally {
+          inFlightTokensRef.current.delete(token);
+        }
+        return;
+      }
+
+      // Fallback path (uncached newly-approved student, manual unknown code lookup, or reverse check-in)
       if (busy) return;
+      if (token && inFlightTokensRef.current.has(token)) return;
+      if (token) inFlightTokensRef.current.add(token);
       setBusy(true);
       setError("");
       setNotice("");
@@ -124,58 +323,86 @@ export default function AttendanceDesk({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action,
-            code: value,
-            ...(action === "reverse" ? { reason } : {}),
+            code: trimmedCode,
+            ...(action === "reverse" ? { reason, fast: Boolean(localMatch) } : {}),
+            ...(action === "checkin" && localMatch ? { fast: true } : {}),
           }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
 
-        setCode(value.trim());
-        setPerson(data.person);
-        requestAnimationFrame(() => {
-          passResultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
+        const resolvedPerson: Preview = {
+          name: data.person.name,
+          email: data.person.email,
+          phone: data.person.phone || "",
+          checkedInAt: data.person.checkedInAt,
+          events: data.person.events || (localMatch ? toPreview(localMatch).events : []),
+        };
+        setCode(trimmedCode);
+        setPerson(resolvedPerson);
+        if (!options?.fromCamera) {
+          requestAnimationFrame(() => {
+            passResultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        }
 
         if (action === "checkin") {
+          patchAttendeeCheckIn(resolvedPerson.email, resolvedPerson.checkedInAt);
           if (data.result === "already_checked_in") {
             setDuplicateAlert(
-              `Duplicate scan blocked — already checked in at ${formatIst(data.person.checkedInAt)}.`
+              `Duplicate scan blocked — already checked in at ${formatIst(resolvedPerson.checkedInAt)}.`
             );
+            showHud({
+              tone: "warn",
+              title: "Already checked in",
+              detail: `${resolvedPerson.name} · ${formatIst(resolvedPerson.checkedInAt)}`,
+            });
             if (typeof navigator !== "undefined" && navigator.vibrate) {
               navigator.vibrate([120, 60, 120]);
             }
           } else {
-            setNotice("Arrival confirmed & logged.");
+            setNotice(`Arrival confirmed for ${resolvedPerson.name}.`);
+            showHud({
+              tone: "success",
+              title: `Checked in · ${resolvedPerson.name}`,
+              detail: "Ready for next pass",
+            });
             cyberAudio.playClick();
             if (typeof navigator !== "undefined" && navigator.vibrate) {
               navigator.vibrate(50);
             }
+            if (!localMatch) void refresh(false);
           }
-        } else if (action === "preview" && data.person?.checkedInAt) {
-          setDuplicateAlert(
-            `Already checked in at ${formatIst(data.person.checkedInAt)}.`
-          );
+          onAttendanceUpdated?.();
+        } else if (action === "preview" && resolvedPerson.checkedInAt) {
+          setDuplicateAlert(`Already checked in at ${formatIst(resolvedPerson.checkedInAt)}.`);
+          showHud({
+            tone: "warn",
+            title: "Already checked in",
+            detail: resolvedPerson.name,
+          });
         } else if (action === "reverse") {
+          patchAttendeeCheckIn(resolvedPerson.email, null);
           setNotice("Check-in reversed and logged.");
           setReason("");
-        }
-
-        if (action !== "preview") {
-          await refresh();
           onAttendanceUpdated?.();
         }
-        stopCamera();
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "The pass couldn't be checked.");
+        const errMsg = cause instanceof Error ? cause.message : "The pass couldn't be checked.";
+        setError(errMsg);
+        showHud({ tone: "error", title: "Scan error", detail: errMsg });
       } finally {
-        stopCamera();
+        if (token) inFlightTokensRef.current.delete(token);
         setBusy(false);
-        scanning.current = false;
       }
     },
-    [busy, code, onAttendanceUpdated, reason, refresh, stopCamera]
+    [busy, code, onAttendanceUpdated, patchAttendeeCheckIn, reason, refresh, showHud]
   );
+
+  const requestRef = useRef(request);
+  useEffect(() => {
+    requestRef.current = request;
+  }, [request]);
 
   const toggleTorch = async () => {
     const track = streamRef.current?.getVideoTracks()?.[0];
@@ -248,8 +475,10 @@ export default function AttendanceDesk({
 
       const loop = async (time: number) => {
         if (!streamRef.current) return;
-        if (time - lastFrame.current > 110 && !scanning.current && video.readyState >= 2) {
+        const intervalMs = detector ? 55 : 75;
+        if (time - lastFrame.current > intervalMs && video.readyState >= 2) {
           lastFrame.current = time;
+          frameTickRef.current += 1;
           try {
             let detectedValue: string | null = null;
             if (detector) {
@@ -260,30 +489,50 @@ export default function AttendanceDesk({
             }
             if (!detectedValue && video.videoWidth > 0 && video.videoHeight > 0) {
               const canvas = canvasRef.current!;
-              const scale = Math.min(1, 640 / video.videoWidth);
-              const w = Math.max(1, Math.floor(video.videoWidth * scale));
-              const h = Math.max(1, Math.floor(video.videoHeight * scale));
+              const vw = video.videoWidth;
+              const vh = video.videoHeight;
+              const useFullFrame = frameTickRef.current % 3 === 0;
+              let sx = 0;
+              let sy = 0;
+              let sw = vw;
+              let sh = vh;
+              if (!useFullFrame) {
+                const side = Math.floor(Math.min(vw, vh) * 0.72);
+                sx = Math.floor((vw - side) / 2);
+                sy = Math.floor((vh - side) / 2);
+                sw = side;
+                sh = side;
+              }
+              const targetMax = useFullFrame ? 520 : 400;
+              const scale = Math.min(1, targetMax / Math.max(sw, sh));
+              const w = Math.max(1, Math.floor(sw * scale));
+              const h = Math.max(1, Math.floor(sh * scale));
               if (canvas.width !== w || canvas.height !== h) {
                 canvas.width = w;
                 canvas.height = h;
               }
               const ctx = canvas.getContext("2d", { willReadFrequently: true });
               if (ctx) {
-                ctx.drawImage(video, 0, 0, w, h);
+                ctx.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
                 const imgData = ctx.getImageData(0, 0, w, h);
                 const decoded = jsQR(imgData.data, w, h, { inversionAttempts: "dontInvert" });
                 if (decoded?.data) detectedValue = decoded.data;
               }
             }
 
-            if (detectedValue && !scanning.current) {
-              scanning.current = true;
-              cyberAudio.playClick();
-              if (typeof navigator !== "undefined" && navigator.vibrate) {
-                navigator.vibrate(40);
+            if (detectedValue) {
+              const normalizedKey = parsePassCode(detectedValue) || detectedValue.trim().toLowerCase();
+              const now = Date.now();
+              const lastForCode = recentScansRef.current.get(normalizedKey) ?? 0;
+              if (now - lastForCode > 2500 && now - lastAnyScanRef.current > 650) {
+                recentScansRef.current.set(normalizedKey, now);
+                lastAnyScanRef.current = now;
+                void requestRef.current(
+                  expressRef.current ? "checkin" : "preview",
+                  detectedValue,
+                  { fromCamera: true }
+                );
               }
-              await request(expressRef.current ? "checkin" : "preview", detectedValue);
-              return;
             }
           } catch {
             // Continue next frame silently; manual lookup always stays available.
@@ -330,7 +579,16 @@ export default function AttendanceDesk({
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => void refresh(true)}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw size={14} className={`shrink-0 ${syncing ? "animate-spin" : ""}`} />
+            <span className="truncate">{syncing ? "Syncing…" : "Sync"}</span>
+          </button>
           <button
             type="button"
             disabled={!checkedInCount}
@@ -426,6 +684,21 @@ export default function AttendanceDesk({
                 <span className="absolute bottom-0 right-0 h-5 w-5 rounded-br-md border-b-2 border-r-2 border-cyan-300" />
               </div>
             </div>
+            {/* Instant Viewfinder Scan HUD */}
+            {scanHud && (
+              <div
+                className={`pointer-events-none absolute inset-x-3 bottom-3 rounded-xl border px-3.5 py-2.5 backdrop-blur-md shadow-lg ${
+                  scanHud.tone === "success"
+                    ? "border-emerald-300/60 bg-emerald-950/85 text-emerald-100"
+                    : scanHud.tone === "warn"
+                      ? "border-amber-300/60 bg-amber-950/85 text-amber-100"
+                      : "border-rose-300/60 bg-rose-950/85 text-rose-100"
+                }`}
+              >
+                <p className="text-xs font-bold truncate">{scanHud.title}</p>
+                {scanHud.detail && <p className="text-[11px] opacity-90 truncate">{scanHud.detail}</p>}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2">

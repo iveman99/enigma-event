@@ -2087,7 +2087,7 @@ export default function OrganiserDashboard() {
               )}
 
               {tab === "attendance" && (
-                <AttendanceDesk onAttendanceUpdated={() => void refresh(true)} />
+                <AttendanceDesk />
               )}
 
               {tab === "exports" && (
