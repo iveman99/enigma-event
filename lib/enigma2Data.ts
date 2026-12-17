@@ -229,8 +229,8 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
-      { name: "Rawket (Om)", phone: "+91 99677 03018", role: "Tournament Admin" },
-      { name: "Vansh Lad", phone: "+91 90282 80757", role: "Bracket Marshall" }
+      { name: "Aditya Pawar", phone: "+91 93217 53152", role: "Event Coordinator" },
+      { name: "Deeksha Singh", phone: "+91 92054 93710", role: "Event Coordinator" }
     ]
   },
   {
