@@ -170,7 +170,7 @@ export default async function Page({
         name: `${event.title} — ENIGMA 2.0`,
         description: event.fullDescription,
         startDate: "2027-01-16T09:00:00+05:30",
-        endDate: "2027-01-16T17:30:00+05:30",
+        endDate: "2027-01-16T17:45:00+05:30",
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         url: canonicalUrl,

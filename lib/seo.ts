@@ -9,7 +9,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "When and where is ENIGMA 2.0 (UDCS Techfest 2027) held?",
     answer:
-      "ENIGMA 2.0 takes place on 16 January 2027 (09:00 AM – 05:30 PM) at the Department of Computer Science (UDCS), University of Mumbai, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
+      "ENIGMA 2.0 takes place on 16 January 2027 (09:00 AM – 05:45 PM) at the Department of Computer Science (UDCS), University of Mumbai, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
   },
   {
     question: "What competitions are included in ENIGMA 2.0 Techfest?",

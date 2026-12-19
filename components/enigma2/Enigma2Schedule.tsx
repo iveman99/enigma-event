@@ -17,95 +17,113 @@ interface Milestone {
   titleSize: string;
   descSize: string;
   timeSize: string;
+  chooseOne?: boolean;
 }
 
 const MILESTONES: Milestone[] = [
   {
     id: "reg",
-    time: "09:00 AM",
+    time: "09:00 – 09:30 AM",
     title: "Registration",
     description: "Arrival & Check-in",
-    cx: 340,
-    cy: 260,
+    cx: 175,
+    cy: 250,
     stalkTop: 18,
     color: "#38bdf8",
-    rx: 48,
-    ry: 16,
-    titleSize: "14",
-    descSize: "11",
-    timeSize: "10",
-  },
-  {
-    id: "inaug",
-    time: "09:30 AM",
-    title: "Inauguration",
-    description: "Keynote & Stage Briefing",
-    cx: 485,
-    cy: 280,
-    stalkTop: 72,
-    color: "#60a5fa",
-    rx: 46,
-    ry: 15.5,
+    rx: 44,
+    ry: 15,
     titleSize: "13.5",
     descSize: "10.5",
     timeSize: "9.5",
   },
   {
-    id: "hack",
-    time: "10:00 AM",
-    title: "Prompt & Play",
-    description: "3-Hour AI Vibe Coding",
-    cx: 630,
-    cy: 300,
-    stalkTop: 128,
-    color: "#06b6d4",
-    rx: 44,
-    ry: 15,
+    id: "inaug",
+    time: "09:45 – 10:00 AM",
+    title: "Inauguration",
+    description: "Opening & Briefing",
+    cx: 325,
+    cy: 270,
+    stalkTop: 64,
+    color: "#60a5fa",
+    rx: 42,
+    ry: 14.5,
     titleSize: "13",
-    descSize: "10.5",
+    descSize: "10",
     timeSize: "9.5",
   },
   {
-    id: "blind",
-    time: "01:00 PM",
+    id: "enigtron",
+    time: "10:00 AM – 01:00 PM",
     title: "Enigtron",
-    description: "4-Phase Hackathon (180m)",
-    cx: 775,
-    cy: 320,
-    stalkTop: 182,
+    description: "4-Round Tech Gauntlet",
+    cx: 475,
+    cy: 290,
+    stalkTop: 110,
     color: "#d946ef",
-    rx: 42,
-    ry: 14.5,
-    titleSize: "12.5",
+    rx: 40,
+    ry: 14,
+    titleSize: "13",
     descSize: "10",
     timeSize: "9",
   },
   {
-    id: "fifa",
-    time: "02:00 PM",
-    title: "BGES & The Last Key",
-    description: "Battlegrounds Series & Hunt",
-    cx: 920,
-    cy: 340,
-    stalkTop: 236,
+    id: "prompt",
+    time: "01:15 – 04:15 PM",
+    title: "Prompt & Play",
+    description: "Choose One · Vibe Coding",
+    cx: 625,
+    cy: 310,
+    stalkTop: 156,
+    color: "#06b6d4",
+    rx: 38,
+    ry: 13.5,
+    titleSize: "12.5",
+    descSize: "9.5",
+    timeSize: "9",
+    chooseOne: true,
+  },
+  {
+    id: "bges",
+    time: "02:15 – 04:00 PM",
+    title: "BGES",
+    description: "Choose One · BGMI",
+    cx: 775,
+    cy: 330,
+    stalkTop: 202,
     color: "#10b981",
-    rx: 40,
-    ry: 14,
+    rx: 36,
+    ry: 13.5,
+    titleSize: "12.5",
+    descSize: "9.5",
+    timeSize: "9",
+    chooseOne: true,
+  },
+  {
+    id: "lastkey",
+    time: "04:15 – 05:15 PM",
+    title: "The Last Key",
+    description: "Campus Treasure Hunt",
+    cx: 925,
+    cy: 350,
+    stalkTop: 248,
+    color: "#a855f7",
+    rx: 35,
+    ry: 13,
     titleSize: "12",
-    descSize: "10",
+    descSize: "9.5",
     timeSize: "9",
   },
   {
     id: "awards",
-    time: "04:30 PM",
-    title: "Awards Finale",
+    time: "05:15 – 05:45 PM",
+    title: "Prize Distribution",
     description: "Awards & Closing",
-    cx: 1065,
-    cy: 360,
-    stalkTop: 282,
+    cx: 1075,
+    cy: 370,
+    stalkTop: 294,
     color: "#f59e0b",
-    rx: 38,
-    ry: 13.5,
+    rx: 34,
+    ry: 12.5,
     titleSize: "11.5",
     descSize: "9.5",
     timeSize: "8.5",
@@ -162,7 +180,7 @@ export default function Enigma2Schedule() {
                   </h2>
                 </div>
 
-                {/* BIG DATE & TIMINGS: 09:00 - 05:30 PM IN BIG CYBER FONT */}
+                {/* BIG DATE & TIMINGS: 09:00 AM - 05:45 PM IN BIG CYBER FONT */}
                 <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-1">
                   <div>
                     <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] sm:text-[11px] font-bold text-gray-400 tracking-[0.2em] uppercase block">
@@ -180,7 +198,7 @@ export default function Enigma2Schedule() {
                       TIMINGS
                     </span>
                     <div className="font-[family-name:var(--font-orbitron)] font-black text-xl sm:text-2xl lg:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 tracking-wider mt-0.5 drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]">
-                      09:00 — 05:30 <span className="text-sm sm:text-base font-bold text-cyan-400">PM</span>
+                      09:00 — 05:45 <span className="text-sm sm:text-base font-bold text-cyan-400">PM</span>
                     </div>
                   </div>
                 </div>
@@ -202,11 +220,24 @@ export default function Enigma2Schedule() {
                       boxShadow: `0 0 12px ${item.color}`,
                     }}
                   />
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 backdrop-blur-md">
+                  <div
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md ${
+                      item.chooseOne
+                        ? "border-amber-400/35 bg-amber-400/[0.05] border-l-2 border-l-amber-400"
+                        : "border-white/10 bg-white/[0.04]"
+                    }`}
+                  >
                     <div className="min-w-0">
-                      <h3 className="font-[family-name:var(--font-orbitron)] text-sm font-bold text-white truncate">
-                        {item.title}
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="font-[family-name:var(--font-orbitron)] text-sm font-bold text-white truncate">
+                          {item.title}
+                        </h3>
+                        {item.chooseOne && (
+                          <span className="rounded-full border border-amber-400/45 bg-amber-400/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-200">
+                            Choose One
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 font-[family-name:var(--font-jetbrains-mono)] text-xs text-slate-300">
                         {item.description}
                       </p>
@@ -231,7 +262,7 @@ export default function Enigma2Schedule() {
             {/* ============================================================== */}
             <div className="hidden md:block mt-4 w-full relative">
               <svg
-                viewBox="0 0 1200 410"
+                viewBox="0 0 1260 420"
                 className="w-full h-auto block select-none"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
