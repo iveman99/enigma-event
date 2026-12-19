@@ -94,7 +94,7 @@ export default function Enigma2Hero({
                   A
                 </span>
                 {/* 2.0 placed exactly below the right tail of letter A */}
-                <span className="absolute top-[82%] sm:top-[85%] right-0 font-[family-name:var(--font-orbitron)] font-black text-[11px] min-[390px]:text-xs sm:text-sm md:text-base lg:text-lg tracking-wider text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.65)] whitespace-nowrap">
+                <span className="absolute top-[82%] sm:top-[85%] right-0 font-[family-name:var(--font-orbitron)] font-black text-[11px] min-[390px]:text-xs sm:text-sm md:text-base lg:text-lg tracking-wider text-cyan-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] drop-shadow-[0_0_16px_rgba(34,211,238,0.85)] whitespace-nowrap">
                   2.0
                 </span>
               </div>

@@ -90,7 +90,7 @@ export default function Enigma2Navbar({
               <span className="enigma-broken-font font-black text-sm sm:text-xl md:text-2xl uppercase tracking-wider">
                 ENIGMA
               </span>
-              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[9px] sm:text-xs text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]">
+              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[9px] sm:text-xs text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.75)]">
                 2.0
               </span>
             </div>
