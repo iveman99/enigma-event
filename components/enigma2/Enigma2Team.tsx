@@ -37,8 +37,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
     name: "Aryan Palekar", 
     role: "Event Planning & Coordination", 
     linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", 
-    image: "/images/team/aryan.png",
-    lead: true
+    image: "/images/team/aryan.png" 
   },
   { 
     name: "Siddhi Gadkar", 
@@ -49,7 +48,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "Sairaj Patil", 
     role: "Systems & Operations Lead", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/sairaj-patil04/", 
     image: "/images/team/sairaj.png" 
   },
   { 
@@ -113,8 +112,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
     name: "Aniket Dhuri", 
     role: "Media & Production", 
     linkedin: "https://www.linkedin.com/in/aniket-dhuri-3b017025a", 
-    image: "/images/team/aniket.png",
-    lead: true
+    image: "/images/team/aniket.png" 
   },
   { 
     name: "Prajwal Sonawane", 
