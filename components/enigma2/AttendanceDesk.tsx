@@ -550,20 +550,38 @@ export default function AttendanceDesk({
   const checkedInCount = attendees.filter((a) => Boolean(a.checkedInAt)).length;
   const arrivalRate = attendees.length ? Math.round((checkedInCount / attendees.length) * 100) : 0;
 
-  const shown = attendees.filter((a) => {
-    const matchesStatus =
-      attendanceFilter === "all" ||
-      (attendanceFilter === "arrived" ? Boolean(a.checkedInAt) : !a.checkedInAt);
-    const matchesEvent =
-      !eventFilter || a.events.some((ev) => ev.id === eventFilter);
-    const needle = filter.toLowerCase();
-    const matchesSearch =
-      !needle ||
-      `${a.name} ${a.email} ${a.phone} ${a.college} ${a.passCode}`
-        .toLowerCase()
-        .includes(needle);
-    return matchesStatus && matchesEvent && matchesSearch;
-  });
+  const toTs = (val: string | null | undefined) => {
+    if (!val) return 0;
+    const ms = Date.parse(val);
+    return Number.isFinite(ms) ? ms : 0;
+  };
+
+  const shown = attendees
+    .filter((a) => {
+      const matchesStatus =
+        attendanceFilter === "all" ||
+        (attendanceFilter === "arrived" ? Boolean(a.checkedInAt) : !a.checkedInAt);
+      const matchesEvent =
+        !eventFilter || a.events.some((ev) => ev.id === eventFilter);
+      const needle = filter.toLowerCase();
+      const matchesSearch =
+        !needle ||
+        `${a.name} ${a.email} ${a.phone} ${a.college} ${a.passCode}`
+          .toLowerCase()
+          .includes(needle);
+      return matchesStatus && matchesEvent && matchesSearch;
+    })
+    .sort((a, b) => {
+      const aTime =
+        attendanceFilter === "arrived"
+          ? toTs(a.checkedInAt)
+          : Math.max(toTs(a.checkedInAt), toTs(a.approvedAt));
+      const bTime =
+        attendanceFilter === "arrived"
+          ? toTs(b.checkedInAt)
+          : Math.max(toTs(b.checkedInAt), toTs(b.approvedAt));
+      return bTime - aTime || a.name.localeCompare(b.name);
+    });
 
   return (
     <section className="min-w-0 w-full flex flex-col gap-5 sm:gap-6">

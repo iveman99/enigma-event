@@ -15,6 +15,7 @@ export interface EnrichedAttendee {
   course: string;
   passCode: string;
   checkedInAt: string | null;
+  approvedAt?: string | null;
   events: AttendeeEventInfo[];
 }
 

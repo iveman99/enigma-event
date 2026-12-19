@@ -530,6 +530,9 @@ export default function OrganiserDashboard() {
       if (queueSort === "oldest") return a.created_at.localeCompare(b.created_at);
       if (queueSort === "amount") return b.amount - a.amount;
       if (queueSort === "name") return a.participant.name.localeCompare(b.participant.name);
+      if (filter === "approved") {
+        return (b.updated_at || b.created_at).localeCompare(a.updated_at || a.created_at);
+      }
       return b.created_at.localeCompare(a.created_at);
     });
   }, [
@@ -3383,7 +3386,7 @@ function RoomAttendanceDrawer({
   const comp = COMPETITIONS.find((c) => c.id === eventId);
   const approvedEntries = registrations
     .filter((r) => r.event_id === eventId && r.status === "approved")
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    .sort((a, b) => (b.updated_at || b.created_at).localeCompare(a.updated_at || a.created_at));
   const participantRows = approvedEntries.flatMap((entry) => {
     const teamLabel = entry.team_name || "Solo Entry";
     return [
