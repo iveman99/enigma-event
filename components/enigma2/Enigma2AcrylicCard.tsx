@@ -83,7 +83,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-cyan-300 hover:text-white border-cyan-500/30 hover:border-cyan-400 bg-cyan-950/40",
           registerBtn: "bg-gradient-to-r from-cyan-500 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-black shadow-[0_0_20px_rgba(6,182,212,0.4)]",
           trackNumber: "TRACK 01",
-          summary: "From your first prompt to a working prototype in 3 hours — dream it, prompt it, and pitch it live.",
+          summary: "From your first prompt to a working prototype in 3 hours — dream it, prompt it, and build it!",
         };
       case "blind-dates":
         return {
@@ -95,7 +95,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-fuchsia-300 hover:text-white border-fuchsia-500/30 hover:border-fuchsia-400 bg-fuchsia-950/40",
           registerBtn: "bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white shadow-[0_0_20px_rgba(217,70,239,0.4)]",
           trackNumber: "TRACK 02",
-          summary: "Flagship 3-hour coding gauntlet: conquer IT Quiz, Bug Bounty, Logic Codes, and Web Development across 4 levels.",
+          summary: "Think fast, code smart, win big! Conquer IT Quiz, Bug Bounty, Logic Codes, and Algo Arena across 4 rounds in 180 minutes.",
         };
       case "decode-hunt":
         return {
@@ -120,7 +120,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-emerald-300 hover:text-white border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/40",
           registerBtn: "bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-[0_0_20px_rgba(16,185,129,0.4)]",
           trackNumber: "TRACK 04",
-          summary: "BGES: The Enigmatic Way — solo or squads up to 4 battling across Erangel & Miramar on overall gameplay.",
+          summary: "Drop in, gear up, and conquer! Intense BGMI showdown across Erangel & Miramar for solo players or 1–3 member squads.",
         };
     }
   };
