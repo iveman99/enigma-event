@@ -17,114 +17,116 @@ interface TeamMember {
 const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "iVeman", 
-    role: "Technical Head", 
+    role: "Head of Technology & Operations", 
     linkedin: "https://www.linkedin.com/in/veman-chippa/", 
     image: "/images/team/veman.png" 
   },
   { 
     name: "Mayur Shewale", 
-    role: "Finance Head", 
+    role: "Head of Finance & Resource Management", 
     linkedin: "https://www.linkedin.com/in/mayur-shewale312003/", 
     image: "/images/team/mayur.png" 
   },
   { 
     name: "Deeksha Singh", 
-    role: "Marketing & PR Head", 
+    role: "Head of Marketing & Public Relations", 
     linkedin: "https://www.linkedin.com/in/deeksha-singh-951024376/", 
     image: "/images/team/deeksha.png" 
   },
   { 
-    name: "Ankita Goyal", 
-    role: "Decor & Aesthetics Head", 
-    linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247/", 
-    image: "/images/team/ankita.png" 
-  },
-  { 
     name: "Aryan Palekar", 
-    role: "Operations Lead", 
+    role: "Event Planning & Coordination", 
     linkedin: "https://www.linkedin.com/in/aryan-palekar-3ba736285/", 
-    image: "/images/team/aryan.png" 
-  },
-  { 
-    name: "Pranay Kokane", 
-    role: "Creative Direction", 
-    linkedin: "https://www.linkedin.com/in/pranay-kokane-20351b261", 
-    image: "/images/team/pranay.png" 
-  },
-  { 
-    name: "Subh", 
-    role: "Media & Production", 
-    linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/subh.png" 
-  },
-  { 
-    name: "Sumana Sarkar", 
-    role: "Event Operations", 
-    linkedin: "https://www.linkedin.com/in/sumana19", 
-    image: "/images/team/sumana.png" 
+    image: "/images/team/aryan.png",
+    lead: true
   },
   { 
     name: "Siddhi Gadkar", 
-    role: "Event Operations", 
+    role: "Event Planning & Coordination", 
     linkedin: "https://www.linkedin.com/in/siddhi-gadkar-600732360", 
     image: "/images/team/siddhi.png" 
+  },
+  { 
+    name: "Sairaj Patil", 
+    role: "Systems & Operations Lead", 
+    linkedin: "https://www.linkedin.com/", 
+    image: "/images/team/sairaj.png" 
+  },
+  { 
+    name: "Priyanka Kunchikorve", 
+    role: "Systems & Operations Lead", 
+    linkedin: "https://www.linkedin.com/in/priyanka-kunchikorve-531318304", 
+    image: "/images/team/priyanka.png" 
+  },
+  { 
+    name: "Aditya Pawar", 
+    role: "Systems & Operations Lead", 
+    linkedin: "https://www.linkedin.com/in/aditya72004", 
+    image: "/images/team/aditya.png" 
+  },
+  { 
+    name: "Vivek Aghera", 
+    role: "Event Lead", 
+    linkedin: "https://www.linkedin.com/", 
+    image: "/images/team/vivek.png" 
   },
 ];
 
 const ROW_2_MEMBERS: TeamMember[] = [
   { 
-    name: "Aditya Pawar", 
-    role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/in/aditya72004", 
-    image: "/images/team/aditya.png" 
-  },
-  { 
-    name: "Prajwal Sonawane", 
-    role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/in/prajwal-sonawane-696114289", 
-    image: "/images/team/prajwal.png" 
-  },
-  { 
-    name: "Priyanka Kunchikorve", 
-    role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/in/priyanka-kunchikorve-531318304", 
-    image: "/images/team/priyanka.png" 
-  },
-  { 
-    name: "Vivek Aghera", 
-    role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/vivek.png" 
-  },
-  { 
-    name: "Aniket Dhuri", 
-    role: "Core Volunteer", 
-    linkedin: "https://www.linkedin.com/in/aniket-dhuri-3b017025a", 
-    image: "/images/team/aniket.png" 
-  },
-  { 
     name: "Sejal Singh", 
-    role: "Core Volunteer", 
+    role: "Event Lead", 
     linkedin: "https://www.linkedin.com/", 
     image: "/images/team/sejal.png" 
   },
   { 
-    name: "Gaurav", 
-    role: "Venue Operations", 
-    linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/gaurav.png" 
+    name: "Ankita Goyal", 
+    role: "Event Lead", 
+    linkedin: "https://www.linkedin.com/in/ankita-goyal-702881247/", 
+    image: "/images/team/ankita.png" 
+  },
+  { 
+    name: "Pranay Kokane", 
+    role: "Event Lead", 
+    linkedin: "https://www.linkedin.com/in/pranay-kokane-20351b261", 
+    image: "/images/team/pranay.png" 
+  },
+  { 
+    name: "Sumana Sarkar", 
+    role: "Core Operations", 
+    linkedin: "https://www.linkedin.com/in/sumana19", 
+    image: "/images/team/sumana.png" 
   },
   { 
     name: "Nikita Tiwari", 
-    role: "Core Volunteer", 
+    role: "Core Operations", 
     linkedin: "https://www.linkedin.com/in/nikita-tiwari-a91026285", 
     image: "/images/team/nikita.png" 
   },
   { 
-    name: "Sairaj Patil", 
-    role: "Core Volunteer", 
+    name: "Gaurav Prajapati", 
+    role: "Core Operations", 
     linkedin: "https://www.linkedin.com/", 
-    image: "/images/team/sairaj.png" 
+    image: "/images/team/gaurav.png" 
+  },
+  { 
+    name: "Aniket Dhuri", 
+    role: "Media & Production", 
+    linkedin: "https://www.linkedin.com/in/aniket-dhuri-3b017025a", 
+    image: "/images/team/aniket.png",
+    lead: true
+  },
+  { 
+    name: "Prajwal Sonawane", 
+    role: "Media & Production", 
+    linkedin: "https://www.linkedin.com/in/prajwal-sonawane-696114289", 
+    image: "/images/team/prajwal.png" 
+  },
+  { 
+    name: "Shubh Tare", 
+    role: "Media & Production", 
+    linkedin: "https://www.linkedin.com/", 
+    image: "/images/team/subh.png" 
   },
 ];
 
@@ -196,7 +198,7 @@ export default function Enigma2Team() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-transparent pointer-events-none z-10" />
 
           {/* FLOATING GLASSMORHPIC NAME PILL */}
-          <div className="absolute bottom-1.5 left-1.5 right-1.5 z-20 h-11 sm:h-12 px-2 rounded-xl bg-[#090d16]/92 border border-white/15 backdrop-blur-md flex items-center justify-between gap-1.5 group-hover:border-amber-400/60 group-hover:bg-[#0e1424]/95 transition-all">
+          <div className="absolute bottom-1.5 left-1.5 right-1.5 z-20 min-h-[46px] sm:min-h-[50px] py-1.5 px-2 rounded-xl bg-[#090d16]/92 border border-white/15 backdrop-blur-md flex items-center justify-between gap-1.5 group-hover:border-amber-400/60 group-hover:bg-[#0e1424]/95 transition-all">
             <div className="min-w-0 flex-1 overflow-hidden space-y-0.5">
               <h4 
                 title={member.name}
@@ -207,8 +209,7 @@ export default function Enigma2Team() {
               </h4>
               <p 
                 title={member.role}
-                style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-                className="text-[8.5px] sm:text-[9.5px] font-mono text-gray-300 tracking-tight block w-full leading-tight"
+                className="text-[8px] sm:text-[9px] font-mono text-gray-300 tracking-tight block w-full leading-[1.2] line-clamp-2"
               >
                 {member.role}
               </p>
