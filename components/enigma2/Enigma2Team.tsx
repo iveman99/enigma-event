@@ -16,7 +16,7 @@ interface TeamMember {
 // 18 Team Members split 9 by 9 into two parallel auto-scrolling rows
 const ROW_1_MEMBERS: TeamMember[] = [
   { 
-    name: "iVeman", 
+    name: "Veman Chippa", 
     role: "Head of Technology & Operations", 
     linkedin: "https://www.linkedin.com/in/veman-chippa/", 
     image: "/images/team/veman.png" 

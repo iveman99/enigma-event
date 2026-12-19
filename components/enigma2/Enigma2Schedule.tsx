@@ -70,7 +70,7 @@ const MILESTONES: Milestone[] = [
     id: "prompt",
     time: "01:15 – 04:15 PM",
     title: "Prompt & Play",
-    description: "Choose One · Vibe Coding",
+    description: "AI Vibe Coding",
     cx: 625,
     cy: 310,
     stalkTop: 156,
@@ -86,7 +86,7 @@ const MILESTONES: Milestone[] = [
     id: "bges",
     time: "02:15 – 04:00 PM",
     title: "BGES",
-    description: "Choose One · BGMI",
+    description: "BGMI Showdown",
     cx: 775,
     cy: 330,
     stalkTop: 202,
@@ -430,6 +430,39 @@ export default function Enigma2Schedule() {
                     </g>
                   );
                 })}
+
+                {/* 5. Parallel Track Bracket ("CHOOSE ONE": Prompt & Play vs BGES) */}
+                <g aria-label="Choose one between Prompt & Play and BGES">
+                  <path
+                    d="M 625 334 L 625 376 L 775 376 L 775 354"
+                    stroke="#fbbf24"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 3"
+                    opacity="0.75"
+                  />
+                  <rect
+                    x="650"
+                    y="364"
+                    width="100"
+                    height="22"
+                    rx="11"
+                    fill="#161b2a"
+                    stroke="#fbbf24"
+                    strokeWidth="1.2"
+                  />
+                  <text
+                    x="700"
+                    y="378.5"
+                    textAnchor="middle"
+                    fill="#fde68a"
+                    fontFamily="var(--font-jetbrains-mono), monospace"
+                    fontWeight="700"
+                    fontSize="9.5"
+                    letterSpacing="0.1em"
+                  >
+                    CHOOSE ONE
+                  </text>
+                </g>
               </svg>
             </div>
 
