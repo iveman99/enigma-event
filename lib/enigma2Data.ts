@@ -32,7 +32,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
     id: "blind-dates",
     title: "Enigtron",
-    tagline: "Think Fast. Code Smart. Win Big!",
+    tagline: "Think Fast. Code Smart. Claim the Victory!",
     day: "16 Jan 2027",
     date: "16 January 2027",
     duration: "180 Minutes (3 Hours)",
@@ -46,20 +46,21 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "2nd Place", amount: "₹2,500" },
       { position: "3rd Place", amount: "₹1,500" },
     ],
-    shortDescription: "Four exciting rounds in 180 minutes—IT Quiz, Bug Bounty, Logic Codes, and Algo Arena. Think fast, code smart, win big!",
-    fullDescription: "Think you can crack tricky questions, hunt down hidden bugs, beat mind-bending challenges, and conquer coding battles? ENIGTRON is your chance to put your tech skills to the test! Four exciting rounds, unexpected challenges, and one ultimate winner. Bring your A-game and get ready to compete. Are you up for it?",
+    shortDescription: "Four thrilling rounds in 180 minutes—Quiz.exe, Bug Bounty, Logic Storm, and Algo Arena. Three winners, one ultimate challenge!",
+    fullDescription: "Ready to test your technical skills? ENIGTRON brings you exciting challenges, brain-teasing questions, bug hunts, and coding battles across four thrilling rounds. Compete, conquer, and prove your skills! Three Winners. One Ultimate Challenge. Are you ready to take on ENIGTRON?",
     videoUrl: "/videos/events/enigtron.mp4",
     cyberTheme: "OPTICAL_BLACKOUT_ZERO",
     accentColor: "magenta",
     rules: [
-      "Eligibility: Participants must be students and carry a valid Student ID card. It is mandatory.",
-      "Team Size: Participants may compete individually or in teams of 1–3 members.",
-      "Time Limit: All four phases (IT Quiz, Bug Bounty, Logical Storm, and Algo Arena) must be completed within the total time limit of 180 minutes.",
-      "Punctuality: Participants must be present before the event briefing and follow all instructions given by the organisers.",
-      "Internet Access: Internet access is allowed during the competition. However, the use of any AI tools or AI-powered platforms is strictly prohibited.",
-      "Fair Play: Copying another team's work, sharing answers, or interfering with another participant's system is strictly prohibited.",
-      "Independent Work: All solutions and submissions must be created by participants themselves without using AI assistance.",
-      "Submission & Judgement: Submit each answer or project before the deadline. Late submissions may not be considered. The judges' and organisers' decisions will be final."
+      "Participation is open exclusively to students. Carrying a valid College/Student ID card is mandatory for verification.",
+      "Participants may compete individually or in teams of 1–3 members.",
+      "All four phases — QUIZ.EXE, BUG BOUNTY, LOGICAL STORM, and ALGO ARENA — must be completed within the total allotted time of 180 minutes (3 hours).",
+      "Participants must report before the event briefing and strictly follow all instructions and guidelines issued by the organisers.",
+      "Internet access is permitted; however, AI tools, including ChatGPT, Gemini, Claude, GitHub Copilot and similar platforms, are strictly prohibited.",
+      "Plagiarism, sharing answers, copying work or interfering with another participant's system or submissions are strictly prohibited.",
+      "All solutions, code and submissions must be independently developed without external assistance or AI-generated content.",
+      "All submissions must meet the specified deadlines. Late submissions may be disqualified. Judges' and organisers' decisions regarding evaluation and results shall be final.",
+      "IMPORTANT: Any violation of the rules may lead to disqualification from the competition."
     ],
     participantNotes: [
       "Phase 1 – Test your technical knowledge with questions covering computers, programming, technology, and IT-related concepts.",
@@ -67,14 +68,13 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       "Phase 3 – Challenge your mind with tricky logical problems, puzzles, and reasoning-based questions.",
       "Phase 4 – Enter the final coding challenge where you'll solve programming problems using your logic, coding skills, and efficient approaches."
     ],
-    winnerBasis: "Cumulative performance across all four phases (IT Quiz, Bug Bounty, Logic Codes, and Algo Arena). The judges' and organisers' decisions on scoring, tie-breakers, and results are final.",
+    winnerBasis: "Winners will be determined based on their cumulative scores across all four phases — Quiz.exe, Bug Bounty, Logic Storm, and Algo Arena. In case of a tie, the judges/organisers will apply appropriate tie-breaker criteria. The decisions of the judges and organisers regarding scoring, tie-breakers, and final results shall be final and binding.",
     eventFlow: [
       { activity: "Opening Briefing", duration: "10 min" },
-      { activity: "Phase 1 — Quiz", duration: "20 min" },
+      { activity: "Phase 1 — Quiz.exe", duration: "20 min" },
       { activity: "Phase 2 — Bug Bounty", duration: "40 min + 5 min" },
-      { activity: "Phase 3 — Logic Codes", duration: "40 min + 5 min" },
-      { activity: "Phase 4 — Algo Arena", duration: "45 min" },
-      { activity: "Evaluation & Results", duration: "15 min" }
+      { activity: "Phase 3 — Logic Storm", duration: "40 min + 5 min" },
+      { activity: "Phase 4 — Algo Arena", duration: "45 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "3 Hours (180 min)",
@@ -91,7 +91,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     tagline: "Dream it. Prompt it. Build it!",
     day: "16 Jan 2027",
     date: "16 January 2027",
-    duration: "3 Hours",
+    duration: "2½ Hours",
     category: "Coding",
     badge: "Solo / Team",
     fee: "₹149",
@@ -102,19 +102,20 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "2nd Place", amount: "₹2,000" },
       { position: "3rd Place", amount: "₹1,000" },
     ],
-    shortDescription: "Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes and showcase a live demo.",
-    fullDescription: "Got an idea? Bring it to life! Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes. Get creative, build something exciting, and showcase your innovation through a live demo. Let your prompts do the magic!",
+    shortDescription: "Prompt & Play is a 2½-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes and showcase a live demo.",
+    fullDescription: "Got an idea? Bring it to life! Prompt & Play is a 2½-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes. Get creative, build something exciting, and showcase your innovation through a live demo. Let your prompts do the magic!",
     videoUrl: "/videos/events/prompt-and-play.mp4",
     cyberTheme: "NEURAL_SYNTHESIS_V2",
     accentColor: "cyan",
     rules: [
-      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
-      "Participants must bring their own laptops.",
-      "AI tools such as ChatGPT, Gemini, Claude, and other AI coding tools are allowed.",
-      "Participants must complete their prototype within the given time (3 hours).",
-      "The prototype must be presented to the judge.",
-      "Copying existing projects and presenting them as original work is not allowed.",
-      "Participants must follow the instructions given by the organisers."
+      "Participation is restricted to bonafide students. A valid College/Student ID card is mandatory for verification.",
+      "Participants must bring their own fully charged laptops.",
+      "AI-powered tools, including ChatGPT, Google Gemini, Claude, GitHub Copilot and other AI-assisted development tools, are permitted.",
+      "Participants must complete their working prototype within the allotted 2½ hours duration. No extra time will be provided.",
+      "Each participant/team must present and demonstrate a functional prototype with a clear explanation to the judging panel.",
+      "Plagiarism, copied projects or presenting pre-existing work as original development are strictly prohibited.",
+      "Participants must follow all instructions, technical guidelines and event protocols issued by the organisers. Their decisions regarding event conduct and rule violations will be final.",
+      "IMPORTANT: Participants must understand their AI-assisted implementation and be able to explain the code, functionality and technical decisions during evaluation."
     ],
     participantNotes: [
       "Participants will receive the problem statement on the event day.",
@@ -126,13 +127,12 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     eventFlow: [
       { activity: "Welcome and Introduction", duration: "10 min" },
       { activity: "Problem Statement Announcement", duration: "10 min" },
-      { activity: "Building / Development Round", duration: "110 min" },
+      { activity: "Building / Development Round", duration: "90 min" },
       { activity: "Submission and Preparation", duration: "10 min" },
-      { activity: "Project Demonstrations", duration: "40 min" },
-      { activity: "Judging and Results", duration: "10 min" }
+      { activity: "Project Demonstrations", duration: "30 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "3 Hours",
+    schedule: "2½ Hours",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
@@ -142,7 +142,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   },
   {
     id: "fifa-addicts",
-    title: "Battlegrounds ENIGMA Series",
+    title: "Battleground ENIGMA Series",
     tagline: "Drop in, Gear Up, and Conquer! 🎮🔥",
     day: "16 Jan 2027",
     date: "16 January 2027",
@@ -157,20 +157,20 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "2nd Place", amount: "₹1,500" },
       { position: "3rd Place", amount: "₹1,000" },
     ],
-    shortDescription: "Drop in, gear up, and conquer! Build your squad, survive the BGMI battleground, and claim the chicken dinner.",
-    fullDescription: "Get ready for an intense BGMI showdown! Build your squad, plan your strategy, survive the battleground, and take down your opponents. Only the best team will claim the chicken dinner and rise to the top. Are you ready for the ultimate battle?",
+    shortDescription: "Drop in, gear up, and conquer! Build your squad, plan your strategy, and dominate the BGMI battleground.",
+    fullDescription: "Get ready for an intense BGMI showdown! Build your squad, plan your strategy, survive the battleground, and take down your opponents. Are you ready for the ultimate battle?",
     videoUrl: "/videos/events/bges.mp4",
     cyberTheme: "CYBER_ARENA_KNOCKOUT",
     accentColor: "green",
     rules: [
-      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
-      "Chicken Dinner doesn't count.",
-      "Snake gameplay will not be appreciated.",
-      "Overall gameplay matters.",
-      "Team-up is not allowed.",
-      "Cheating is not allowed.",
-      "One player can play only once.",
-      "Play respectfully with other gamers."
+      "Participation is restricted to students. A valid College Student ID Card is mandatory for verification.",
+      "A Chicken Dinner (Winner Winner Chicken Dinner) alone will not determine the winner or guarantee extra points.",
+      "Excessive hiding or deliberate avoidance of combat (camping) will not be encouraged.",
+      "Overall performance, including eliminations, survival, positioning, strategy and combat skills, will be considered.",
+      "Alliances or coordinated gameplay between opposing players/teams are strictly prohibited.",
+      "Hacks, exploits, unauthorised tools, third-party applications or unfair means will result in immediate disqualification.",
+      "Each participant can compete only once. Multiple entries using different accounts or identities are prohibited.",
+      "Fair play, discipline and sportsmanship are mandatory. Toxic behaviour, harassment or unsportsmanlike conduct will not be tolerated."
     ],
     participantNotes: [
       "Award Category: Tournament Champions",
@@ -181,8 +181,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     winnerBasis: "Points from overall gameplay and judging points will collectively determine the winner based on best of 3. Chicken Dinner will not be considered as winning.",
     eventFlow: [
       { activity: "First Match / Erangel", duration: "45–50 min" },
-      { activity: "Second Match / Miramar", duration: "45–50 min" },
-      { activity: "Judging and Results", duration: "20 min" }
+      { activity: "Second Match / Miramar", duration: "45–50 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "2 Hours",
@@ -199,7 +198,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     tagline: "Something is hidden on campus… and not everyone will find it.",
     day: "16 Jan 2027",
     date: "16 January 2027",
-    duration: "2 Hours",
+    duration: "1.5 Hours",
     category: "Treasure Hunt",
     badge: "Solo / Team",
     fee: "₹149",
@@ -225,7 +224,7 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ],
     videoUrl: "/videos/events/last-key.mp4",
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "2 Hours",
+    schedule: "1.5 Hours",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [

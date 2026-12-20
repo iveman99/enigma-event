@@ -83,7 +83,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-cyan-300 hover:text-white border-cyan-500/30 hover:border-cyan-400 bg-cyan-950/40",
           registerBtn: "bg-gradient-to-r from-cyan-500 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-black shadow-[0_0_20px_rgba(6,182,212,0.4)]",
           trackNumber: "TRACK 02",
-          summary: "From your first prompt to a working prototype in 3 hours — dream it, prompt it, and build it!",
+          summary: "From your first prompt to a working prototype in 2½ hours — dream it, prompt it, and build it!",
         };
       case "blind-dates":
         return {
@@ -95,7 +95,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-fuchsia-300 hover:text-white border-fuchsia-500/30 hover:border-fuchsia-400 bg-fuchsia-950/40",
           registerBtn: "bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white shadow-[0_0_20px_rgba(217,70,239,0.4)]",
           trackNumber: "TRACK 01",
-          summary: "Think fast, code smart, win big! Conquer IT Quiz, Bug Bounty, Logic Codes, and Algo Arena across 4 rounds in 180 minutes.",
+          summary: "Think fast, code smart, claim the victory! Conquer Quiz.exe, Bug Bounty, Logic Storm, and Algo Arena across 4 rounds in 180 minutes.",
         };
       case "decode-hunt":
         return {
@@ -107,7 +107,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-purple-300 hover:text-white border-purple-500/30 hover:border-purple-400 bg-purple-950/40",
           registerBtn: "bg-gradient-to-r from-purple-500 to-violet-400 hover:from-purple-400 hover:to-violet-300 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]",
           trackNumber: "TRACK 04",
-          summary: "Something is hidden on campus… Follow Dr. Evan Cross's QR clues, recover hidden fragments, and unlock the final challenge in 2 hours.",
+          summary: "Something is hidden on campus… Follow Dr. Evan Cross's QR clues, recover hidden fragments, and unlock the final challenge in 1.5 hours.",
         };
       case "fifa-addicts":
       default:

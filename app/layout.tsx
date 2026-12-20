@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     "AI vibe coding competition Mumbai",
     "Enigtron coding competition",
     "The Last Key treasure hunt Mumbai",
-    "BGES Battlegrounds ENIGMA Series",
+    "BGES Battleground ENIGMA Series",
     "BGMI tournament Mumbai University",
     "inter-college techfest Mumbai",
     "college coding competition Mumbai",

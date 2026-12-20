@@ -14,7 +14,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "What competitions are included in ENIGMA 2.0 Techfest?",
     answer:
-      "ENIGMA 2.0 features four flagship inter-collegiate competitions: Prompt & Play (3-hour AI Vibe Coding challenge), Enigtron (180-minute 4-phase hackathon), The Last Key (campus tech mystery & treasure hunt), and BGES — Battlegrounds ENIGMA Series (BGMI mobile esports tournament).",
+      "ENIGMA 2.0 features four flagship inter-collegiate competitions: Enigtron (180-minute 4-phase hackathon), Prompt & Play (2½-hour AI Vibe Coding challenge), BGES — Battleground ENIGMA Series (BGMI mobile esports tournament), and The Last Key (campus tech mystery & treasure hunt).",
   },
   {
     question: "What is the registration fee and total prize pool for ENIGMA 2.0?",
@@ -29,7 +29,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "Can I participate solo or in a team?",
     answer:
-      "All four ENIGMA 2.0 competitions (Prompt & Play, Enigtron, The Last Key, and Battlegrounds ENIGMA Series) support solo entries as well as teams of 1–3 members.",
+      "All four ENIGMA 2.0 competitions (Prompt & Play, Enigtron, The Last Key, and Battleground ENIGMA Series) support solo entries as well as teams of 1–3 members.",
   },
   {
     question: "What certificates and sponsor perks do participants receive?",
