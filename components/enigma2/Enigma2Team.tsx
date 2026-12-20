@@ -42,7 +42,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "Siddhi Gadkar", 
     role: "Event Planning & Coordination", 
-    linkedin: "https://www.linkedin.com/in/siddhi-gadkar-600732360", 
+    linkedin: "https://www.linkedin.com/in/siddhi-gadkar-b00732360/", 
     image: "/images/team/siddhi.png" 
   },
   { 
@@ -66,7 +66,7 @@ const ROW_1_MEMBERS: TeamMember[] = [
   { 
     name: "Vivek Aghera", 
     role: "Event Lead", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/vivek-aghera-311530250/", 
     image: "/images/team/vivek.png" 
   },
 ];
@@ -75,7 +75,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Sejal Singh", 
     role: "Event Lead", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/sejal-singh-08a9b82b5/", 
     image: "/images/team/sejal.png" 
   },
   { 
@@ -105,7 +105,7 @@ const ROW_2_MEMBERS: TeamMember[] = [
   { 
     name: "Gaurav Prajapati", 
     role: "Core Operations", 
-    linkedin: "https://www.linkedin.com/", 
+    linkedin: "https://www.linkedin.com/in/gaurav-prajapati-92253424b/", 
     image: "/images/team/gaurav.png" 
   },
   { 
