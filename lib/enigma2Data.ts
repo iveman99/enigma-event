@@ -30,61 +30,6 @@ export interface Enigma2Event {
 
 export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
-    id: "compile-vibes",
-    title: "Prompt & Play",
-    tagline: "Dream it. Prompt it. Build it!",
-    day: "16 Jan 2027",
-    date: "16 January 2027",
-    duration: "3 Hours",
-    category: "Coding",
-    badge: "Solo / Team",
-    fee: "₹149",
-    feeNote: "₹149 entry (1–3 team members).",
-    prizePool: "₹6,000",
-    prizeBreakdown: [
-      { position: "1st Place", amount: "₹3,000" },
-      { position: "2nd Place", amount: "₹2,000" },
-      { position: "3rd Place", amount: "₹1,000" },
-    ],
-    shortDescription: "Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes and showcase a live demo.",
-    fullDescription: "Got an idea? Bring it to life! Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes. Get creative, build something exciting, and showcase your innovation through a live demo. Let your prompts do the magic!",
-    videoUrl: "/videos/events/prompt-and-play.mp4",
-    cyberTheme: "NEURAL_SYNTHESIS_V2",
-    accentColor: "cyan",
-    rules: [
-      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
-      "Participants must bring their own laptops.",
-      "AI tools such as ChatGPT, Gemini, Claude, and other AI coding tools are allowed.",
-      "Participants must complete their prototype within the given time (3 hours).",
-      "The prototype must be presented to the judge.",
-      "Copying existing projects and presenting them as original work is not allowed.",
-      "Participants must follow the instructions given by the organisers."
-    ],
-    participantNotes: [
-      "Participants will receive the problem statement on the event day.",
-      "Participants can use AI tools to build their prototypes.",
-      "A working prototype and live demonstration are expected.",
-      "Participants should ensure they have internet access."
-    ],
-    winnerBasis: "Judges will evaluate all participants on overall creativity, features, design, presentation, and effective use of AI tools. In case of a tie, Creativity and Features & Functionality scores will be considered.",
-    eventFlow: [
-      { activity: "Welcome and Introduction", duration: "10 min" },
-      { activity: "Problem Statement Announcement", duration: "10 min" },
-      { activity: "Building / Development Round", duration: "110 min" },
-      { activity: "Submission and Preparation", duration: "10 min" },
-      { activity: "Project Demonstrations", duration: "40 min" },
-      { activity: "Judging and Results", duration: "10 min" }
-    ],
-    venue: "Department of Computer Science, University of Mumbai",
-    schedule: "3 Hours",
-    minTeamSize: 1,
-    maxTeamSize: 3,
-    coordinators: [
-      { name: "Ankita Goyal", phone: "+91 93233 88342", role: "Event Coordinator" },
-      { name: "Sejal Singh", phone: "+91 93211 62218", role: "Event Coordinator" }
-    ]
-  },
-  {
     id: "blind-dates",
     title: "Enigtron",
     tagline: "Think Fast. Code Smart. Win Big!",
@@ -141,13 +86,13 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     ]
   },
   {
-    id: "decode-hunt",
-    title: "The Last Key",
-    tagline: "Something is hidden on campus… and not everyone will find it.",
+    id: "compile-vibes",
+    title: "Prompt & Play",
+    tagline: "Dream it. Prompt it. Build it!",
     day: "16 Jan 2027",
     date: "16 January 2027",
-    duration: "2 Hours",
-    category: "Treasure Hunt",
+    duration: "3 Hours",
+    category: "Coding",
     badge: "Solo / Team",
     fee: "₹149",
     feeNote: "₹149 entry (1–3 team members).",
@@ -157,27 +102,42 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
       { position: "2nd Place", amount: "₹2,000" },
       { position: "3rd Place", amount: "₹1,000" },
     ],
-    shortDescription: "Follow the mysterious trail of Dr. Evan Cross across UDCS Kalina, scan QR codes, discover hidden clues, and solve puzzles before the others!",
-    fullDescription: "A treasure hunt is a game where players follow clues, solve riddles, and complete challenges to find a hidden treasure. In this hunt, follow the mysterious trail of Dr. Evan Cross across UDCS Kalina, scan QR codes, discover hidden clues, and solve puzzles to uncover the next clue. Every clue brings you one step closer to solving the mystery!",
-    cyberTheme: "CRYPTIC_MATRIX_RECON",
-    accentColor: "violet",
+    shortDescription: "Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes and showcase a live demo.",
+    fullDescription: "Got an idea? Bring it to life! Prompt & Play is a 3-hour AI Vibe Coding Challenge where you use AI tools to turn your ideas into working prototypes. Get creative, build something exciting, and showcase your innovation through a live demo. Let your prompts do the magic!",
+    videoUrl: "/videos/events/prompt-and-play.mp4",
+    cyberTheme: "NEURAL_SYNTHESIS_V2",
+    accentColor: "cyan",
     rules: [
       "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
-      "Team Size: 1–3 players per entry (2–3 students per team recommended).",
-      "Clue Trail: Solve riddles, decode hidden messages, and follow QR checkpoints across permitted campus areas.",
-      "Challenges: Expect cryptic puzzles, 3 hidden image fragments to uncover the password, observation tasks, and twists.",
-      "Campus Rules: Stay within permitted UDCS Kalina areas; do not enter restricted rooms or disturb classes and staff.",
-      "Fair Play: Never damage, remove, or tamper with QR codes; do not share answers or run unsafe shortcuts.",
-      "Official Submission: Use only the official QR scanner and event website for clues and final challenge submission."
+      "Participants must bring their own laptops.",
+      "AI tools such as ChatGPT, Gemini, Claude, and other AI coding tools are allowed.",
+      "Participants must complete their prototype within the given time (3 hours).",
+      "The prototype must be presented to the judge.",
+      "Copying existing projects and presenting them as original work is not allowed.",
+      "Participants must follow the instructions given by the organisers."
     ],
-    videoUrl: "/videos/events/last-key.mp4",
+    participantNotes: [
+      "Participants will receive the problem statement on the event day.",
+      "Participants can use AI tools to build their prototypes.",
+      "A working prototype and live demonstration are expected.",
+      "Participants should ensure they have internet access."
+    ],
+    winnerBasis: "Judges will evaluate all participants on overall creativity, features, design, presentation, and effective use of AI tools. In case of a tie, Creativity and Features & Functionality scores will be considered.",
+    eventFlow: [
+      { activity: "Welcome and Introduction", duration: "10 min" },
+      { activity: "Problem Statement Announcement", duration: "10 min" },
+      { activity: "Building / Development Round", duration: "110 min" },
+      { activity: "Submission and Preparation", duration: "10 min" },
+      { activity: "Project Demonstrations", duration: "40 min" },
+      { activity: "Judging and Results", duration: "10 min" }
+    ],
     venue: "Department of Computer Science, University of Mumbai",
-    schedule: "2 Hours",
+    schedule: "3 Hours",
     minTeamSize: 1,
     maxTeamSize: 3,
     coordinators: [
-      { name: "Aryan Palekar", phone: "+91 89282 21297", role: "Event Coordinator" },
-      { name: "Siddhi Gadkar", phone: "+91 96533 29921", role: "Event Coordinator" }
+      { name: "Ankita Goyal", phone: "+91 93233 88342", role: "Event Coordinator" },
+      { name: "Sejal Singh", phone: "+91 93211 62218", role: "Event Coordinator" }
     ]
   },
   {
@@ -231,6 +191,46 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     coordinators: [
       { name: "Aditya Pawar", phone: "+91 93217 53152", role: "Event Coordinator" },
       { name: "Deeksha Singh", phone: "+91 92054 93710", role: "Event Coordinator" }
+    ]
+  },
+  {
+    id: "decode-hunt",
+    title: "The Last Key",
+    tagline: "Something is hidden on campus… and not everyone will find it.",
+    day: "16 Jan 2027",
+    date: "16 January 2027",
+    duration: "2 Hours",
+    category: "Treasure Hunt",
+    badge: "Solo / Team",
+    fee: "₹149",
+    feeNote: "₹149 entry (1–3 team members).",
+    prizePool: "₹6,000",
+    prizeBreakdown: [
+      { position: "1st Place", amount: "₹3,000" },
+      { position: "2nd Place", amount: "₹2,000" },
+      { position: "3rd Place", amount: "₹1,000" },
+    ],
+    shortDescription: "Follow the mysterious trail of Dr. Evan Cross across UDCS Kalina, scan QR codes, discover hidden clues, and solve puzzles before the others!",
+    fullDescription: "A treasure hunt is a game where players follow clues, solve riddles, and complete challenges to find a hidden treasure. In this hunt, follow the mysterious trail of Dr. Evan Cross across UDCS Kalina, scan QR codes, discover hidden clues, and solve puzzles to uncover the next clue. Every clue brings you one step closer to solving the mystery!",
+    cyberTheme: "CRYPTIC_MATRIX_RECON",
+    accentColor: "violet",
+    rules: [
+      "Eligibility: Must be a student — carrying a valid Student ID card is mandatory.",
+      "Team Size: 1–3 players per entry (2–3 students per team recommended).",
+      "Clue Trail: Solve riddles, decode hidden messages, and follow QR checkpoints across permitted campus areas.",
+      "Challenges: Expect cryptic puzzles, 3 hidden image fragments to uncover the password, observation tasks, and twists.",
+      "Campus Rules: Stay within permitted UDCS Kalina areas; do not enter restricted rooms or disturb classes and staff.",
+      "Fair Play: Never damage, remove, or tamper with QR codes; do not share answers or run unsafe shortcuts.",
+      "Official Submission: Use only the official QR scanner and event website for clues and final challenge submission."
+    ],
+    videoUrl: "/videos/events/last-key.mp4",
+    venue: "Department of Computer Science, University of Mumbai",
+    schedule: "2 Hours",
+    minTeamSize: 1,
+    maxTeamSize: 3,
+    coordinators: [
+      { name: "Aryan Palekar", phone: "+91 89282 21297", role: "Event Coordinator" },
+      { name: "Siddhi Gadkar", phone: "+91 96533 29921", role: "Event Coordinator" }
     ]
   },
   {

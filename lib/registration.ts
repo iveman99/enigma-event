@@ -7,10 +7,10 @@ export const COMPETITIONS: ReadonlyArray<{
   min: number;
   max: number;
 }> = [
-  { id: "compile-vibes", slug: "prompt-and-play", title: "Prompt & Play", min: 1, max: 3 },
   { id: "blind-dates", slug: "enigtron", title: "Enigtron", min: 1, max: 3 },
-  { id: "decode-hunt", slug: "the-last-key", title: "The Last Key", min: 1, max: 3 },
+  { id: "compile-vibes", slug: "prompt-and-play", title: "Prompt & Play", min: 1, max: 3 },
   { id: "fifa-addicts", slug: "bges", title: "Battlegrounds ENIGMA Series", min: 1, max: 4 },
+  { id: "decode-hunt", slug: "the-last-key", title: "The Last Key", min: 1, max: 3 },
 ];
 
 const EVENT_ALIASES: Record<string, (typeof COMPETITIONS)[number]["id"]> = {

@@ -82,7 +82,7 @@ export default function Enigma2AcrylicCard({
           iconBg: "bg-cyan-500/15 border-cyan-500/40 text-cyan-300",
           exploreBtn: "text-cyan-300 hover:text-white border-cyan-500/30 hover:border-cyan-400 bg-cyan-950/40",
           registerBtn: "bg-gradient-to-r from-cyan-500 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-black shadow-[0_0_20px_rgba(6,182,212,0.4)]",
-          trackNumber: "TRACK 01",
+          trackNumber: "TRACK 02",
           summary: "From your first prompt to a working prototype in 3 hours — dream it, prompt it, and build it!",
         };
       case "blind-dates":
@@ -94,7 +94,7 @@ export default function Enigma2AcrylicCard({
           iconBg: "bg-fuchsia-500/15 border-fuchsia-500/40 text-fuchsia-300",
           exploreBtn: "text-fuchsia-300 hover:text-white border-fuchsia-500/30 hover:border-fuchsia-400 bg-fuchsia-950/40",
           registerBtn: "bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white shadow-[0_0_20px_rgba(217,70,239,0.4)]",
-          trackNumber: "TRACK 02",
+          trackNumber: "TRACK 01",
           summary: "Think fast, code smart, win big! Conquer IT Quiz, Bug Bounty, Logic Codes, and Algo Arena across 4 rounds in 180 minutes.",
         };
       case "decode-hunt":
@@ -106,7 +106,7 @@ export default function Enigma2AcrylicCard({
           iconBg: "bg-purple-500/15 border-purple-500/40 text-purple-300",
           exploreBtn: "text-purple-300 hover:text-white border-purple-500/30 hover:border-purple-400 bg-purple-950/40",
           registerBtn: "bg-gradient-to-r from-purple-500 to-violet-400 hover:from-purple-400 hover:to-violet-300 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]",
-          trackNumber: "TRACK 03",
+          trackNumber: "TRACK 04",
           summary: "Something is hidden on campus… Follow Dr. Evan Cross's QR clues, recover hidden fragments, and unlock the final challenge in 2 hours.",
         };
       case "fifa-addicts":
@@ -119,7 +119,7 @@ export default function Enigma2AcrylicCard({
           iconBg: "bg-emerald-500/15 border-emerald-500/40 text-emerald-300",
           exploreBtn: "text-emerald-300 hover:text-white border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/40",
           registerBtn: "bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-[0_0_20px_rgba(16,185,129,0.4)]",
-          trackNumber: "TRACK 04",
+          trackNumber: "TRACK 03",
           summary: "Drop in, gear up, and conquer! Intense BGMI showdown across Erangel & Miramar for solo players or 1–3 member squads.",
         };
     }

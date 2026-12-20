@@ -249,10 +249,10 @@ export default function Enigma2Footer() {
           <Link href="/partners" className="hover:text-cyan-300 transition-colors font-semibold text-white">Partners &amp; Sponsors</Link>
           <Link href="/prize-pool" className="hover:text-cyan-300 transition-colors">Prize Pool</Link>
           <Link href="/about" className="hover:text-cyan-300 transition-colors">About &amp; Requirements</Link>
-          <Link href="/events/prompt-and-play" className="hover:text-cyan-300 transition-colors">Prompt &amp; Play</Link>
           <Link href="/events/enigtron" className="hover:text-cyan-300 transition-colors">Enigtron</Link>
-          <Link href="/events/the-last-key" className="hover:text-cyan-300 transition-colors">The Last Key</Link>
+          <Link href="/events/prompt-and-play" className="hover:text-cyan-300 transition-colors">Prompt &amp; Play</Link>
           <Link href="/events/bges" className="hover:text-cyan-300 transition-colors">BGES</Link>
+          <Link href="/events/the-last-key" className="hover:text-cyan-300 transition-colors">The Last Key</Link>
           <Link href="/partners/60db" className="hover:text-cyan-300 transition-colors">60db.ai</Link>
           <Link href="/memories" className="hover:text-cyan-300 transition-colors">Enigma 1.0 Memories</Link>
         </nav>
