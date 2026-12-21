@@ -69,6 +69,34 @@ export function entryFee(sizeOrEventId?: number | string, eventId?: string) {
   if (target === "blind-dates" || target === "enigtron") return 199;
   return 149;
 }
+export const MAX_ACTIVE_EVENTS_PER_USER = 3;
+export const OVERLAPPING_EVENT_PAIRS: ReadonlyArray<readonly [string, string]> = [
+  ["compile-vibes", "fifa-addicts"],
+];
+export function registrationConflict(
+  eventId: string,
+  registrations: ReadonlyArray<Pick<EventRegistration, "event_id" | "status">>
+): { kind: "overlap" | "limit"; message: string } | null {
+  const activeOthers = registrations.filter(
+    (r) => r.event_id !== eventId && (r.status === "pending" || r.status === "approved")
+  );
+  for (const [first, second] of OVERLAPPING_EVENT_PAIRS) {
+    const partner = eventId === first ? second : eventId === second ? first : null;
+    if (partner && activeOthers.some((r) => r.event_id === partner)) {
+      return {
+        kind: "overlap",
+        message: `${eventTitle(partner)} runs at the same time as ${eventTitle(eventId)}. You can only register for one of these two events (max ${MAX_ACTIVE_EVENTS_PER_USER} events total).`,
+      };
+    }
+  }
+  if (activeOthers.length >= MAX_ACTIVE_EVENTS_PER_USER) {
+    return {
+      kind: "limit",
+      message: `You can register for at most ${MAX_ACTIVE_EVENTS_PER_USER} events (Prompt & Play and Battleground ENIGMA Series run in overlapping slots).`,
+    };
+  }
+  return null;
+}
 export function ownsUpload(path: string, userId: string, kind: "id" | "receipt") {
   return new RegExp(`^${userId}/${kind}/[a-f0-9-]{36}\\.jpg$`).test(path);
 }

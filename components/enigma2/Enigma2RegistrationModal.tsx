@@ -16,6 +16,7 @@ import { useAuth } from "@/lib/authContext";
 import {
   COMPETITIONS,
   entryFee,
+  registrationConflict,
   registrationSchema,
   type PaymentSettings,
 } from "@/lib/registration";
@@ -65,6 +66,7 @@ function RegistrationFlow({
 
   const event = COMPETITIONS.find((e) => e.id === eventId) || COMPETITIONS[0];
   const existing = myRegistrations.find((r) => r.event_id === eventId);
+  const conflict = registrationConflict(eventId, myRegistrations);
   const prefilledIdRef = useRef<string | null>(null);
   const ready = Boolean(user?.isRegistrationReady);
   const amount = entryFee(members.length + 1, eventId);
@@ -158,6 +160,10 @@ function RegistrationFlow({
   };
 
   const validateDetails = () => {
+    if (conflict) {
+      setError(conflict.message);
+      return false;
+    }
     if (!ready) {
       setError("Complete your profile before continuing.");
       return false;
@@ -303,6 +309,7 @@ function RegistrationFlow({
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {COMPETITIONS.map((item) => {
                       const active = item.id === eventId;
+                      const itemConflict = registrationConflict(item.id, myRegistrations);
                       return (
                         <button
                           key={item.id}
@@ -311,7 +318,9 @@ function RegistrationFlow({
                           className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
                             active
                               ? "border-cyan-300/60 bg-cyan-300/10 shadow-[0_0_24px_rgba(34,211,238,0.14)]"
-                              : "border-white/10 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.05]"
+                              : itemConflict
+                                ? "border-amber-400/20 bg-amber-400/[0.03] opacity-75 hover:opacity-100"
+                                : "border-white/10 bg-white/[0.025] hover:border-white/25 hover:bg-white/[0.05]"
                           }`}
                         >
                           <div>
@@ -329,6 +338,7 @@ function RegistrationFlow({
                                   ? `Team · ${item.min}–${item.max} members`
                                   : `Solo or Team · 1–${item.max}`}{" "}
                               · ₹{entryFee(item.id)}
+                              {itemConflict ? ` · ${itemConflict.kind === "overlap" ? "Overlaps" : "3 max"}` : ""}
                             </p>
                           </div>
                           <span
@@ -349,6 +359,10 @@ function RegistrationFlow({
                 {existing && existing.status !== "rejected" && existing.status !== "archived" ? (
                   <p className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
                     This event is already submitted. Check <strong>My Account</strong> for its latest status.
+                  </p>
+                ) : conflict ? (
+                  <p role="alert" className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">
+                    {conflict.message}
                   </p>
                 ) : (
                   <>

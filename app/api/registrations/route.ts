@@ -32,6 +32,8 @@ export async function POST(request: Request) {
       if (error.message.includes("PROFILE_INCOMPLETE")) throw new AuthHttpError(400, "Complete your profile, college, course and ID card before registering.");
       if (error.message.includes("REGISTRATIONS_CLOSED")) throw new AuthHttpError(409, "Registration for this event is currently closed.");
       if (error.message.includes("ALREADY_REGISTERED")) throw new AuthHttpError(409, "You have already submitted this event. Check My registrations for its status.");
+      if (error.message.includes("EVENT_OVERLAP")) throw new AuthHttpError(409, "Prompt & Play (01:15 – 04:15 PM) and Battleground ENIGMA Series (02:15 – 04:00 PM) run at overlapping times. Cancel one before registering for the other.");
+      if (error.message.includes("MAX_EVENTS_REACHED")) throw new AuthHttpError(409, "You can register for at most 3 events (two afternoon events run in overlapping slots).");
       if (error.code === "23505") throw new AuthHttpError(409, "This payment reference or receipt has already been used. Each entry needs its own payment.");
       throw new AuthHttpError(503, "Your registration couldn't be saved. Please try again. Don't make another payment.");
     }

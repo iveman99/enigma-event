@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
-import { AuthProvider, useAuth } from "@/lib/authContext";
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
+import { useAuth, AuthProvider } from "@/lib/authContext";
+import { registrationConflict } from "@/lib/registration";
 import Enigma2AuthModal from "./Enigma2AuthModal";
 import Enigma2RegistrationModal from "./Enigma2RegistrationModal";
 
@@ -33,18 +34,24 @@ function Entry({ eventId, title }: { eventId: string; title: string }) {
   } = useAuth();
   const [register, setRegister] = useState(false);
 
+  const conflict = registrationConflict(eventId, myRegistrations);
+
   useEffect(() => {
     if (!user?.isRegistrationReady || (showAuthModal && ["profile", "edit"].includes(onboardingStep)))
       return;
     const pending = sessionStorage.getItem("enigma-registration-event");
     if (pending !== eventId) return;
+    if (conflict) {
+      sessionStorage.removeItem("enigma-registration-event");
+      return;
+    }
     const frame = requestAnimationFrame(() => {
       sessionStorage.removeItem("enigma-registration-event");
       setShowAuthModal(false);
       setRegister(true);
     });
     return () => cancelAnimationFrame(frame);
-  }, [user, eventId, showAuthModal, onboardingStep, setShowAuthModal]);
+  }, [user, eventId, conflict, showAuthModal, onboardingStep, setShowAuthModal]);
 
   const existing = myRegistrations.find(
     (entry) =>
@@ -54,6 +61,7 @@ function Entry({ eventId, title }: { eventId: string; title: string }) {
   );
 
   const begin = () => {
+    if (conflict) return;
     if (user?.isRegistrationReady) {
       setRegister(true);
       return;
@@ -84,6 +92,24 @@ function Entry({ eventId, title }: { eventId: string; title: string }) {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 hover:text-white transition-colors"
         >
           <span>View your registration &amp; pass</span>
+          <ArrowRight size={14} />
+        </Link>
+      </div>
+    );
+  }
+
+  if (conflict) {
+    return (
+      <div role="alert" className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.08] p-5 space-y-3">
+        <div className="flex items-start gap-2.5 text-xs leading-relaxed text-amber-100">
+          <AlertTriangle size={17} className="shrink-0 mt-0.5 text-amber-300" />
+          <span>{conflict.message}</span>
+        </div>
+        <Link
+          href="/passes"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 hover:text-white transition-colors"
+        >
+          <span>View your registrations</span>
           <ArrowRight size={14} />
         </Link>
       </div>
