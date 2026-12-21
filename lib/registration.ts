@@ -64,7 +64,11 @@ export const statusLabel = { pending: "Verifying payment", approved: "Registrati
 export function eventTitle(eventId: string, fallback = eventId) {
   return COMPETITIONS.find((e) => e.id === eventId)?.title ?? fallback;
 }
-export function entryFee(_size?: number) { void _size; return 149; }
+export function entryFee(sizeOrEventId?: number | string, eventId?: string) {
+  const target = typeof sizeOrEventId === "string" ? sizeOrEventId : eventId;
+  if (target === "blind-dates" || target === "enigtron") return 199;
+  return 149;
+}
 export function ownsUpload(path: string, userId: string, kind: "id" | "receipt") {
   return new RegExp(`^${userId}/${kind}/[a-f0-9-]{36}\\.jpg$`).test(path);
 }

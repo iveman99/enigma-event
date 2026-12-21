@@ -2,7 +2,7 @@ import "@/app/enigma2/typography.css";
 import type { Metadata } from "next";
 import Enigma2Landing from "@/components/enigma2/Enigma2Landing";
 import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
-import { eventPath } from "@/lib/registration";
+import { entryFee, eventPath } from "@/lib/registration";
 import { SPONSORS } from "@/lib/partners";
 import { ENIGMA2_FAQS, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
 
@@ -106,7 +106,7 @@ const structuredGraph = {
         url: `${SITE_URL}${eventPath(ev.id)}`,
         offers: {
           "@type": "Offer",
-          price: "149",
+          price: String(entryFee(ev.id)),
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}${eventPath(ev.id)}`,

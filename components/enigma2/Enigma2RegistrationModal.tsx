@@ -67,7 +67,7 @@ function RegistrationFlow({
   const existing = myRegistrations.find((r) => r.event_id === eventId);
   const prefilledIdRef = useRef<string | null>(null);
   const ready = Boolean(user?.isRegistrationReady);
-  const amount = entryFee(members.length + 1);
+  const amount = entryFee(members.length + 1, eventId);
 
   const applyPrefillFor = useCallback((entry: typeof existing) => {
     if (entry && (entry.status === "rejected" || entry.status === "archived")) {
@@ -327,7 +327,8 @@ function RegistrationFlow({
                                 ? "Solo"
                                 : item.min > 1
                                   ? `Team · ${item.min}–${item.max} members`
-                                  : `Solo or Team · 1–${item.max}`}
+                                  : `Solo or Team · 1–${item.max}`}{" "}
+                              · ₹{entryFee(item.id)}
                             </p>
                           </div>
                           <span

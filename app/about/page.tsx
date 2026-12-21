@@ -8,12 +8,12 @@ import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 const title = "About & Participation Requirements | ENIGMA 2.0 · UDCS";
 const description =
-  "Everything required to participate in ENIGMA 2.0 at UDCS, University of Mumbai (16 Jan 2027, Kalina Campus): college ID verification, ₹149 entry, laptop/device rules, and competitions.";
+  "Everything required to participate in ENIGMA 2.0 at UDCS, University of Mumbai (16 Jan 2027, Kalina Campus): college ID verification, ₹149/₹199 entry, laptop/device rules, and competitions.";
 
 const REQUIREMENTS = [
   "Open to all Bachelor's and Master's students across Mumbai, Navi Mumbai, Thane, and Maharashtra.",
   "Carry your valid physical College ID card (plus uploaded ID during registration) for campus check-in at UDCS Kalina.",
-  "Entry fee is ₹149 per entry (solo or team) across Prompt & Play, Enigtron, The Last Key, and BGES.",
+  "Entry fee per entry (solo or team) is ₹199 for Enigtron and ₹149 for Prompt & Play, BGES, and The Last Key.",
   "Bring your own laptop for coding competitions (Prompt & Play and Enigtron).",
   "Reporting time starts at 09:00 AM on 16 January 2027 at Swami Vivekanand Park, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
 ];

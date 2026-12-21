@@ -19,7 +19,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "What is the registration fee and total prize pool for ENIGMA 2.0?",
     answer:
-      "Registration is ₹149 per entry (solo or team) across all four competitions, competing for a total ₹25,000+ cash prize pool across Prompt & Play (₹6,000), Enigtron (₹8,000), The Last Key (₹6,000), and BGES (₹5,000).",
+      "Registration is ₹199 per entry for Enigtron and ₹149 per entry for Prompt & Play, The Last Key, and BGES (solo or team), competing for a total ₹25,000+ cash prize pool across Enigtron (₹8,000), Prompt & Play (₹6,000), The Last Key (₹6,000), and BGES (₹5,000).",
   },
   {
     question: "Who is eligible to participate in ENIGMA 2.0 at Mumbai University?",

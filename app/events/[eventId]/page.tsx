@@ -17,7 +17,7 @@ import ExperienceFrame from "@/components/enigma2/ExperienceFrame";
 import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
 import { ENIGMA2_EVENTS, type Enigma2Event } from "@/lib/enigma2Data";
-import { eventPath, eventSlug, resolveEventId } from "@/lib/registration";
+import { entryFee, eventPath, eventSlug, resolveEventId } from "@/lib/registration";
 import { buildBreadcrumbSchema, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
 
 const events = ENIGMA2_EVENTS.slice(0, 4);
@@ -179,7 +179,7 @@ export default async function Page({
         organizer: UDCS_ORGANIZATION,
         offers: {
           "@type": "Offer",
-          price: "149",
+          price: String(entryFee(event.id)),
           priceCurrency: "INR",
           availability: "https://schema.org/InStock",
           url: canonicalUrl,

@@ -38,8 +38,8 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     duration: "180 Minutes (3 Hours)",
     category: "Coding",
     badge: "Solo / Team",
-    fee: "₹149",
-    feeNote: "₹149 entry (1–3 team members).",
+    fee: "₹199",
+    feeNote: "₹199 entry (1–3 team members).",
     prizePool: "₹8,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹4,000" },
