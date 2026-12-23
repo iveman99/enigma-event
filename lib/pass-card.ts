@@ -139,11 +139,22 @@ export async function generatePassCardPng(input: PassCardInput): Promise<Buffer>
     )
     .join("");
 
-  // Back face slots & QR geometry
+  // Back face name, slots & QR geometry (left column max width ~480px)
+  const backNameLines = wrapLines(input.name || "Participant", 24, 2);
+  const backNameSize = backNameLines.length > 1 ? 25 : 29;
+  const backNameStartY = backY + (backNameLines.length > 1 ? 114 : 122);
+  const backNameSvg = backNameLines
+    .map(
+      (line, idx) =>
+        `<text x="${cardX + 46}" y="${backNameStartY + idx * 30}" font-family="sans-serif" font-size="${backNameSize}" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`
+    )
+    .join("");
+  const backMetaY = backNameStartY + (backNameLines.length - 1) * 30 + 36;
+
   const backSlotsSvg = input.events
     .slice(0, 3)
     .map((ev, idx) => {
-      const y = backY + 258 + idx * 24;
+      const y = backMetaY + 90 + idx * 24;
       return `<text x="${cardX + 46}" y="${y}" font-family="monospace" font-size="12" fill="#9bd5e0">${escapeXml(ev.title)} · ${escapeXml(ev.slot)}</text>`;
     })
     .join("");
@@ -231,10 +242,10 @@ export async function generatePassCardPng(input: PassCardInput): Promise<Buffer>
     <rect x="${cardX + 14}" y="${backY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="#a5f3fc" stroke-opacity="0.12" stroke-width="1"/>
 
     <text x="${cardX + 46}" y="${backY + 70}" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#a5f3fc">VENUE CHECK-IN</text>
-    <text x="${cardX + 46}" y="${backY + 124}" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff">${escapeXml((input.name || "Participant").slice(0, 26))}</text>
-    <text x="${cardX + 46}" y="${backY + 162}" font-family="sans-serif" font-size="14" fill="#94a3b8">Present this QR and your valid Student / College ID card</text>
-    <text x="${cardX + 46}" y="${backY + 182}" font-family="sans-serif" font-size="14" fill="#94a3b8">at the UDCS Kalina arrival desk (09:00 AM onwards).</text>
-    <text x="${cardX + 46}" y="${backY + 216}" font-family="sans-serif" font-size="13" font-weight="700" fill="#a5f3fc">Ready for check-in · One Pass covers all confirmed events</text>
+    ${backNameSvg}
+    <text x="${cardX + 46}" y="${backMetaY}" font-family="sans-serif" font-size="13.5" fill="#94a3b8">Present this QR &amp; your valid Student / College ID card</text>
+    <text x="${cardX + 46}" y="${backMetaY + 20}" font-family="sans-serif" font-size="13.5" fill="#94a3b8">at the UDCS Kalina arrival desk (09:00 AM onwards).</text>
+    <text x="${cardX + 46}" y="${backMetaY + 52}" font-family="sans-serif" font-size="13" font-weight="700" fill="#a5f3fc">Ready for check-in · 1 Pass covers all events</text>
 
     ${backSlotsSvg}
 
