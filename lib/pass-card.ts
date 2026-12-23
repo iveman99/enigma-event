@@ -1,4 +1,6 @@
 import "server-only";
+import fs from "node:fs";
+import path from "node:path";
 import qrGenerator from "qrcode-generator";
 import sharp from "sharp";
 import { passCode } from "./festival-pass";
@@ -10,6 +12,29 @@ export interface PassCardInput {
   roleLabel: "Team Leader" | "Teammate";
   teamName?: string;
   events: Array<{ title: string; slot: string }>;
+}
+
+let cachedMuDataUri: string | null | undefined;
+let cachedUdcsDataUri: string | null | undefined;
+
+function getBrandDataUris() {
+  if (cachedMuDataUri === undefined) {
+    try {
+      const buf = fs.readFileSync(path.join(process.cwd(), "public", "images", "logo-mu.png"));
+      cachedMuDataUri = `data:image/png;base64,${buf.toString("base64")}`;
+    } catch {
+      cachedMuDataUri = null;
+    }
+  }
+  if (cachedUdcsDataUri === undefined) {
+    try {
+      const buf = fs.readFileSync(path.join(process.cwd(), "public", "images", "logo-udcs-clean.png"));
+      cachedUdcsDataUri = `data:image/png;base64,${buf.toString("base64")}`;
+    } catch {
+      cachedUdcsDataUri = null;
+    }
+  }
+  return { muUri: cachedMuDataUri, udcsUri: cachedUdcsDataUri };
 }
 
 function escapeXml(value: string): string {
@@ -73,96 +98,153 @@ export function passAttachmentFilename(name: string): string {
 }
 
 /**
- * Generates a high-contrast 960x540 PNG Techfest Day Pass card with a scannable
- * `ENG27:<token>` Gate QR code ready to attach directly to approval emails.
+ * Generates a two-face PNG Techfest Day Pass matching the exact front (`.eg-ticket-front`
+ * ice-mint pass with MU/UDCS logos & "E" watermark) and back (`.eg-ticket-back` deep navy
+ * check-in card with scannable `ENG27:<token>` QR) from `/passes`.
  */
 export async function generatePassCardPng(input: PassCardInput): Promise<Buffer> {
-  const width = 960;
-  const height = 540;
+  const width = 900;
+  const height = 980;
+  const cardX = 30;
+  const cardW = 840;
+  const cardH = 420;
+  const frontY = 28;
+  const backY = 532;
   const code = passCode(input.token);
+  const { muUri, udcsUri } = getBrandDataUris();
 
-  const nameLines = wrapLines(input.name || "Participant", 22, 2);
-  const nameStartY = nameLines.length > 1 ? 182 : 198;
+  // Front face text wrapping
+  const nameLines = wrapLines(input.name || "Participant", 24, 2);
+  const nameStartY = frontY + (nameLines.length > 1 ? 198 : 216);
   const nameSvg = nameLines
     .map(
       (line, idx) =>
-        `<text x="54" y="${nameStartY + idx * 44}" font-family="sans-serif" font-size="36" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`
+        `<text x="${cardX + 46}" y="${nameStartY + idx * 46}" font-family="sans-serif" font-size="40" font-weight="800" fill="#0b2130">${escapeXml(line)}</text>`
     )
     .join("");
 
-  const afterNameY = nameStartY + (nameLines.length - 1) * 44 + 34;
-  const roleText = input.teamName?.trim()
-    ? `${input.roleLabel.toUpperCase()}  |  TEAM: ${input.teamName.trim().toUpperCase().slice(0, 26)}`
-    : input.roleLabel.toUpperCase();
+  const roleSubtitle = input.teamName?.trim()
+    ? `${input.roleLabel.toUpperCase()}  ·  TEAM ${input.teamName.trim().toUpperCase().slice(0, 26)}`
+    : input.roleLabel === "Team Leader"
+      ? "YOUR ENTRY TO ENIGMA"
+      : "TEAM PARTICIPANT";
 
-  const eventsSummary = input.events.slice(0, 3);
-  const eventsSvg = eventsSummary
+  const eventsText = input.events.map((e) => e.title).join(" · ") || "Enigma 2.0";
+  const eventsLines = wrapLines(eventsText, 46, 2);
+  const eventsStartY = nameStartY + (nameLines.length - 1) * 46 + 44;
+  const eventsSvg = eventsLines
+    .map(
+      (line, idx) =>
+        `<text x="${cardX + 46}" y="${eventsStartY + idx * 24}" font-family="sans-serif" font-size="18" font-weight="600" fill="#38717c">${escapeXml(line)}</text>`
+    )
+    .join("");
+
+  // Back face slots & QR geometry
+  const backSlotsSvg = input.events
+    .slice(0, 3)
     .map((ev, idx) => {
-      const y = afterNameY + 56 + idx * 38;
-      return (
-        `<circle cx="62" cy="${y - 5}" r="4" fill="#71e5ec"/>` +
-        `<text x="76" y="${y}" font-family="sans-serif" font-size="18" font-weight="700" fill="#eff6ff">${escapeXml(ev.title)}</text>` +
-        `<text x="76" y="${y + 16}" font-family="monospace" font-size="11" fill="#8fa6c2">${escapeXml(ev.slot)}</text>`
-      );
+      const y = backY + 258 + idx * 24;
+      return `<text x="${cardX + 46}" y="${y}" font-family="monospace" font-size="12" fill="#9bd5e0">${escapeXml(ev.title)} · ${escapeXml(ev.slot)}</text>`;
     })
     .join("");
 
-  const qrBoxX = 620;
-  const qrBoxY = 92;
-  const qrBoxSize = 280;
-  const qrModulesSvg = buildQrRects(code, qrBoxX, qrBoxY, qrBoxSize, 20);
+  const qrBoxX = cardX + 548;
+  const qrBoxY = backY + 74;
+  const qrBoxSize = 236;
+  const qrModulesSvg = buildQrRects(code, qrBoxX, qrBoxY, qrBoxSize, 16);
+
+  // Compact brand lockup inside dark rounded badge (matches .eg-brand-badge)
+  const muImgSvg = muUri
+    ? `<image href="${muUri}" x="${cardX + 60}" y="${frontY + 41}" width="26" height="32" preserveAspectRatio="xMidYMid meet"/>`
+    : "";
+  const udcsImgSvg = udcsUri
+    ? `<image href="${udcsUri}" x="${cardX + 224}" y="${frontY + 43}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>`
+    : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#07101f"/>
-      <stop offset="60%" stop-color="#0b1a2e"/>
-      <stop offset="100%" stop-color="#08111e"/>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050810"/>
+      <stop offset="100%" stop-color="#08101e"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#71e5ec"/>
-      <stop offset="65%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#ffc13b"/>
+    <linearGradient id="ticketFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#effbfa"/>
+      <stop offset="65%" stop-color="#d7eded"/>
+      <stop offset="100%" stop-color="#c6e6e4"/>
     </linearGradient>
+    <linearGradient id="ticketBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#102b3f"/>
+      <stop offset="100%" stop-color="#07121f"/>
+    </linearGradient>
+    <mask id="stubMaskFront">
+      <rect x="${cardX}" y="${frontY}" width="${cardW}" height="${cardH}" rx="28" fill="#ffffff"/>
+      <circle cx="${cardX}" cy="${frontY + cardH / 2}" r="18" fill="#000000"/>
+      <circle cx="${cardX + cardW}" cy="${frontY + cardH / 2}" r="18" fill="#000000"/>
+    </mask>
+    <mask id="stubMaskBack">
+      <rect x="${cardX}" y="${backY}" width="${cardW}" height="${cardH}" rx="28" fill="#ffffff"/>
+      <circle cx="${cardX}" cy="${backY + cardH / 2}" r="18" fill="#000000"/>
+      <circle cx="${cardX + cardW}" cy="${backY + cardH / 2}" r="18" fill="#000000"/>
+    </mask>
   </defs>
 
-  <rect width="${width}" height="${height}" rx="28" fill="url(#bg)"/>
-  <rect x="2" y="2" width="${width - 4}" height="${height - 4}" rx="26" fill="none" stroke="#243c57" stroke-width="2"/>
-  <rect x="2" y="2" width="${width - 4}" height="8" rx="4" fill="url(#accent)"/>
+  <rect width="${width}" height="${height}" fill="url(#canvasBg)"/>
 
-  <!-- Header -->
-  <text x="54" y="58" font-family="sans-serif" font-size="22" font-weight="800" letter-spacing="2" fill="#ffffff">ENIGMA <tspan fill="#ffc13b">2.0</tspan></text>
-  <text x="54" y="80" font-family="monospace" font-size="11" letter-spacing="2" fill="#85e9ed">OFFICIAL TECHFEST DAY PASS</text>
+  <!-- ==================== TOP CARD: PASS FRONT (.eg-ticket-front) ==================== -->
+  <g mask="url(#stubMaskFront)">
+    <rect x="${cardX}" y="${frontY}" width="${cardW}" height="${cardH}" rx="28" fill="url(#ticketFront)"/>
+    <rect x="${cardX + 14}" y="${frontY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="#164a59" stroke-opacity="0.16" stroke-width="1.5"/>
 
-  <rect x="372" y="38" width="198" height="30" rx="15" fill="#0d2a3d" stroke="#2f7e8e" stroke-width="1"/>
-  <text x="471" y="57" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" letter-spacing="1.5" fill="#b5f9f5">16 JAN 2027 · KALINA</text>
+    <!-- Giant tilted "E" watermark -->
+    <text x="${cardX + cardW - 140}" y="${frontY + 280}" font-family="sans-serif" font-size="290" font-weight="900" fill="#169faf" fill-opacity="0.10" transform="rotate(-15 ${cardX + cardW - 100} ${frontY + 210})">E</text>
 
-  <line x1="54" y1="104" x2="574" y2="104" stroke="#1f354d" stroke-width="1"/>
+    <!-- Brand badge lockup -->
+    <rect x="${cardX + 46}" y="${frontY + 34}" width="220" height="46" rx="23" fill="#091526" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1"/>
+    ${muImgSvg}
+    <text x="${cardX + 154}" y="${frontY + 62}" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" letter-spacing="1.2" fill="#ffffff">ENIGMA <tspan fill="#ffc13b" font-size="12">2.0</tspan></text>
+    ${udcsImgSvg}
 
-  <!-- Participant -->
-  <text x="54" y="138" font-family="monospace" font-size="11" letter-spacing="2" fill="#8fa6c2">PARTICIPANT</text>
-  ${nameSvg}
-  <text x="54" y="${afterNameY}" font-family="monospace" font-size="13" font-weight="700" letter-spacing="1.2" fill="#ffc13b">${escapeXml(roleText)}</text>
+    <!-- Confirmed pill -->
+    <rect x="${cardX + cardW - 166}" y="${frontY + 42}" width="120" height="30" rx="15" fill="none" stroke="#10384a" stroke-opacity="0.28" stroke-width="1.2"/>
+    <text x="${cardX + cardW - 106}" y="${frontY + 61}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" letter-spacing="2" fill="#0b2130">CONFIRMED</text>
 
-  <text x="54" y="${afterNameY + 28}" font-family="monospace" font-size="11" letter-spacing="2" fill="#8fa6c2">CONFIRMED EVENTS ON THIS PASS (${eventsSummary.length})</text>
-  ${eventsSvg}
+    <!-- Role & Participant Name -->
+    <text x="${cardX + 46}" y="${frontY + 158}" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#38717c">${escapeXml(roleSubtitle)}</text>
+    ${nameSvg}
+    ${eventsSvg}
 
-  <!-- Bottom Meta -->
-  <line x1="54" y1="452" x2="574" y2="452" stroke="#1f354d" stroke-width="1"/>
-  <text x="54" y="478" font-family="sans-serif" font-size="13" font-weight="700" fill="#d8e4f2">UDCS, University of Mumbai · Vidyanagari, Kalina</text>
-  <text x="54" y="500" font-family="sans-serif" font-size="12" fill="#9fb2ca">Gate Check-in 09:00 AM · Valid Student / College ID card mandatory</text>
+    <!-- Footer Bar -->
+    <line x1="${cardX + 46}" y1="${frontY + cardH - 68}" x2="${cardX + cardW - 46}" y2="${frontY + cardH - 68}" stroke="#10384a" stroke-opacity="0.16" stroke-width="1"/>
+    <text x="${cardX + 46}" y="${frontY + cardH - 38}" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0b2130">16 JANUARY 2027</text>
+    <text x="${cardX + cardW - 46}" y="${frontY + cardH - 38}" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0b2130">UDCS · UNIVERSITY OF MUMBAI</text>
+  </g>
 
-  <!-- Vertical Divider -->
-  <line x1="596" y1="54" x2="596" y2="486" stroke="#1f354d" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <!-- Center seam label -->
+  <line x1="60" y1="490" x2="290" y2="490" stroke="#1f354d" stroke-width="1" stroke-dasharray="5 5"/>
+  <text x="450" y="494" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#67e8f9">FLIP SIDE · GATE CHECK-IN QR</text>
+  <line x1="610" y1="490" x2="840" y2="490" stroke="#1f354d" stroke-width="1" stroke-dasharray="5 5"/>
 
-  <!-- Right QR Panel -->
-  <text x="${qrBoxX + qrBoxSize / 2}" y="70" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2" fill="#85e9ed">GATE CHECK-IN QR</text>
-  <rect x="${qrBoxX}" y="${qrBoxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="18" fill="#ffffff"/>
-  ${qrModulesSvg}
-  <text x="${qrBoxX + qrBoxSize / 2}" y="402" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#eff6ff">One Pass · All Confirmed Events</text>
-  <text x="${qrBoxX + qrBoxSize / 2}" y="424" text-anchor="middle" font-family="monospace" font-size="10" fill="#8fa6c2">${escapeXml(code)}</text>
-  <text x="${qrBoxX + qrBoxSize / 2}" y="454" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9fb2ca">Show this image at the entry desk</text>
-  <text x="${qrBoxX + qrBoxSize / 2}" y="476" text-anchor="middle" font-family="monospace" font-size="10" fill="#647995">${escapeXml(input.email.slice(0, 34))}</text>
+  <!-- ==================== BOTTOM CARD: PASS BACK (.eg-ticket-back) ==================== -->
+  <g mask="url(#stubMaskBack)">
+    <rect x="${cardX}" y="${backY}" width="${cardW}" height="${cardH}" rx="28" fill="url(#ticketBack)"/>
+    <rect x="${cardX + 1}" y="${backY + 1}" width="${cardW - 2}" height="${cardH - 2}" rx="27" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1.5"/>
+    <rect x="${cardX + 14}" y="${backY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="#a5f3fc" stroke-opacity="0.12" stroke-width="1"/>
+
+    <text x="${cardX + 46}" y="${backY + 70}" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#a5f3fc">VENUE CHECK-IN</text>
+    <text x="${cardX + 46}" y="${backY + 124}" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff">${escapeXml((input.name || "Participant").slice(0, 26))}</text>
+    <text x="${cardX + 46}" y="${backY + 162}" font-family="sans-serif" font-size="14" fill="#94a3b8">Present this QR and your valid Student / College ID card</text>
+    <text x="${cardX + 46}" y="${backY + 182}" font-family="sans-serif" font-size="14" fill="#94a3b8">at the UDCS Kalina arrival desk (09:00 AM onwards).</text>
+    <text x="${cardX + 46}" y="${backY + 216}" font-family="sans-serif" font-size="13" font-weight="700" fill="#a5f3fc">Ready for check-in · One Pass covers all confirmed events</text>
+
+    ${backSlotsSvg}
+
+    <text x="${cardX + 46}" y="${backY + cardH - 36}" font-family="monospace" font-size="11" fill="#64748b">${escapeXml(input.email.slice(0, 40))}</text>
+
+    <!-- Crisp white QR panel -->
+    <rect x="${qrBoxX}" y="${qrBoxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="18" fill="#ffffff"/>
+    ${qrModulesSvg}
+    <text x="${qrBoxX + qrBoxSize / 2}" y="${qrBoxY + qrBoxSize + 28}" text-anchor="middle" font-family="monospace" font-size="10" fill="#94a3b8">${escapeXml(code)}</text>
+  </g>
 </svg>`;
 
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
