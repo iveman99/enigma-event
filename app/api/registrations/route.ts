@@ -2,6 +2,7 @@ import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/htt
 import { requireVerifiedSession } from "@/lib/auth/profile";
 import { registrationSchema, ownsUpload, eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, serviceClient } from "@/lib/registration-server";
+import { sendRegistrationReceivedEmail } from "@/lib/email";
 
 // Each request reads only the verified account’s own entries.
 export async function GET() {
@@ -37,7 +38,8 @@ export async function POST(request: Request) {
       if (error.code === "23505") throw new AuthHttpError(409, "This payment reference or receipt has already been used. Each entry needs its own payment.");
       throw new AuthHttpError(503, "Your registration couldn't be saved. Please try again. Don't make another payment.");
     }
-    return authJson({ success: true, registration: data });
+    const emailResult = data ? await sendRegistrationReceivedEmail(data) : null;
+    return authJson({ success: true, registration: data, emailSent: Boolean(emailResult?.sentCount) });
   });
 }
 

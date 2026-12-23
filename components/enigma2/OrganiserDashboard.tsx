@@ -2075,7 +2075,7 @@ export default function OrganiserDashboard() {
                                       const nextPending = filteredQueue.find(
                                         (r) => r.id !== currentId && r.status === "pending"
                                       );
-                                      await action({
+                                      const result = await action({
                                         action: "review",
                                         id: currentId,
                                         version: selected.version,
@@ -2085,7 +2085,11 @@ export default function OrganiserDashboard() {
                                       await refresh(true);
                                       setChecked(false);
                                       setNote("");
-                                      setNotice("Payment approved & pass issued.");
+                                      setNotice(
+                                        result?.emailSent
+                                          ? "Payment approved, pass issued & confirmation email sent."
+                                          : "Payment approved & pass issued."
+                                      );
                                       if (autoAdvance && nextPending) {
                                         choose(nextPending.id);
                                       }
