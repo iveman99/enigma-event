@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { parse as parseOpentypeFont, type Font } from "opentype.js";
 import qrGenerator from "qrcode-generator";
 import sharp from "sharp";
 import { passCode } from "./festival-pass";
@@ -16,6 +17,30 @@ export interface PassCardInput {
 
 let cachedMuDataUri: string | null | undefined;
 let cachedUdcsDataUri: string | null | undefined;
+let cachedFonts: { regular: Font; semibold: Font; bold: Font; extrabold: Font } | null = null;
+
+function parseWoff(buf: Buffer): Font {
+  return parseOpentypeFont(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+}
+
+function getFonts() {
+  if (!cachedFonts) {
+    const regular = parseWoff(
+      fs.readFileSync(path.join(process.cwd(), "node_modules", "@fontsource", "inter", "files", "inter-latin-400-normal.woff"))
+    );
+    const semibold = parseWoff(
+      fs.readFileSync(path.join(process.cwd(), "node_modules", "@fontsource", "inter", "files", "inter-latin-600-normal.woff"))
+    );
+    const bold = parseWoff(
+      fs.readFileSync(path.join(process.cwd(), "node_modules", "@fontsource", "inter", "files", "inter-latin-700-normal.woff"))
+    );
+    const extrabold = parseWoff(
+      fs.readFileSync(path.join(process.cwd(), "node_modules", "@fontsource", "inter", "files", "inter-latin-800-normal.woff"))
+    );
+    cachedFonts = { regular, semibold, bold, extrabold };
+  }
+  return cachedFonts;
+}
 
 function getBrandDataUris() {
   if (cachedMuDataUri === undefined) {
@@ -37,29 +62,58 @@ function getBrandDataUris() {
   return { muUri: cachedMuDataUri, udcsUri: cachedUdcsDataUri };
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
+function sanitizeText(value: string): string {
+  // Keep basic/extended Latin printable chars & replace unsupported glyphs safely
+  return value.replace(/[^\u0020-\u007e\u00a0-\u024f\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u20b9]/g, " ");
 }
 
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
+function textPath(
+  font: Font,
+  rawText: string,
+  x: number,
+  y: number,
+  size: number,
+  fill: string,
+  options?: {
+    align?: "left" | "center" | "right";
+    letterSpacing?: number;
+    opacity?: number;
+    transform?: string;
+  }
+): string {
+  const text = sanitizeText(rawText);
+  if (!text) return "";
+  const ls = options?.letterSpacing ?? 0;
+  const width = font.getAdvanceWidth(text, size, ls ? { letterSpacing: ls } : undefined);
+  let startX = x;
+  if (options?.align === "center") startX = x - width / 2;
+  else if (options?.align === "right") startX = x - width;
+
+  const d = font.getPath(text, startX, y, size, ls ? { letterSpacing: ls } : undefined).toPathData(2);
+  if (!d) return "";
+  const opacityAttr = options?.opacity !== undefined ? ` fill-opacity="${options.opacity}"` : "";
+  const transformAttr = options?.transform ? ` transform="${options.transform}"` : "";
+  return `<path d="${d}" fill="${fill}"${opacityAttr}${transformAttr}/>`;
+}
+
+function wrapLines(text: string, font: Font, size: number, maxWidthPx: number, maxLines: number): string[] {
+  const words = sanitizeText(text).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const lines: string[] = [];
   let current = "";
 
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
+    if (font.getAdvanceWidth(candidate, size) <= maxWidthPx) {
       current = candidate;
     } else {
       if (current) lines.push(current);
       if (lines.length >= maxLines) break;
-      current = word.length > maxChars ? word.slice(0, maxChars - 1) + "..." : word;
+      let w = word;
+      while (w.length > 3 && font.getAdvanceWidth(w + "...", size) > maxWidthPx) {
+        w = w.slice(0, -1);
+      }
+      current = w !== word ? w + "..." : word;
     }
   }
   if (current && lines.length < maxLines) lines.push(current);
@@ -98,9 +152,9 @@ export function passAttachmentFilename(name: string): string {
 }
 
 /**
- * Generates a two-face PNG Techfest Day Pass matching the exact front (`.eg-ticket-front`
- * ice-mint pass with MU/UDCS logos & "E" watermark) and back (`.eg-ticket-back` deep navy
- * check-in card with scannable `ENG27:<token>` QR) from `/passes`.
+ * Generates a two-face PNG Techfest Day Pass matching the website's flip ticket
+ * (`.eg-ticket-front` + `.eg-ticket-back`), converting every string into pure SVG
+ * vector paths with bundled Inter WOFF fonts so serverless Linux never renders tofu boxes.
  */
 export async function generatePassCardPng(input: PassCardInput): Promise<Buffer> {
   const width = 900;
@@ -112,51 +166,49 @@ export async function generatePassCardPng(input: PassCardInput): Promise<Buffer>
   const backY = 532;
   const code = passCode(input.token);
   const { muUri, udcsUri } = getBrandDataUris();
+  const { regular, semibold, bold, extrabold } = getFonts();
 
-  // Front face text wrapping
-  const nameLines = wrapLines(input.name || "Participant", 24, 2);
+  // Brand pill text centered precisely between MU (right edge cardX+86) and UDCS (left edge cardX+224)
+  const wordmarkCenter = cardX + 155;
+  const enigmaW = extrabold.getAdvanceWidth("ENIGMA ", 16, { letterSpacing: 0.08 });
+  const twoZeroW = bold.getAdvanceWidth("2.0", 12, { letterSpacing: 0.05 });
+  const totalBrandW = enigmaW + twoZeroW;
+  const brandStartX = wordmarkCenter - totalBrandW / 2;
+
+  // Front face text wrapping (width up to 540px clear of watermark visual zone)
+  const nameLines = wrapLines(input.name || "Participant", extrabold, 38, 660, 2);
   const nameStartY = frontY + (nameLines.length > 1 ? 198 : 216);
   const nameSvg = nameLines
-    .map(
-      (line, idx) =>
-        `<text x="${cardX + 46}" y="${nameStartY + idx * 46}" font-family="sans-serif" font-size="40" font-weight="800" fill="#0b2130">${escapeXml(line)}</text>`
-    )
+    .map((line, idx) => textPath(extrabold, line, cardX + 46, nameStartY + idx * 46, 38, "#0b2130"))
     .join("");
 
   const roleSubtitle = input.teamName?.trim()
-    ? `${input.roleLabel.toUpperCase()}  ·  TEAM ${input.teamName.trim().toUpperCase().slice(0, 26)}`
+    ? `${input.roleLabel.toUpperCase()}  ·  TEAM ${input.teamName.trim().toUpperCase()}`
     : input.roleLabel === "Team Leader"
       ? "YOUR ENTRY TO ENIGMA"
       : "TEAM PARTICIPANT";
 
   const eventsText = input.events.map((e) => e.title).join(" · ") || "Enigma 2.0";
-  const eventsLines = wrapLines(eventsText, 46, 2);
-  const eventsStartY = nameStartY + (nameLines.length - 1) * 46 + 44;
+  const eventsLines = wrapLines(eventsText, semibold, 18, 660, 2);
+  const eventsStartY = nameStartY + (nameLines.length - 1) * 46 + 42;
   const eventsSvg = eventsLines
-    .map(
-      (line, idx) =>
-        `<text x="${cardX + 46}" y="${eventsStartY + idx * 24}" font-family="sans-serif" font-size="18" font-weight="600" fill="#38717c">${escapeXml(line)}</text>`
-    )
+    .map((line, idx) => textPath(semibold, line, cardX + 46, eventsStartY + idx * 25, 18, "#38717c"))
     .join("");
 
-  // Back face name, slots & QR geometry (left column max width ~480px)
-  const backNameLines = wrapLines(input.name || "Participant", 24, 2);
-  const backNameSize = backNameLines.length > 1 ? 25 : 29;
+  // Back face name & slots (left column bounded to 468px before QR box at cardX+548)
+  const backNameLines = wrapLines(input.name || "Participant", bold, 28, 468, 2);
+  const backNameSize = backNameLines.length > 1 ? 24 : 28;
   const backNameStartY = backY + (backNameLines.length > 1 ? 114 : 122);
   const backNameSvg = backNameLines
-    .map(
-      (line, idx) =>
-        `<text x="${cardX + 46}" y="${backNameStartY + idx * 30}" font-family="sans-serif" font-size="${backNameSize}" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`
-    )
+    .map((line, idx) => textPath(bold, line, cardX + 46, backNameStartY + idx * 30, backNameSize, "#ffffff"))
     .join("");
   const backMetaY = backNameStartY + (backNameLines.length - 1) * 30 + 36;
 
   const backSlotsSvg = input.events
     .slice(0, 3)
-    .map((ev, idx) => {
-      const y = backMetaY + 90 + idx * 24;
-      return `<text x="${cardX + 46}" y="${y}" font-family="monospace" font-size="12" fill="#9bd5e0">${escapeXml(ev.title)} · ${escapeXml(ev.slot)}</text>`;
-    })
+    .map((ev, idx) =>
+      textPath(regular, `${ev.title} · ${ev.slot}`, cardX + 46, backMetaY + 86 + idx * 22, 12.5, "#9bd5e0")
+    )
     .join("");
 
   const qrBoxX = cardX + 548;
@@ -164,9 +216,8 @@ export async function generatePassCardPng(input: PassCardInput): Promise<Buffer>
   const qrBoxSize = 236;
   const qrModulesSvg = buildQrRects(code, qrBoxX, qrBoxY, qrBoxSize, 16);
 
-  // Compact brand lockup inside dark rounded badge (matches .eg-brand-badge)
   const muImgSvg = muUri
-    ? `<image href="${muUri}" x="${cardX + 60}" y="${frontY + 41}" width="26" height="32" preserveAspectRatio="xMidYMid meet"/>`
+    ? `<image href="${muUri}" x="${cardX + 58}" y="${frontY + 41}" width="26" height="32" preserveAspectRatio="xMidYMid meet"/>`
     : "";
   const udcsImgSvg = udcsUri
     ? `<image href="${udcsUri}" x="${cardX + 224}" y="${frontY + 43}" width="28" height="28" preserveAspectRatio="xMidYMid meet"/>`
@@ -201,60 +252,61 @@ export async function generatePassCardPng(input: PassCardInput): Promise<Buffer>
 
   <rect width="${width}" height="${height}" fill="url(#canvasBg)"/>
 
-  <!-- ==================== TOP CARD: PASS FRONT (.eg-ticket-front) ==================== -->
+  <!-- ==================== TOP CARD: PASS FRONT ==================== -->
   <g mask="url(#stubMaskFront)">
     <rect x="${cardX}" y="${frontY}" width="${cardW}" height="${cardH}" rx="28" fill="url(#ticketFront)"/>
     <rect x="${cardX + 14}" y="${frontY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="#164a59" stroke-opacity="0.16" stroke-width="1.5"/>
 
     <!-- Giant tilted "E" watermark -->
-    <text x="${cardX + cardW - 140}" y="${frontY + 280}" font-family="sans-serif" font-size="290" font-weight="900" fill="#169faf" fill-opacity="0.10" transform="rotate(-15 ${cardX + cardW - 100} ${frontY + 210})">E</text>
+    ${textPath(extrabold, "E", cardX + cardW - 150, frontY + 286, 280, "#169faf", { opacity: 0.10, transform: `rotate(-15 ${cardX + cardW - 100} ${frontY + 210})` })}
 
     <!-- Brand badge lockup -->
-    <rect x="${cardX + 46}" y="${frontY + 34}" width="220" height="46" rx="23" fill="#091526" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1"/>
+    <rect x="${cardX + 46}" y="${frontY + 34}" width="222" height="46" rx="23" fill="#091526" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1"/>
     ${muImgSvg}
-    <text x="${cardX + 154}" y="${frontY + 62}" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="800" letter-spacing="1.2" fill="#ffffff">ENIGMA <tspan fill="#ffc13b" font-size="12">2.0</tspan></text>
+    ${textPath(extrabold, "ENIGMA ", brandStartX, frontY + 62, 16, "#ffffff", { letterSpacing: 0.08 })}
+    ${textPath(bold, "2.0", brandStartX + enigmaW, frontY + 62, 12, "#ffc13b", { letterSpacing: 0.05 })}
     ${udcsImgSvg}
 
     <!-- Confirmed pill -->
-    <rect x="${cardX + cardW - 166}" y="${frontY + 42}" width="120" height="30" rx="15" fill="none" stroke="#10384a" stroke-opacity="0.28" stroke-width="1.2"/>
-    <text x="${cardX + cardW - 106}" y="${frontY + 61}" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" letter-spacing="2" fill="#0b2130">CONFIRMED</text>
+    <rect x="${cardX + cardW - 168}" y="${frontY + 42}" width="122" height="30" rx="15" fill="none" stroke="#10384a" stroke-opacity="0.28" stroke-width="1.2"/>
+    ${textPath(bold, "CONFIRMED", cardX + cardW - 107, frontY + 61, 11, "#0b2130", { align: "center", letterSpacing: 0.16 })}
 
     <!-- Role & Participant Name -->
-    <text x="${cardX + 46}" y="${frontY + 158}" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#38717c">${escapeXml(roleSubtitle)}</text>
+    ${textPath(bold, roleSubtitle.slice(0, 52), cardX + 46, frontY + 158, 12, "#38717c", { letterSpacing: 0.18 })}
     ${nameSvg}
     ${eventsSvg}
 
     <!-- Footer Bar -->
     <line x1="${cardX + 46}" y1="${frontY + cardH - 68}" x2="${cardX + cardW - 46}" y2="${frontY + cardH - 68}" stroke="#10384a" stroke-opacity="0.16" stroke-width="1"/>
-    <text x="${cardX + 46}" y="${frontY + cardH - 38}" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0b2130">16 JANUARY 2027</text>
-    <text x="${cardX + cardW - 46}" y="${frontY + cardH - 38}" text-anchor="end" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0b2130">UDCS · UNIVERSITY OF MUMBAI</text>
+    ${textPath(bold, "16 JANUARY 2027", cardX + 46, frontY + cardH - 38, 12, "#0b2130", { letterSpacing: 0.12 })}
+    ${textPath(bold, "UDCS · UNIVERSITY OF MUMBAI", cardX + cardW - 46, frontY + cardH - 38, 12, "#0b2130", { align: "right", letterSpacing: 0.12 })}
   </g>
 
   <!-- Center seam label -->
   <line x1="60" y1="490" x2="290" y2="490" stroke="#1f354d" stroke-width="1" stroke-dasharray="5 5"/>
-  <text x="450" y="494" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" letter-spacing="2.4" fill="#67e8f9">FLIP SIDE · GATE CHECK-IN QR</text>
+  ${textPath(bold, "FLIP SIDE · GATE CHECK-IN QR", 450, 494, 11, "#67e8f9", { align: "center", letterSpacing: 0.2 })}
   <line x1="610" y1="490" x2="840" y2="490" stroke="#1f354d" stroke-width="1" stroke-dasharray="5 5"/>
 
-  <!-- ==================== BOTTOM CARD: PASS BACK (.eg-ticket-back) ==================== -->
+  <!-- ==================== BOTTOM CARD: PASS BACK ==================== -->
   <g mask="url(#stubMaskBack)">
     <rect x="${cardX}" y="${backY}" width="${cardW}" height="${cardH}" rx="28" fill="url(#ticketBack)"/>
     <rect x="${cardX + 1}" y="${backY + 1}" width="${cardW - 2}" height="${cardH - 2}" rx="27" fill="none" stroke="#67e8f9" stroke-opacity="0.35" stroke-width="1.5"/>
     <rect x="${cardX + 14}" y="${backY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="#a5f3fc" stroke-opacity="0.12" stroke-width="1"/>
 
-    <text x="${cardX + 46}" y="${backY + 70}" font-family="monospace" font-size="12" font-weight="700" letter-spacing="2.6" fill="#a5f3fc">VENUE CHECK-IN</text>
+    ${textPath(bold, "VENUE CHECK-IN", cardX + 46, backY + 70, 12, "#a5f3fc", { letterSpacing: 0.2 })}
     ${backNameSvg}
-    <text x="${cardX + 46}" y="${backMetaY}" font-family="sans-serif" font-size="13.5" fill="#94a3b8">Present this QR &amp; your valid Student / College ID card</text>
-    <text x="${cardX + 46}" y="${backMetaY + 20}" font-family="sans-serif" font-size="13.5" fill="#94a3b8">at the UDCS Kalina arrival desk (09:00 AM onwards).</text>
-    <text x="${cardX + 46}" y="${backMetaY + 52}" font-family="sans-serif" font-size="13" font-weight="700" fill="#a5f3fc">Ready for check-in · 1 Pass covers all events</text>
+    ${textPath(regular, "Present this QR & your valid Student / College ID card", cardX + 46, backMetaY, 13.5, "#94a3b8")}
+    ${textPath(regular, "at the UDCS Kalina arrival desk (09:00 AM onwards).", cardX + 46, backMetaY + 20, 13.5, "#94a3b8")}
+    ${textPath(bold, "Ready for check-in · 1 Pass covers all events", cardX + 46, backMetaY + 52, 13, "#a5f3fc")}
 
     ${backSlotsSvg}
 
-    <text x="${cardX + 46}" y="${backY + cardH - 36}" font-family="monospace" font-size="11" fill="#64748b">${escapeXml(input.email.slice(0, 40))}</text>
+    ${textPath(regular, input.email.slice(0, 42), cardX + 46, backY + cardH - 36, 11.5, "#64748b")}
 
     <!-- Crisp white QR panel -->
     <rect x="${qrBoxX}" y="${qrBoxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="18" fill="#ffffff"/>
     ${qrModulesSvg}
-    <text x="${qrBoxX + qrBoxSize / 2}" y="${qrBoxY + qrBoxSize + 28}" text-anchor="middle" font-family="monospace" font-size="10" fill="#94a3b8">${escapeXml(code)}</text>
+    ${textPath(regular, code, qrBoxX + qrBoxSize / 2, qrBoxY + qrBoxSize + 28, 9.5, "#94a3b8", { align: "center" })}
   </g>
 </svg>`;
 

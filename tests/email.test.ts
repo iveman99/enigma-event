@@ -64,7 +64,7 @@ describe("Brevo registration emails", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("sends a registration-received email without prematurely claiming payment confirmation", async () => {
+  it("sends a concise registration-received email without prematurely claiming payment confirmation", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ messageId: "msg-1" }), { status: 201 }));
 
     const res = await sendRegistrationReceivedEmail(sampleRegistration);
@@ -85,7 +85,7 @@ describe("Brevo registration emails", () => {
     expect(body.htmlContent).toContain("123456789012");
     expect(body.htmlContent).toContain("₹199");
     expect(body.htmlContent).toContain("Cipher &lt;Crew&gt;");
-    expect(body.htmlContent).toContain("one Techfest Day Pass (single QR)");
+    expect(body.htmlContent).toContain("one Techfest Day Pass");
     expect(body.htmlContent).toContain("veman@enigmaudcs.in");
     expect(body.htmlContent).toContain("+91 88280 69553");
     expect(body.htmlContent).not.toContain("mayur@enigmaudcs.in");
@@ -94,7 +94,7 @@ describe("Brevo registration emails", () => {
     expect(body.htmlContent).toContain("This is an auto-generated email.");
   });
 
-  it("attaches scannable PNG passes to leader and teammates with role-appropriate links and multi-event copy", async () => {
+  it("attaches crisp scannable PNG passes to leader and teammates with concise copy", async () => {
     fetchMock.mockImplementation(() =>
       Promise.resolve(new Response(JSON.stringify({ messageId: "msg-ok" }), { status: 201 }))
     );
@@ -121,21 +121,21 @@ describe("Brevo registration emails", () => {
     const ashaMail = payloads.find((p) => p.to[0].email === "asha@example.com")!;
     const rohanMail = payloads.find((p) => p.to[0].email === "rohan@example.com")!;
 
-    // Team Leader receives updated multi-event Day Pass PNG + portal link
-    expect(ashaMail.subject).toContain("Pass updated: Enigtron added to your Enigma 2.0 Day Pass");
-    expect(ashaMail.htmlContent).toContain("ONE PASS &middot; 2 CONFIRMED EVENTS");
-    expect(ashaMail.htmlContent).toContain("View All Team Passes on Website");
+    // Team Leader receives updated pass PNG + My Passes portal CTA
+    expect(ashaMail.subject).toContain("Pass updated! Enigtron added to your Enigma 2.0 Pass");
+    expect(ashaMail.htmlContent).toContain("YOUR PASS COVERS 2 EVENTS");
+    expect(ashaMail.htmlContent).toContain("View All Team Passes");
     expect(ashaMail.htmlContent).toContain("https://www.enigmaudcs.in/passes");
     expect(ashaMail.htmlContent).toContain("The Last Key");
     expect(ashaMail.attachment).toHaveLength(1);
     expect(ashaMail.attachment[0].name).toBe("Enigma-2.0-Pass-asha-patil.png");
     expect(await decodeAttachmentQr(ashaMail.attachment[0].content)).toBe(`ENG27:${LEADER_TOKEN}`);
 
-    // Teammate receives their own scannable PNG Pass directly + clear leader-account note + no login-wall /passes CTA
-    expect(rohanMail.subject).toContain("Registration confirmed & pass attached — Enigtron");
-    expect(rohanMail.htmlContent).toContain("YOUR TECHFEST DAY PASS IS ATTACHED");
-    expect(rohanMail.htmlContent).toContain("Asha Patil");
-    expect(rohanMail.htmlContent).toContain("View Event Rules &amp; Details");
+    // Teammate receives their own scannable PNG pass + clear no-login note + event rules link
+    expect(rohanMail.subject).toContain("You're in! Your Enigma 2.0 Pass for Enigtron");
+    expect(rohanMail.htmlContent).toContain("YOUR PASS IS ATTACHED");
+    expect(rohanMail.htmlContent).toContain("No website login needed");
+    expect(rohanMail.htmlContent).toContain("View Event Details");
     expect(rohanMail.htmlContent).toContain("https://www.enigmaudcs.in/events/enigtron");
     expect(rohanMail.htmlContent).not.toContain("https://www.enigmaudcs.in/passes");
     expect(rohanMail.htmlContent).not.toContain("The Last Key");

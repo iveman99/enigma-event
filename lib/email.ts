@@ -63,7 +63,7 @@ function formatTeamLabel(record: EmailRegistrationRecord): string {
   const count = (record.members?.length || 0) + 1;
   const name = record.team_name?.trim();
   if (count <= 1) return "Solo Entry";
-  return name ? `${name} (${count} members)` : `Team of ${count}`;
+  return name ? `${name} (${count} members)` : `Team (${count} members)`;
 }
 
 function collectApprovedEventsForEmail(
@@ -93,7 +93,9 @@ function collectApprovedEventsForEmail(
   }
 
   return Array.from(byEvent.values()).sort(
-    (a, b) => (EVENT_ORDER.get(a.id as (typeof COMPETITIONS)[number]["id"]) ?? 99) - (EVENT_ORDER.get(b.id as (typeof COMPETITIONS)[number]["id"]) ?? 99)
+    (a, b) =>
+      (EVENT_ORDER.get(a.id as (typeof COMPETITIONS)[number]["id"]) ?? 99) -
+      (EVENT_ORDER.get(b.id as (typeof COMPETITIONS)[number]["id"]) ?? 99)
   );
 }
 
@@ -110,13 +112,14 @@ function renderEmailShell(options: {
   ctaUrl: string;
   noteHtml: string;
 }): string {
+  // Stacked single-column rows look clean on narrow Android/iOS Gmail screens without mid-word column wrapping.
   const rowsHtml = options.detailsRows
     .map(
       ([label, value]) =>
-        `<tr>` +
-        `<td style="padding:8px 0;border-bottom:1px solid #1d2f45;font-size:12px;line-height:18px;color:#8fa6c2;width:38%;vertical-align:top;">${escapeHtml(label)}</td>` +
-        `<td style="padding:8px 0 8px 12px;border-bottom:1px solid #1d2f45;font-size:13px;line-height:19px;color:#eff6ff;font-weight:bold;vertical-align:top;">${escapeHtml(value)}</td>` +
-        `</tr>`
+        `<tr><td style="padding:10px 0;border-bottom:1px solid #1d2f45;">` +
+        `<div style="font-family:'Courier New',Courier,monospace;font-size:10px;line-height:14px;letter-spacing:1.2px;color:#8fa6c2;text-transform:uppercase;">${escapeHtml(label)}</div>` +
+        `<div style="margin-top:3px;font-size:14px;line-height:20px;color:#eff6ff;font-weight:bold;word-break:break-word;">${escapeHtml(value)}</div>` +
+        `</td></tr>`
     )
     .join("");
 
@@ -135,17 +138,17 @@ function renderEmailShell(options: {
     table { border-collapse:collapse; }
     a { color:#76e8ef; }
     @media screen and (max-width:480px) {
-      .outer { padding:20px 10px !important; }
-      .content { padding:28px 22px !important; }
-      .headline { font-size:28px !important; line-height:34px !important; }
-      .footer { padding:24px 22px !important; }
+      .outer { padding:12px 6px !important; }
+      .content { padding:24px 18px !important; }
+      .headline { font-size:26px !important; line-height:32px !important; }
+      .footer { padding:20px 18px !important; }
     }
   </style>
 </head>
 <body style="margin:0;padding:0;width:100%;background-color:#050810;color:#eff6ff;font-family:Arial,Helvetica,sans-serif;">
   <div style="display:none;font-size:1px;line-height:1px;color:#050810;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${escapeHtml(options.preheader)}</div>
   <table role="presentation" width="100%" bgcolor="#050810" style="width:100%;background-color:#050810;">
-    <tr><td class="outer" align="center" style="padding:36px 16px;">
+    <tr><td class="outer" align="center" style="padding:28px 12px;">
       <table role="presentation" width="600" bgcolor="#0b1220" style="width:100%;max-width:600px;background-color:#0b1220;border:1px solid #243449;">
         <tr><td height="3" bgcolor="#71e5ec" style="height:3px;font-size:0;line-height:3px;background-color:#71e5ec;">&nbsp;</td></tr>
         <tr><td align="center" bgcolor="#080b10" style="padding:0;background-color:#080b10;border-bottom:1px solid #243449;">
@@ -153,29 +156,29 @@ function renderEmailShell(options: {
             <img src="${DEFAULT_SITE_URL}/images/enigma-email-header-v3.jpg" width="600" height="126" alt="University of Mumbai | ENIGMA 2.0 | Department of Computer Science" style="display:block;width:100%;max-width:600px;height:auto;color:#eff6ff;font-size:16px;line-height:24px;">
           </a>
         </td></tr>
-        <tr><td class="content" style="padding:34px 38px 32px;background-color:#0b1220;background-image:linear-gradient(135deg,#10263a 0%,#0b1220 60%);">
+        <tr><td class="content" style="padding:28px 30px 26px;background-color:#0b1220;background-image:linear-gradient(135deg,#10263a 0%,#0b1220 60%);">
           <p style="margin:0;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2px;color:#85e9ed;font-weight:bold;">${escapeHtml(options.eyebrow)}</p>
-          <h1 class="headline" style="margin:18px 0 14px;font-size:34px;line-height:40px;letter-spacing:-0.8px;color:#ffffff;font-weight:700;">${escapeHtml(options.headline)}<span style="color:#ffc13b;">.</span></h1>
-          <p style="margin:0 0 12px;font-size:15px;line-height:24px;color:#eff6ff;">Hi ${escapeHtml(options.greetingName || "Participant")},</p>
-          <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#b9c9dc;">${options.introHtml}</p>
+          <h1 class="headline" style="margin:12px 0 10px;font-size:30px;line-height:36px;letter-spacing:-0.6px;color:#ffffff;font-weight:700;">${escapeHtml(options.headline)}<span style="color:#ffc13b;">.</span></h1>
+          <p style="margin:0 0 8px;font-size:15px;line-height:22px;color:#eff6ff;">Hi ${escapeHtml(options.greetingName || "Participant")},</p>
+          <p style="margin:0 0 20px;font-size:14px;line-height:22px;color:#b9c9dc;">${options.introHtml}</p>
           ${options.highlightHtml}
-          <table role="presentation" width="100%" style="width:100%;margin:22px 0 24px;">${rowsHtml}</table>
-          <table role="presentation" width="100%" style="width:100%;margin:6px 0 22px;">
+          <table role="presentation" width="100%" style="width:100%;margin:16px 0 20px;">${rowsHtml}</table>
+          <table role="presentation" width="100%" style="width:100%;margin:4px 0 18px;">
             <tr><td align="center">
-              <a href="${escapeHtml(options.ctaUrl)}" target="_blank" style="display:inline-block;background-color:#71e5ec;color:#050810;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.6px;text-transform:uppercase;text-decoration:none;padding:14px 28px;border-radius:999px;">${escapeHtml(options.ctaLabel)}</a>
+              <a href="${escapeHtml(options.ctaUrl)}" target="_blank" style="display:inline-block;background-color:#71e5ec;color:#050810;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;letter-spacing:0.6px;text-transform:uppercase;text-decoration:none;padding:13px 26px;border-radius:999px;">${escapeHtml(options.ctaLabel)}</a>
             </td></tr>
           </table>
-          <p style="margin:0;font-size:12px;line-height:20px;color:#9fb2ca;">${options.noteHtml}</p>
-          <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="tel:+918828069553" style="color:#85e9ed;text-decoration:underline;">+91 88280 69553</a> &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
+          <p style="margin:0;font-size:12px;line-height:19px;color:#9fb2ca;">${options.noteHtml}</p>
+          <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="tel:+918828069553" style="color:#85e9ed;text-decoration:underline;">+91 88280 69553</a> &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
         </td></tr>
-        <tr><td class="footer" bgcolor="#080e18" style="padding:24px 38px;background-color:#080e18;border-top:1px solid #243449;">
-          <p style="margin:0 0 6px;font-size:12px;line-height:20px;color:#d8e4f2;font-weight:bold;">Department of Computer Science</p>
-          <p style="margin:0;font-size:12px;line-height:20px;color:#9fb2ca;">University of Mumbai &middot; Vidyanagari, Kalina</p>
-          <p style="margin:14px 0 0;font-size:12px;line-height:20px;"><a href="${DEFAULT_SITE_URL}/" target="_blank" style="color:#85e9ed;text-decoration:underline;">enigmaudcs.in</a><span style="color:#455a75;"> &nbsp;/&nbsp; </span><a href="https://www.instagram.com/udcs_mumbaiuniversity/" target="_blank" style="color:#85e9ed;text-decoration:underline;">Instagram</a></p>
-          <p style="margin:12px 0 0;font-size:11px;line-height:18px;color:#8196b1;">This is an auto-generated email. Please do not reply directly to this message.</p>
+        <tr><td class="footer" bgcolor="#080e18" style="padding:20px 30px;background-color:#080e18;border-top:1px solid #243449;">
+          <p style="margin:0 0 4px;font-size:12px;line-height:18px;color:#d8e4f2;font-weight:bold;">Department of Computer Science</p>
+          <p style="margin:0;font-size:12px;line-height:18px;color:#9fb2ca;">University of Mumbai &middot; Vidyanagari, Kalina</p>
+          <p style="margin:10px 0 0;font-size:12px;line-height:18px;"><a href="${DEFAULT_SITE_URL}/" target="_blank" style="color:#85e9ed;text-decoration:underline;">enigmaudcs.in</a><span style="color:#455a75;"> &nbsp;/&nbsp; </span><a href="https://www.instagram.com/udcs_mumbaiuniversity/" target="_blank" style="color:#85e9ed;text-decoration:underline;">Instagram</a></p>
+          <p style="margin:10px 0 0;font-size:11px;line-height:17px;color:#8196b1;">This is an auto-generated email. Please do not reply directly to this message.</p>
         </td></tr>
       </table>
-      <p style="margin:18px 0 0;font-family:'Courier New',Courier,monospace;font-size:9px;line-height:16px;letter-spacing:2px;color:#647995;">ENIGMA 2.0 &nbsp; // &nbsp; THE FUTURE IS YOURS TO CRACK</p>
+      <p style="margin:14px 0 0;font-family:'Courier New',Courier,monospace;font-size:9px;line-height:16px;letter-spacing:2px;color:#647995;">ENIGMA 2.0 &nbsp; // &nbsp; THE FUTURE IS YOURS TO CRACK</p>
     </td></tr>
   </table>
 </body>
@@ -220,8 +223,7 @@ async function sendBrevoEmail(payload: {
 }
 
 /**
- * Sends a registration-received confirmation immediately after submission while payment
- * verification is still pending (avoiding claiming payment is confirmed until approved).
+ * Short confirmation to the registering leader while payment verification is pending.
  */
 export async function sendRegistrationReceivedEmail(
   registration: EmailRegistrationRecord
@@ -239,12 +241,11 @@ export async function sendRegistrationReceivedEmail(
   const teamLabel = formatTeamLabel(registration);
   const passesUrl = `${siteBaseUrl()}/passes`;
   const utr = registration.transaction_reference?.trim() || "Submitted";
-  const hasTeammates = (registration.members?.length || 0) > 0;
 
   const highlightHtml = `<table role="presentation" width="100%" bgcolor="#071e2b" style="width:100%;background-color:#071e2b;border:1px solid #367281;">
-    <tr><td style="padding:18px 20px;">
-      <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2px;font-weight:bold;color:#ffc13b;">VERIFICATION IN PROGRESS</p>
-      <p style="margin:0;font-size:14px;line-height:22px;color:#d8e4f2;">We have received your registration details and submitted payment screenshot for <strong style="color:#ffffff;">${escapeHtml(title)}</strong>. Payment verification is currently in progress—once confirmed by our team, ${hasTeammates ? "you and your teammates" : "you"} will receive a confirmation email and your Day Pass will be released.</p>
+    <tr><td style="padding:14px 16px;">
+      <p style="margin:0 0 4px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:15px;letter-spacing:1.8px;font-weight:bold;color:#ffc13b;">VERIFICATION IN PROGRESS</p>
+      <p style="margin:0;font-size:13px;line-height:20px;color:#d8e4f2;">Our team is checking your payment screenshot and UTR. Once verified, we will email your Techfest Pass.</p>
     </td></tr>
   </table>`;
 
@@ -254,34 +255,28 @@ export async function sendRegistrationReceivedEmail(
     eyebrow: "REGISTRATION SUBMITTED",
     headline: "Registration received",
     greetingName: leaderName,
-    introHtml: `Thank you for registering for <strong style="color:#ffffff;">${escapeHtml(title)}</strong> at Enigma 2.0.`,
+    introHtml: `We received your registration for <strong style="color:#ffffff;">${escapeHtml(title)}</strong>.`,
     highlightHtml,
     detailsRows: [
-      ["Event", title],
-      ["Date & Time", `16 January 2027 · ${slot}`],
-      ["Entry", teamLabel],
-      ["Event Entry Fee", `₹${fee}`],
+      ["Event & Time", `${title} · 16 Jan 2027 (${slot})`],
+      ["Entry & Fee", `${teamLabel} · ₹${fee}`],
       ["Submitted UTR / Ref", utr],
       ["Venue", "UDCS, University of Mumbai, Vidyanagari, Kalina"],
     ],
-    ctaLabel: "Check Status in My Passes",
+    ctaLabel: "Check Status",
     ctaUrl: passesUrl,
     noteHtml:
-      "Your status stays <strong style=\"color:#ffc13b;\">Verifying payment</strong> until our team confirms the transaction. Note: You only receive <strong>one Techfest Day Pass (single QR)</strong> per participant—all your confirmed events share the same pass in My Passes.",
+      "You only need <strong>one Techfest Day Pass</strong> for all events you join. Carry a valid Student / College ID card on event day.",
   });
 
   const textContent = [
     `Hi ${leaderName},`,
     "",
-    `Registration received for ${title} at Enigma 2.0.`,
-    `We have received your registration and submitted payment screenshot (Ref: ${utr}).`,
-    `Payment verification is in progress—once verified by our team, you will receive another email confirming your entry and releasing your pass.`,
+    `We received your registration for ${title} at Enigma 2.0.`,
+    `Our team is verifying your payment (UTR: ${utr}). Once confirmed, we will email your Techfest Pass.`,
     "",
-    `Event: ${title}`,
-    `Date & Time: 16 January 2027 · ${slot}`,
-    `Entry: ${teamLabel}`,
-    `Event Entry Fee: Rs. ${fee}`,
-    `Submitted UTR / Ref: ${utr}`,
+    `Event: ${title} · 16 Jan 2027 (${slot})`,
+    `Entry & Fee: ${teamLabel} · Rs. ${fee}`,
     `Check status: ${passesUrl}`,
     "",
     "This is an auto-generated email. Please do not reply directly to this message.",
@@ -308,11 +303,8 @@ export interface ApprovalEmailOptions {
 }
 
 /**
- * Sends the confirmation & pass-released email once an organiser approves payment:
- * - Attaches each person's scannable PNG Techfest Day Pass (`ENG27:<token>`) directly.
- * - Sends Team Leaders the `/passes` portal link (where all team passes live).
- * - Informs Teammates clearly that passes sit on their Team Leader's account and
- *   their personal PNG Gate Pass is attached right in the email (no login required).
+ * Sends a clean, short confirmation + attached PNG Techfest Day Pass directly to each
+ * participant (Leader gets `/passes` portal link; Teammates get direct pass with no login needed).
  */
 export async function sendRegistrationApprovedEmail(
   registration: EmailRegistrationRecord,
@@ -343,12 +335,10 @@ export async function sendRegistrationApprovedEmail(
   if (recipients.size === 0) return { sentCount: 0, failedCount: 0, skipped: true };
 
   const title = eventTitle(registration.event_id, registration.event_title || registration.event_id);
-  const slot = EVENT_TIME_SLOTS[registration.event_id] || "16 Jan 2027";
   const teamLabel = formatTeamLabel(registration);
   const isTeam = (registration.members?.length || 0) > 0;
   const passesUrl = `${siteBaseUrl()}/passes`;
   const eventUrl = `${siteBaseUrl()}${eventPath(registration.event_id)}`;
-  const ticketCode = registration.ticket_code?.trim() || "Confirmed";
 
   const results = await Promise.allSettled(
     Array.from(recipients.entries()).map(async ([email, recipient]) => {
@@ -378,90 +368,71 @@ export async function sendRegistrationApprovedEmail(
       const eventsListHtml = coveredEvents
         .map(
           (ev) =>
-            `<li style="margin:4px 0;color:#eff6ff;font-size:13px;line-height:20px;">` +
+            `<li style="margin:3px 0;color:#eff6ff;font-size:13px;line-height:20px;">` +
             `<strong style="color:#ffffff;">${escapeHtml(ev.title)}</strong> ` +
             `<span style="color:#91c7d2;">(${escapeHtml(ev.slot)})</span>` +
-            `${isMultiEvent && ev.isCurrent ? ` <span style="color:#ffc13b;font-size:11px;font-weight:bold;">&middot; JUST ADDED</span>` : ""}` +
+            `${isMultiEvent && ev.isCurrent ? ` <span style="color:#ffc13b;font-size:11px;font-weight:bold;">&middot; New</span>` : ""}` +
             `</li>`
         )
         .join("");
 
-      const boxHeadline = isMultiEvent
-        ? `ONE PASS &middot; ${coveredEvents.length} CONFIRMED EVENTS`
-        : hasAttachment
-          ? "YOUR TECHFEST DAY PASS IS ATTACHED"
-          : "ONE PASS FOR ALL EVENTS";
-
-      const boxLead = isLeader
+      const introHtml = isLeader
         ? isMultiEvent
-          ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Techfest Day Pass</strong>${hasAttachment ? " (updated PNG pass attached)" : ""}. One Gate QR covers all ${coveredEvents.length} confirmed events:`
-          : `Your single <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is unlocked${hasAttachment ? " and attached as a PNG image below" : ""}. Any additional events you register for will automatically share this same pass:`
+          ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> is confirmed and added to your pass. Your updated pass is attached below—use this same pass at the entry desk.`
+          : `Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> entry is confirmed! Your Techfest Pass is attached below${isTeam ? ", and you can also view all team passes in <strong style=\"color:#85e9ed;\">My Passes</strong>" : ""}—save it and show it at the entry desk.`
         : isMultiEvent
-          ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">existing Techfest Day Pass</strong>. Use the attached PNG Gate QR pass for all ${coveredEvents.length} confirmed events (no website login needed):`
-          : `Your personal <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is ${hasAttachment ? "attached directly to this email as a PNG image" : "ready under Team Leader " + escapeHtml(leaderName) + "'s account"}. Save the pass image and show it at the entry desk—one QR covers all your confirmed events:`;
+          ? `You're confirmed for <strong style="color:#ffffff;">${escapeHtml(title)}</strong> (registered by <strong style="color:#ffffff;">${escapeHtml(leaderName)}</strong>). Your updated pass for all ${coveredEvents.length} events is attached below.`
+          : `<strong style="color:#ffffff;">${escapeHtml(leaderName)}</strong> registered your team for <strong style="color:#ffffff;">${escapeHtml(title)}</strong>, and you're confirmed! Your pass is attached below—just save it and show it at the entry desk.`;
 
       const highlightHtml = `<table role="presentation" width="100%" bgcolor="#071e2b" style="width:100%;background-color:#071e2b;border:1px solid #2c8a7b;">
-        <tr><td style="padding:18px 20px;">
-          <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2.4px;font-weight:bold;color:#85e9ed;">${boxHeadline}</p>
-          <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#d8e4f2;">${boxLead}</p>
+        <tr><td style="padding:14px 16px;">
+          <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:15px;letter-spacing:2px;font-weight:bold;color:#85e9ed;">${isMultiEvent ? `YOUR PASS COVERS ${coveredEvents.length} EVENTS` : "YOUR PASS IS ATTACHED"}</p>
           <ul style="margin:0;padding-left:18px;">${eventsListHtml}</ul>
         </td></tr>
       </table>`;
 
-      const coveredSummary = coveredEvents.map((e) => `${e.title} (${e.slot})`).join(" · ");
-
-      const introHtml = isLeader
-        ? isMultiEvent
-          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Techfest Day Pass</strong>. ${hasAttachment ? "Your updated PNG Day Pass is attached to this email, and " : ""}no new QR code is needed${isTeam ? "—all team passes are also available in <strong style=\"color:#85e9ed;\">My Passes</strong> under your account" : ""}.`
-          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. ${hasAttachment ? "Your personal PNG Techfest Day Pass is attached directly to this email" : "Your Techfest Day Pass is ready"}${isTeam ? "—you can also view and download all teammate passes inside <strong style=\"color:#85e9ed;\">My Passes</strong> under your account." : ", and it is also available inside <strong style=\"color:#85e9ed;\">My Passes</strong>."}`
-        : `<strong style="color:#ffffff;">${escapeHtml(leaderName)}</strong> registered your team for <strong style="color:#ffffff;">${escapeHtml(title)}</strong> at Enigma 2.0, and your entry is officially confirmed! ${hasAttachment ? "We have attached your personal <strong style=\"color:#85e9ed;\">Techfest Day Pass (PNG)</strong> directly to this email so you don't need to log in—team portal passes remain on your Team Leader's account." : "Passes for team entries are managed under your Team Leader (" + escapeHtml(leaderName) + ")'s account on the Enigma website."}`;
+      const noteHtml = isLeader
+        ? `<strong style="color:#ffc13b;">Event day:</strong> Save the attached pass and carry a valid Student / College ID card.`
+        : `<strong>No website login needed</strong>—your pass is attached to this email. (Your Team Leader manages the team on the portal.) Always carry a valid Student / College ID card.`;
 
       const htmlContent = renderEmailShell({
-        title: `${isMultiEvent ? "Pass updated" : "Registration confirmed"} — ${title}`,
-        preheader: isLeader
-          ? `${title} confirmed! Your Techfest Day Pass is attached and ready.`
-          : `${title} confirmed! Your personal PNG Techfest Day Pass is attached.`,
+        title: `${isMultiEvent ? "Pass updated" : "Pass ready"} — ${title}`,
+        preheader: `${title} confirmed! ${hasAttachment ? "Your Techfest Pass is attached." : "Your pass is ready."}`,
         eyebrow: isMultiEvent ? "PASS UPDATED" : "REGISTRATION CONFIRMED",
-        headline: isMultiEvent ? "Pass updated" : "Your pass is ready",
+        headline: isMultiEvent ? "Pass updated" : "Pass ready",
         greetingName: name,
         introHtml,
         highlightHtml,
         detailsRows: [
-          ["Confirmed Event", title],
-          ["Event Time", `16 January 2027 · ${slot}`],
-          ["Gate Check-in", "09:00 AM onwards (one-time gate scan)"],
-          ["Entry", teamLabel],
-          ...(!isLeader ? [["Team Leader", leaderName] as [string, string]] : []),
-          ["Event Ticket Ref", ticketCode],
-          ...(isMultiEvent ? [["Events on Your Pass", coveredSummary] as [string, string]] : []),
-          ["Venue", "Department of Computer Science (UDCS), Vidyanagari, Kalina"],
+          ["Check-in & Venue", "16 Jan 2027 from 09:00 AM · UDCS, Kalina"],
+          isLeader
+            ? ["Entry", teamLabel]
+            : ["Team & Leader", `${teamLabel} · Leader: ${leaderName}`],
+          ["Mandatory", "Bring a valid Student / College ID card"],
         ],
         ctaLabel: isLeader
           ? isTeam
-            ? "View All Team Passes on Website"
-            : "Open My Passes on Website"
-          : "View Event Rules & Details",
+            ? "View All Team Passes"
+            : "Open My Passes"
+          : "View Event Details",
         ctaUrl: isLeader ? passesUrl : eventUrl,
-        noteHtml:
-          `<strong style="color:#ffc13b;">Mandatory on event day:</strong> Carry your valid Student / College ID card along with ${hasAttachment ? "the attached PNG Gate QR pass (save it to your phone)" : "your digital Gate QR pass"}.`,
+        noteHtml,
       });
 
+      const coveredSummary = coveredEvents.map((e) => `${e.title} (${e.slot})`).join(", ");
       const textContent = [
         `Hi ${name},`,
         "",
         isLeader
           ? isMultiEvent
-            ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Techfest Day Pass (${coveredEvents.length} events total).${hasAttachment ? " Your updated PNG Gate QR Pass is attached to this email." : ""}`
-            : `Your Enigma 2.0 registration for ${title} is confirmed!${hasAttachment ? " Your personal PNG Techfest Day Pass (Gate QR) is attached directly to this email." : ""}`
-          : `${leaderName} registered your team for ${title} at Enigma 2.0, and your entry is confirmed!${hasAttachment ? " Your personal PNG Techfest Day Pass (Gate QR) is attached directly to this email—save it to your phone (no website login required; team portal passes sit on your Team Leader's account)." : ` Passes are available on your Team Leader (${leaderName})'s account at ${passesUrl}.`}`,
-        `Confirmed events on your pass: ${coveredSummary}`,
-        `Event Ticket Ref: ${ticketCode}`,
-        `Date & Time: 16 January 2027 · ${slot}`,
-        `Gate Check-in: 09:00 AM onwards at UDCS, University of Mumbai, Vidyanagari, Kalina`,
-        `Entry: ${teamLabel}`,
+            ? `${title} is confirmed and added to your pass (${coveredSummary}). Your updated Techfest Pass is attached.`
+            : `Your ${title} registration is confirmed! Your Techfest Pass is attached.`
+          : `${leaderName} registered your team for ${title}, and you're confirmed! Your personal Techfest Pass is attached—no website login needed.`,
+        `Events on pass: ${coveredSummary}`,
+        `Check-in: 16 Jan 2027 from 09:00 AM · UDCS, University of Mumbai, Kalina`,
+        `Reminder: Carry a valid Student / College ID card.`,
         "",
-        isLeader ? `View team passes: ${passesUrl}` : `Event rules & details: ${eventUrl}`,
-        `Reminder: Carrying a valid Student / College ID card is mandatory.`,
+        isLeader ? `View passes: ${passesUrl}` : `Event details: ${eventUrl}`,
         "",
         "This is an auto-generated email. Please do not reply directly to this message.",
       ].join("\n");
@@ -470,8 +441,8 @@ export async function sendRegistrationApprovedEmail(
         toEmail: email,
         toName: name,
         subject: isMultiEvent
-          ? `Pass updated: ${title} added to your Enigma 2.0 Day Pass`
-          : `Registration confirmed & pass attached — ${title} (Enigma 2.0)`,
+          ? `Pass updated! ${title} added to your Enigma 2.0 Pass`
+          : `You're in! Your Enigma 2.0 Pass for ${title}`,
         htmlContent,
         textContent,
         attachments,
