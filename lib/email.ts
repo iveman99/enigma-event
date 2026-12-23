@@ -3,7 +3,7 @@ import { entryFee, eventTitle } from "./registration";
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const DEFAULT_SITE_URL = "https://www.enigmaudcs.in";
-const DEFAULT_SENDER_EMAIL = "noreply@mail.enigmaudcs.in";
+const DEFAULT_SENDER_EMAIL = "admin@enigmaudcs.in";
 const DEFAULT_SENDER_NAME = "Enigma 2.0 | UDCS";
 const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/KMlt6PLhkmPLdy7j02ktwM";
 
