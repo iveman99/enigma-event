@@ -4,7 +4,7 @@ import { AUTHORISED_ORGANISER_EMAILS } from "@/lib/organisers";
 import { phoneSchema } from "@/lib/phone";
 import { eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
-import { sendRegistrationApprovedEmail } from "@/lib/email";
+import { sendRegistrationApprovedEmail, type EmailRegistrationRecord } from "@/lib/email";
 
 const memberEditSchema = z
   .object({
@@ -114,8 +114,23 @@ export async function POST(request: Request) {
         if (error.message.includes("INVALID_REVIEW")) throw new AuthHttpError(400, "Add a clear reason (at least 5 characters) when requesting a correction.");
         throw new AuthHttpError(503, "The decision couldn't be saved. Refresh before trying again.");
       }
-      const emailResult = input.decision === "approved" && data ? await sendRegistrationApprovedEmail(data) : null;
-      return authJson({ success: true, emailSent: Boolean(emailResult?.sentCount) });
+      let emailSent = false;
+      if (input.decision === "approved" && data) {
+        let approvedRows: EmailRegistrationRecord[] | undefined;
+        try {
+          const { data: rows } = await service
+            .from("event_registrations")
+            .select("event_id,event_title,team_name,participant,members")
+            .eq("status", "approved")
+            .limit(2000);
+          if (rows) approvedRows = rows;
+        } catch {
+          // Fall back to current registration if secondary query fails.
+        }
+        const emailResult = await sendRegistrationApprovedEmail(data, approvedRows);
+        emailSent = Boolean(emailResult?.sentCount);
+      }
+      return authJson({ success: true, emailSent });
     }
     if (input.action === "manage") {
       const { error } = await service.rpc("manage_event_registration", { p_actor: user.id, p_id: input.id, p_version: input.version, p_action: input.operation, p_team: input.teamName, p_note: input.note });

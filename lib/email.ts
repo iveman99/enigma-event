@@ -1,5 +1,5 @@
 import "server-only";
-import { entryFee, eventTitle } from "./registration";
+import { COMPETITIONS, entryFee, eventTitle } from "./registration";
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const DEFAULT_SITE_URL = "https://www.enigmaudcs.in";
@@ -13,6 +13,8 @@ const EVENT_TIME_SLOTS: Record<string, string> = {
   "fifa-addicts": "02:15 – 04:00 PM",
   "decode-hunt": "04:15 – 05:15 PM",
 };
+
+const EVENT_ORDER = new Map(COMPETITIONS.map((event, index) => [event.id, index]));
 
 export interface EmailRegistrationRecord {
   id?: string;
@@ -61,6 +63,37 @@ function formatTeamLabel(record: EmailRegistrationRecord): string {
   const name = record.team_name?.trim();
   if (count <= 1) return "Solo Entry";
   return name ? `${name} (${count} members)` : `Team of ${count}`;
+}
+
+function collectApprovedEventsForEmail(
+  recipientEmail: string,
+  currentRegistration: EmailRegistrationRecord,
+  allApprovedRows?: EmailRegistrationRecord[]
+): Array<{ id: string; title: string; slot: string; isCurrent: boolean }> {
+  const normalizedTarget = recipientEmail.trim().toLowerCase();
+  const byEvent = new Map<string, { id: string; title: string; slot: string; isCurrent: boolean }>();
+
+  const rows = allApprovedRows?.length ? [...allApprovedRows, currentRegistration] : [currentRegistration];
+  for (const row of rows) {
+    const emails = [
+      row.participant?.email?.trim().toLowerCase(),
+      ...(row.members || []).map((m) => m.email?.trim().toLowerCase()),
+    ];
+    if (!emails.includes(normalizedTarget)) continue;
+
+    const existing = byEvent.get(row.event_id);
+    const isCurrent = row.event_id === currentRegistration.event_id;
+    byEvent.set(row.event_id, {
+      id: row.event_id,
+      title: eventTitle(row.event_id, row.event_title || row.event_id),
+      slot: EVENT_TIME_SLOTS[row.event_id] || "16 Jan 2027",
+      isCurrent: Boolean(existing?.isCurrent || isCurrent),
+    });
+  }
+
+  return Array.from(byEvent.values()).sort(
+    (a, b) => (EVENT_ORDER.get(a.id as (typeof COMPETITIONS)[number]["id"]) ?? 99) - (EVENT_ORDER.get(b.id as (typeof COMPETITIONS)[number]["id"]) ?? 99)
+  );
 }
 
 function renderEmailShell(options: {
@@ -184,8 +217,8 @@ async function sendBrevoEmail(payload: {
 }
 
 /**
- * Sends a confirmation to the registering participant right after submitting payment
- * so they know verification is in progress and passes will follow once approved.
+ * Sends a registration-received confirmation immediately after submission while payment
+ * verification is still pending (avoiding claiming payment is confirmed until approved).
  */
 export async function sendRegistrationReceivedEmail(
   registration: EmailRegistrationRecord
@@ -203,19 +236,20 @@ export async function sendRegistrationReceivedEmail(
   const teamLabel = formatTeamLabel(registration);
   const passesUrl = `${siteBaseUrl()}/passes`;
   const utr = registration.transaction_reference?.trim() || "Submitted";
+  const hasTeammates = (registration.members?.length || 0) > 0;
 
   const highlightHtml = `<table role="presentation" width="100%" bgcolor="#071e2b" style="width:100%;background-color:#071e2b;border:1px solid #367281;">
     <tr><td style="padding:18px 20px;">
-      <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2px;font-weight:bold;color:#ffc13b;">PAYMENT UNDER VERIFICATION</p>
-      <p style="margin:0;font-size:14px;line-height:22px;color:#d8e4f2;">Our organising team has received your registration and payment screenshot for <strong style="color:#ffffff;">${escapeHtml(title)}</strong>. As soon as your payment is verified, we will send another email and release your QR Day Pass.</p>
+      <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2px;font-weight:bold;color:#ffc13b;">VERIFICATION IN PROGRESS</p>
+      <p style="margin:0;font-size:14px;line-height:22px;color:#d8e4f2;">We have received your registration details and submitted payment screenshot for <strong style="color:#ffffff;">${escapeHtml(title)}</strong>. Payment verification is currently in progress—once confirmed by our team, ${hasTeammates ? "you and your teammates" : "you"} will receive a confirmation email and your Day Pass will be released.</p>
     </td></tr>
   </table>`;
 
   const htmlContent = renderEmailShell({
     title: `Registration received — ${title}`,
-    preheader: `We received your registration for ${title}. Passes will be released once payment is confirmed.`,
-    eyebrow: "REGISTRATION RECEIVED",
-    headline: "Payment received",
+    preheader: `Registration received for ${title}. Payment verification is in progress.`,
+    eyebrow: "REGISTRATION SUBMITTED",
+    headline: "Registration received",
     greetingName: leaderName,
     introHtml: `Thank you for registering for <strong style="color:#ffffff;">${escapeHtml(title)}</strong> at Enigma 2.0.`,
     highlightHtml,
@@ -223,27 +257,28 @@ export async function sendRegistrationReceivedEmail(
       ["Event", title],
       ["Date & Time", `16 January 2027 · ${slot}`],
       ["Entry", teamLabel],
-      ["Amount Paid", `₹${fee}`],
-      ["Transaction Ref / UTR", utr],
+      ["Event Entry Fee", `₹${fee}`],
+      ["Submitted UTR / Ref", utr],
       ["Venue", "UDCS, University of Mumbai, Vidyanagari, Kalina"],
     ],
     ctaLabel: "Check Status in My Passes",
     ctaUrl: passesUrl,
     noteHtml:
-      "Your status stays <strong style=\"color:#ffc13b;\">Verifying payment</strong> until an organiser confirms the credit. Please carry a valid Student / College ID card on event day.",
+      "Your status stays <strong style=\"color:#ffc13b;\">Verifying payment</strong> until our team confirms the transaction. Note: You only receive <strong>one Festival Day Pass (single QR)</strong> per participant—all your confirmed events share the same pass in My Passes.",
   });
 
   const textContent = [
     `Hi ${leaderName},`,
     "",
-    `We have received your registration and payment details for ${title} at Enigma 2.0.`,
-    `Our team is verifying your payment and will email you once your registration is confirmed and your passes are released.`,
+    `Registration received for ${title} at Enigma 2.0.`,
+    `We have received your registration and submitted payment screenshot (Ref: ${utr}).`,
+    `Payment verification is in progress—once verified by our team, you will receive another email confirming your entry and releasing your pass.`,
     "",
     `Event: ${title}`,
     `Date & Time: 16 January 2027 · ${slot}`,
     `Entry: ${teamLabel}`,
-    `Amount Paid: Rs. ${fee}`,
-    `Transaction Ref / UTR: ${utr}`,
+    `Event Entry Fee: Rs. ${fee}`,
+    `Submitted UTR / Ref: ${utr}`,
     `Check status: ${passesUrl}`,
     "",
     "This is an auto-generated email. Please do not reply directly to this message.",
@@ -265,11 +300,13 @@ export async function sendRegistrationReceivedEmail(
 }
 
 /**
- * Sends the "passes released" email to the participant and every teammate once an
- * organiser approves payment and confirms the registration.
+ * Sends the pass-released email to the participant and every teammate once an organiser
+ * confirms payment. Lists all confirmed events covered by their single Festival Day Pass
+ * so multi-event entrants clearly understand one Gate QR covers every approved event.
  */
 export async function sendRegistrationApprovedEmail(
-  registration: EmailRegistrationRecord
+  registration: EmailRegistrationRecord,
+  allApprovedRegistrations?: EmailRegistrationRecord[]
 ): Promise<EmailDispatchResult> {
   const { apiKey } = brevoConfig();
   if (!apiKey) return { sentCount: 0, failedCount: 0, skipped: true };
@@ -295,39 +332,67 @@ export async function sendRegistrationApprovedEmail(
 
   const results = await Promise.allSettled(
     Array.from(recipients.entries()).map(async ([email, name]) => {
+      const coveredEvents = collectApprovedEventsForEmail(email, registration, allApprovedRegistrations);
+      const isMultiEvent = coveredEvents.length > 1;
+
+      const eventsListHtml = coveredEvents
+        .map(
+          (ev) =>
+            `<li style="margin:4px 0;color:#eff6ff;font-size:13px;line-height:20px;">` +
+            `<strong style="color:#ffffff;">${escapeHtml(ev.title)}</strong> ` +
+            `<span style="color:#91c7d2;">(${escapeHtml(ev.slot)})</span>` +
+            `${isMultiEvent && ev.isCurrent ? ` <span style="color:#ffc13b;font-size:11px;font-weight:bold;">&middot; JUST ADDED</span>` : ""}` +
+            `</li>`
+        )
+        .join("");
+
       const highlightHtml = `<table role="presentation" width="100%" bgcolor="#071e2b" style="width:100%;background-color:#071e2b;border:1px solid #2c8a7b;">
-        <tr><td align="center" style="padding:18px 16px 4px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:3px;font-weight:bold;color:#85e9ed;">YOUR PASS IS RELEASED</td></tr>
-        <tr><td align="center" style="padding:6px 16px 18px;font-family:'Courier New',Courier,monospace;font-size:20px;line-height:28px;font-weight:bold;letter-spacing:2px;color:#b5f9f5;">${escapeHtml(ticketCode)}</td></tr>
+        <tr><td style="padding:18px 20px;">
+          <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2.4px;font-weight:bold;color:#85e9ed;">${isMultiEvent ? `ONE PASS &middot; ${coveredEvents.length} CONFIRMED EVENTS` : "ONE PASS FOR ALL EVENTS"}</p>
+          <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#d8e4f2;">${
+            isMultiEvent
+              ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Festival Day Pass</strong>. Use your single Gate QR in My Passes for all ${coveredEvents.length} confirmed events:`
+              : `Your single <strong style="color:#85e9ed;">Festival Day Pass (Gate QR)</strong> is now unlocked. One QR code covers your entry for all Enigma 2.0 events you confirm—any future event approvals automatically appear on this same pass:`
+          }</p>
+          <ul style="margin:0;padding-left:18px;">${eventsListHtml}</ul>
+        </td></tr>
       </table>`;
 
+      const coveredSummary = coveredEvents.map((e) => `${e.title} (${e.slot})`).join(" · ");
+
       const htmlContent = renderEmailShell({
-        title: `Registration confirmed — ${title}`,
-        preheader: `Your payment for ${title} is verified! Check My Passes to view and download your QR pass.`,
-        eyebrow: "REGISTRATION CONFIRMED",
-        headline: "Your pass is ready",
+        title: `${isMultiEvent ? "Pass updated" : "Registration confirmed"} — ${title}`,
+        preheader: `${title} confirmed! ${isMultiEvent ? `Updated your single Gate QR Pass (${coveredEvents.length} events).` : "Your single Festival Day Pass QR is ready in My Passes."}`,
+        eyebrow: isMultiEvent ? "PASS UPDATED" : "REGISTRATION CONFIRMED",
+        headline: isMultiEvent ? "Pass updated" : "Your pass is ready",
         greetingName: name,
-        introHtml: `Great news! Your payment is verified and your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> registration is officially confirmed. Your Festival Day Pass and gate QR code have been released—open <strong style="color:#85e9ed;">My Passes</strong> to view and download it.`,
+        introHtml: isMultiEvent
+          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Festival Day Pass</strong>. No new QR code is needed—your same pass in <strong style="color:#85e9ed;">My Passes</strong> now covers all ${coveredEvents.length} confirmed events.`
+          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. Your Festival Day Pass and Gate QR code have been released—open <strong style="color:#85e9ed;">My Passes</strong> to view and download it.`,
         highlightHtml,
         detailsRows: [
-          ["Event", title],
-          ["Date & Time", `16 January 2027 · ${slot}`],
-          ["Gate Check-in", "09:00 AM onwards (bring valid College ID card)"],
+          ["Confirmed Event", title],
+          ["Event Time", `16 January 2027 · ${slot}`],
+          ["Gate Check-in", "09:00 AM onwards (one-time gate scan)"],
           ["Entry", teamLabel],
-          ["Ticket Code", ticketCode],
+          ["Event Ticket Ref", ticketCode],
+          ...(isMultiEvent ? [["Events on Your Pass", coveredSummary] as [string, string]] : []),
           ["Venue", "Department of Computer Science (UDCS), Vidyanagari, Kalina"],
         ],
-        ctaLabel: "Check & Download Your Pass",
+        ctaLabel: isMultiEvent ? "Open Updated Day Pass" : "Check & Download Your Pass",
         ctaUrl: passesUrl,
         noteHtml:
-          "<strong style=\"color:#ffc13b;\">Mandatory on event day:</strong> Carry your valid Student / College ID card along with your digital QR pass from My Passes.",
+          "<strong style=\"color:#ffc13b;\">Mandatory on event day:</strong> Carry your valid Student / College ID card along with your digital Gate QR pass from My Passes.",
       });
 
       const textContent = [
         `Hi ${name},`,
         "",
-        `Your Enigma 2.0 registration for ${title} is confirmed and your Day Pass has been released!`,
-        `Ticket Code: ${ticketCode}`,
-        `Event: ${title}`,
+        isMultiEvent
+          ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Festival Day Pass (${coveredEvents.length} events total). You do not need a separate QR code—your single Gate QR Pass in My Passes covers all confirmed events:`
+          : `Your Enigma 2.0 registration for ${title} is confirmed and your single Festival Day Pass (Gate QR) has been released!`,
+        `Confirmed events on your pass: ${coveredSummary}`,
+        `Event Ticket Ref: ${ticketCode}`,
         `Date & Time: 16 January 2027 · ${slot}`,
         `Gate Check-in: 09:00 AM onwards at UDCS, University of Mumbai, Vidyanagari, Kalina`,
         `Entry: ${teamLabel}`,
@@ -341,7 +406,9 @@ export async function sendRegistrationApprovedEmail(
       return sendBrevoEmail({
         toEmail: email,
         toName: name,
-        subject: `Registration confirmed & pass released — ${title} (Enigma 2.0)`,
+        subject: isMultiEvent
+          ? `Pass updated: ${title} added to your Enigma 2.0 Day Pass`
+          : `Registration confirmed & pass released — ${title} (Enigma 2.0)`,
         htmlContent,
         textContent,
       });
