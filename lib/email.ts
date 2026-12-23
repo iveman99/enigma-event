@@ -132,12 +132,13 @@ function renderEmailShell(options: {
             </td></tr>
           </table>
           <p style="margin:0;font-size:12px;line-height:20px;color:#9fb2ca;">${options.noteHtml}</p>
-          <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Reply or contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="mailto:mayur@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">mayur@enigmaudcs.in</a> (+91 88280 69553) &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
+          <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="mailto:mayur@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">mayur@enigmaudcs.in</a> (+91 88280 69553) &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
         </td></tr>
         <tr><td class="footer" bgcolor="#080e18" style="padding:24px 38px;background-color:#080e18;border-top:1px solid #243449;">
           <p style="margin:0 0 6px;font-size:12px;line-height:20px;color:#d8e4f2;font-weight:bold;">Department of Computer Science</p>
           <p style="margin:0;font-size:12px;line-height:20px;color:#9fb2ca;">University of Mumbai &middot; Vidyanagari, Kalina</p>
           <p style="margin:14px 0 0;font-size:12px;line-height:20px;"><a href="${DEFAULT_SITE_URL}/" target="_blank" style="color:#85e9ed;text-decoration:underline;">enigmaudcs.in</a><span style="color:#455a75;"> &nbsp;/&nbsp; </span><a href="https://www.instagram.com/udcs_mumbaiuniversity/" target="_blank" style="color:#85e9ed;text-decoration:underline;">Instagram</a></p>
+          <p style="margin:12px 0 0;font-size:11px;line-height:18px;color:#8196b1;">This is an auto-generated email. Please do not reply directly to this message.</p>
         </td></tr>
       </table>
       <p style="margin:18px 0 0;font-family:'Courier New',Courier,monospace;font-size:9px;line-height:16px;letter-spacing:2px;color:#647995;">ENIGMA 2.0 &nbsp; // &nbsp; THE FUTURE IS YOURS TO CRACK</p>
@@ -244,6 +245,8 @@ export async function sendRegistrationReceivedEmail(
     `Amount Paid: Rs. ${fee}`,
     `Transaction Ref / UTR: ${utr}`,
     `Check status: ${passesUrl}`,
+    "",
+    "This is an auto-generated email. Please do not reply directly to this message.",
   ].join("\n");
 
   try {
@@ -331,6 +334,8 @@ export async function sendRegistrationApprovedEmail(
         "",
         `View & download your pass: ${passesUrl}`,
         `Reminder: Carrying a valid Student / College ID card is mandatory.`,
+        "",
+        "This is an auto-generated email. Please do not reply directly to this message.",
       ].join("\n");
 
       return sendBrevoEmail({

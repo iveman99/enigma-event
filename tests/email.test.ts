@@ -72,6 +72,7 @@ describe("Brevo registration emails", () => {
     expect(body.htmlContent).toContain("₹199");
     expect(body.htmlContent).toContain("Cipher &lt;Crew&gt;");
     expect(body.htmlContent).toContain("https://www.enigmaudcs.in/passes");
+    expect(body.htmlContent).toContain("This is an auto-generated email.");
   });
 
   it("sends pass-released emails to leader and deduplicated teammates on approval", async () => {
