@@ -18,7 +18,7 @@ import EventArtwork from "@/components/enigma2/EventArtwork";
 import EventRegistrationEntry from "@/components/enigma2/EventRegistrationEntry";
 import { ENIGMA2_EVENTS, type Enigma2Event } from "@/lib/enigma2Data";
 import { entryFee, eventPath, eventSlug, resolveEventId } from "@/lib/registration";
-import { buildBreadcrumbSchema, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
+import { buildBreadcrumbSchema, EVENT_ISO_WINDOWS, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
 
 const events = ENIGMA2_EVENTS.slice(0, 4);
 
@@ -162,15 +162,15 @@ export default async function Page({
     "@graph": [
       buildBreadcrumbSchema([
         { name: "Home", path: "/" },
-        { name: "Events", path: "/#events" },
+        { name: "Competitions", path: "/events" },
         { name: event.title, path: eventPath(event.id) },
       ]),
       {
         "@type": "Event",
         name: `${event.title} — ENIGMA 2.0`,
         description: event.fullDescription,
-        startDate: "2027-01-16T09:00:00+05:30",
-        endDate: "2027-01-16T17:45:00+05:30",
+        startDate: EVENT_ISO_WINDOWS[event.id]?.startDate || "2027-01-16T09:00:00+05:30",
+        endDate: EVENT_ISO_WINDOWS[event.id]?.endDate || "2027-01-16T17:45:00+05:30",
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         url: canonicalUrl,

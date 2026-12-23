@@ -26,29 +26,59 @@ const actions = z.discriminatedUnion("action", [
 export async function GET() {
   return authRoute(async () => {
     const { user, service } = await requireOrganiser();
-    const { data, error } = await service.from("event_registrations").select("*").order("created_at", { ascending: false }).limit(2000);
-    const { data: activity, error: activityError } = await service.from("registration_audit").select("id,registration_id,actor_id,action,note,details,created_at").order("created_at", { ascending: false }).limit(250);
+    const [
+      { data, error },
+      { data: activity, error: activityError },
+      { data: profiles, error: profilesError },
+      { data: organiserRows },
+      { data: eventCheckinsData, error: eventCheckinsError },
+      settingsData,
+      firstUsersPage,
+    ] = await Promise.all([
+      service.from("event_registrations").select("*").order("created_at", { ascending: false }).limit(2000),
+      service.from("registration_audit").select("id,registration_id,actor_id,action,note,details,created_at").order("created_at", { ascending: false }).limit(250),
+      service.from("profiles").select("id,first_name,last_name,phone,college,course,year,created_at,updated_at").order("created_at", { ascending: false }).limit(2000),
+      service.from("organisers").select("user_id").limit(50),
+      service.from("event_checkins").select("event_id,email,checked_in_at,checked_in_by").limit(2000),
+      paymentSettings(),
+      service.auth.admin.listUsers({ page: 1, perPage: 200 }),
+    ]);
+
     if (error || activityError) throw new AuthHttpError(503, "The review queue couldn't be loaded.");
-    const actorIds = [...new Set((activity || []).map(a => a.actor_id))];
-    const { data: actors } = actorIds.length ? await service.from("profiles").select("id,first_name,last_name").in("id", actorIds) : { data: [] };
-    const names = new Map((actors || []).map(a => [a.id, `${a.first_name} ${a.last_name}`.trim()]));
-    const { data: profiles, error: profilesError } = await service.from("profiles").select("id,first_name,last_name,phone,college,course,year,created_at,updated_at").order("created_at", { ascending: false }).limit(2000);
     if (profilesError) throw new AuthHttpError(503, "The student directory couldn't be loaded.");
+    if (firstUsersPage.error) throw new AuthHttpError(503, "The sign-in directory couldn't be loaded.");
+
     const students: Array<{
       id: string;
       email: string;
       emailVerified: boolean;
       lastSignIn: string | null;
       createdAt: string;
-    }> = [];
-    for (let page = 1; page <= 10; page++) {
-      const { data: users, error: usersError } = await service.auth.admin.listUsers({ page, perPage: 200 });
-      if (usersError) throw new AuthHttpError(503, "The sign-in directory couldn't be loaded.");
-      students.push(...users.users.map(u => ({ id: u.id, email: u.email || "", emailVerified: !!u.email_confirmed_at, lastSignIn: u.last_sign_in_at || null, createdAt: u.created_at })));
-      if (users.users.length < 200) break;
+    }> = firstUsersPage.data.users.map((u) => ({
+      id: u.id,
+      email: u.email || "",
+      emailVerified: !!u.email_confirmed_at,
+      lastSignIn: u.last_sign_in_at || null,
+      createdAt: u.created_at,
+    }));
+
+    if (firstUsersPage.data.users.length === 200) {
+      for (let page = 2; page <= 10; page++) {
+        const { data: users, error: usersError } = await service.auth.admin.listUsers({ page, perPage: 200 });
+        if (usersError) throw new AuthHttpError(503, "The sign-in directory couldn't be loaded.");
+        students.push(
+          ...users.users.map((u) => ({
+            id: u.id,
+            email: u.email || "",
+            emailVerified: !!u.email_confirmed_at,
+            lastSignIn: u.last_sign_in_at || null,
+            createdAt: u.created_at,
+          }))
+        );
+        if (users.users.length < 200) break;
+      }
     }
-    const { data: organiserRows } = await service.from("organisers").select("user_id").limit(50);
-    const { data: eventCheckinsData, error: eventCheckinsError } = await service.from("event_checkins").select("event_id,email,checked_in_at,checked_in_by").limit(2000);
+
     const eventCheckins = eventCheckinsError ? [] : eventCheckinsData || [];
     const organiserIds = new Set((organiserRows || []).map((o: { user_id: string }) => o.user_id));
     const profileById = new Map((profiles || []).map(p => [p.id, p]));
@@ -57,8 +87,6 @@ export async function GET() {
       const p = profileById.get(actorId);
       const fromProfile = p ? `${p.first_name} ${p.last_name}`.trim() : "";
       if (fromProfile) return fromProfile;
-      const fromNames = names.get(actorId);
-      if (fromNames) return fromNames;
       const fromAuth = studentById.get(actorId)?.email;
       return fromAuth ? fromAuth.split("@")[0] : "Organiser";
     };
@@ -92,7 +120,7 @@ export async function GET() {
       eventCheckins,
       registrations,
       activity: (activity || []).map(a => ({ ...a, actor_name: formatActor(a.actor_id) })),
-      settings: await paymentSettings(),
+      settings: settingsData,
       students: students.map(s => ({ ...s, profile: profileById.get(s.id) || null })),
     });
   });

@@ -2082,7 +2082,21 @@ export default function OrganiserDashboard() {
                                         decision: "approved",
                                         note,
                                       });
-                                      await refresh(true);
+                                      const decidedAt = new Date().toISOString();
+                                      setRegistrations((prev) =>
+                                        prev.map((r) =>
+                                          r.id === currentId
+                                            ? {
+                                                ...r,
+                                                status: "approved",
+                                                version: r.version + 1,
+                                                review_note: note.trim(),
+                                                reviewer_name: currentOrganiser?.name || r.reviewer_name,
+                                                updated_at: decidedAt,
+                                              }
+                                            : r
+                                        )
+                                      );
                                       setChecked(false);
                                       setNote("");
                                       setNotice(
@@ -2093,6 +2107,7 @@ export default function OrganiserDashboard() {
                                       if (autoAdvance && nextPending) {
                                         choose(nextPending.id);
                                       }
+                                      void refresh(true);
                                     })
                                   }
                                 >
@@ -2116,13 +2131,28 @@ export default function OrganiserDashboard() {
                                         decision: "rejected",
                                         note,
                                       });
-                                      await refresh(true);
+                                      const decidedAt = new Date().toISOString();
+                                      setRegistrations((prev) =>
+                                        prev.map((r) =>
+                                          r.id === currentId
+                                            ? {
+                                                ...r,
+                                                status: "rejected",
+                                                version: r.version + 1,
+                                                review_note: note.trim(),
+                                                reviewer_name: currentOrganiser?.name || r.reviewer_name,
+                                                updated_at: decidedAt,
+                                              }
+                                            : r
+                                        )
+                                      );
                                       setChecked(false);
                                       setNote("");
                                       setNotice("Correction requested.");
                                       if (autoAdvance && nextPending) {
                                         choose(nextPending.id);
                                       }
+                                      void refresh(true);
                                     })
                                   }
                                 >

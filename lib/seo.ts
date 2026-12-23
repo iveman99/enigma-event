@@ -1,5 +1,12 @@
 export const SITE_URL = "https://www.enigmaudcs.in";
 
+export const EVENT_ISO_WINDOWS: Record<string, { startDate: string; endDate: string }> = {
+  "blind-dates": { startDate: "2027-01-16T10:00:00+05:30", endDate: "2027-01-16T13:00:00+05:30" },
+  "compile-vibes": { startDate: "2027-01-16T13:15:00+05:30", endDate: "2027-01-16T16:15:00+05:30" },
+  "fifa-addicts": { startDate: "2027-01-16T14:15:00+05:30", endDate: "2027-01-16T16:00:00+05:30" },
+  "decode-hunt": { startDate: "2027-01-16T16:15:00+05:30", endDate: "2027-01-16T17:15:00+05:30" },
+};
+
 export interface EnigmaFaqItem {
   question: string;
   answer: string;

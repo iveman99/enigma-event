@@ -4,7 +4,7 @@ import Enigma2Landing from "@/components/enigma2/Enigma2Landing";
 import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
 import { entryFee, eventPath } from "@/lib/registration";
 import { SPONSORS } from "@/lib/partners";
-import { ENIGMA2_FAQS, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
+import { ENIGMA2_FAQS, EVENT_ISO_WINDOWS, SITE_URL, UDCS_ORGANIZATION, UDCS_PLACE } from "@/lib/seo";
 
 const title = "ENIGMA 2.0 | Official Techfest of UDCS, University of Mumbai";
 const description =
@@ -98,11 +98,12 @@ const structuredGraph = {
         "@type": "Event",
         name: ev.title,
         description: ev.shortDescription,
-        startDate: "2027-01-16",
-        endDate: "2027-01-16",
+        startDate: EVENT_ISO_WINDOWS[ev.id]?.startDate || "2027-01-16",
+        endDate: EVENT_ISO_WINDOWS[ev.id]?.endDate || "2027-01-16",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
         eventStatus: "https://schema.org/EventScheduled",
         location: UDCS_PLACE,
+        organizer: { "@id": `${SITE_URL}/#organization` },
         url: `${SITE_URL}${eventPath(ev.id)}`,
         offers: {
           "@type": "Offer",
