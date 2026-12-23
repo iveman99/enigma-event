@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phoneSchema } from "./phone";
 
 export const COMPETITIONS: ReadonlyArray<{
   id: "compile-vibes" | "blind-dates" | "decode-hunt" | "fifa-addicts";
@@ -39,7 +40,7 @@ export function resolveEventId(slugOrId: string) {
 export const registrationSchema = z.object({
   eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
   teamName: z.string().trim().max(80),
-  members: z.array(z.object({ name: z.string().trim().min(2).max(160), email: z.email().max(254).transform(v => v.toLowerCase()), phone: z.string().trim().regex(/^\+[1-9][0-9]{7,14}$/, "Enter a phone number with country code, such as +919876543210."), college: z.string().trim().min(2).max(200) }).strict()).max(3),
+  members: z.array(z.object({ name: z.string().trim().min(2).max(160), email: z.email().max(254).transform(v => v.toLowerCase()), phone: phoneSchema, college: z.string().trim().min(2).max(200) }).strict()).max(3),
   receiptPath: z.string().max(200),
   transactionReference: z.string().trim().regex(/^[0-9]{6,50}$/, "Enter a numeric transaction reference / UTR (6–50 digits)."),
   profileConfirmed: z.literal(true),

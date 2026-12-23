@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { AUTHORISED_ORGANISER_EMAILS } from "@/lib/organisers";
+import { phoneSchema } from "@/lib/phone";
 import { eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
 
@@ -8,10 +9,7 @@ const memberEditSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
     email: z.email().max(254).transform((v) => v.toLowerCase()),
-    phone: z
-      .string()
-      .trim()
-      .regex(/^\+[1-9][0-9]{7,14}$/, "Enter a phone number with country code, such as +919876543210."),
+    phone: phoneSchema,
     college: z.string().trim().min(2).max(200),
   })
   .strict();

@@ -7,6 +7,7 @@ import { useAuth, type AuthResult, type OtpRequest } from "@/lib/authContext";
 import { basicProfileSchema, requestOtpSchema } from "@/lib/auth/validation";
 import EnigmaBrand from "./EnigmaBrand";
 import DocumentUpload from "./DocumentUpload";
+import PhoneInput from "./PhoneInput";
 import Link from "next/link";
 import { ACADEMIC_YEARS } from "@/lib/colleges";
 
@@ -172,7 +173,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
                 <label className="space-y-1.5 text-xs text-slate-300"><span>Last name</span><input className={fieldClass} autoComplete="family-name" required maxLength={80} value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={pending} /></label>
               </div>}
               <label className="block space-y-1.5 text-xs text-slate-300"><span>Email address</span><input className={fieldClass} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} disabled={pending} /></label>
-              {mode === "signup" && <label className="block space-y-1.5 text-xs text-slate-300"><span>Phone number</span><input className={fieldClass} type="tel" autoComplete="tel" required maxLength={30} placeholder="+91 98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={pending} /><span className="block text-[11px] text-slate-500">For event updates. We will verify your email.</span></label>}
+              {mode === "signup" && <div className="block space-y-1.5 text-xs text-slate-300"><label className="block space-y-1.5"><span>Phone number</span><PhoneInput required value={phone} onChange={setPhone} disabled={pending} /></label><span className="block text-[11px] text-slate-500">For event updates. We will verify your email.</span></div>}
               <button className={buttonClass} disabled={pending || !ready || cooldown > 0} type="submit">{pending ? <LoaderCircle size={17} className="animate-spin" /> : <Mail size={17} />}{pending ? "Connecting…" : cooldown > 0 ? "Request another code in " + cooldown + "s" : "Send verification code"}</button>
             </form>
           </>}
@@ -195,7 +196,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
               <label className="space-y-1.5 text-xs text-slate-300"><span>Last name</span><input className={fieldClass} required maxLength={80} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} /></label>
             </div>
             <p className="flex items-center gap-2 text-sm text-emerald-200"><CheckCircle2 size={15} />Email verified: {user?.email}</p>
-            <label className="block space-y-1.5 text-xs text-slate-300"><span>Phone number</span><input className={fieldClass} required type="tel" autoComplete="tel" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+            <label className="block space-y-1.5 text-xs text-slate-300"><span>Phone number</span><PhoneInput required value={phone} onChange={setPhone} /></label>
             </>}
             {profileStep === 2 && <><details open className="rounded-xl border border-white/10 p-3 text-sm text-slate-300">
               <summary className="cursor-pointer">College & course</summary>

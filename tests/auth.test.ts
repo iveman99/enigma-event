@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () =
 vi.mock("@/lib/auth/rate-limit", () => ({ limitAuthAttempt: mocks.limitAuthAttempt }));
 
 import { requestOtpSchema, phoneSchema, profileSchema } from "@/lib/auth/validation";
+import { registrationSchema } from "@/lib/registration";
 import { AuthHttpError } from "@/lib/auth/http";
 import { requireVerifiedSession, toStudentUser, type StudentProfile } from "@/lib/auth/profile";
 import { POST as requestOtp } from "@/app/api/auth/otp/request/route";
@@ -42,8 +43,21 @@ beforeEach(() => {
 });
 
 describe("signup validation", () => {
-  it("normalizes email and Indian phone without inventing details", () => {
+  it("normalizes email and Indian phone variants without inventing details", () => {
     expect(requestOtpSchema.parse(input)).toMatchObject({ email: "asha@example.com", phone: "+919876543210" });
+    expect(phoneSchema.parse("09876543210")).toBe("+919876543210");
+    expect(phoneSchema.parse("919876543210")).toBe("+919876543210");
+    expect(phoneSchema.parse("+91 98765-43210")).toBe("+919876543210");
+    expect(phoneSchema.parse("+1 415 555 2671")).toBe("+14155552671");
+    const reg = registrationSchema.parse({
+      eventId: "blind-dates",
+      teamName: "Cipher Crew",
+      members: [{ name: "Teammate One", email: "mate@example.com", phone: "98765 43210", college: "UDCS" }],
+      receiptPath: "",
+      transactionReference: "123456",
+      profileConfirmed: true,
+    });
+    expect(reg.members[0].phone).toBe("+919876543210");
   });
   it("rejects invalid phones, missing signup fields and malformed email", () => {
     expect(phoneSchema.safeParse("123").success).toBe(false);

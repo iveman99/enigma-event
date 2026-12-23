@@ -1,5 +1,6 @@
 "use client";
 import EnigmaBrand from "./EnigmaBrand";
+import PhoneInput from "./PhoneInput";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -1857,7 +1858,7 @@ export default function OrganiserDashboard() {
                                                   {
                                                     name: "",
                                                     email: "",
-                                                    phone: "+91",
+                                                    phone: "",
                                                     college: selected.participant.college || "",
                                                   },
                                                 ])
@@ -1901,15 +1902,14 @@ export default function OrganiserDashboard() {
                                                 )
                                               }
                                             />
-                                            <input
+                                            <PhoneInput
                                               aria-label={`Teammate ${mIdx + 1} phone`}
-                                              placeholder="+919876543210"
-                                              className={inputClass}
+                                              className="flex w-full min-h-[44px] items-center rounded-xl border border-white/10 bg-[#0b1322] pr-3 text-base sm:text-sm text-white transition focus-within:border-cyan-400/70"
                                               value={member.phone}
-                                              onChange={(e) =>
+                                              onChange={(nextPhone) =>
                                                 setEditMembers((prev) =>
                                                   prev.map((item, i) =>
-                                                    i === mIdx ? { ...item, phone: e.target.value } : item
+                                                    i === mIdx ? { ...item, phone: nextPhone } : item
                                                   )
                                                 )
                                               }

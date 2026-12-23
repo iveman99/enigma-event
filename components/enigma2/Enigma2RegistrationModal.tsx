@@ -22,6 +22,7 @@ import {
 } from "@/lib/registration";
 import FlowDialog, { flowButton, flowField } from "./FlowDialog";
 import DocumentUpload from "./DocumentUpload";
+import PhoneInput from "./PhoneInput";
 
 interface Props {
   isOpen: boolean;
@@ -523,34 +524,40 @@ function RegistrationFlow({
                               {(["name", "email", "phone", "college"] as const).map((field) => (
                                 <label key={field} className="block text-xs capitalize text-slate-300">
                                   <span>{field}</span>
-                                  <input
-                                    type={
-                                      field === "email"
-                                        ? "email"
-                                        : field === "phone"
-                                          ? "tel"
-                                          : "text"
-                                    }
-                                    className={flowField + " mt-1"}
-                                    maxLength={
-                                      field === "name"
-                                        ? 160
-                                        : field === "email"
-                                          ? 254
-                                          : field === "phone"
-                                            ? 16
+                                  {field === "phone" ? (
+                                    <div className="mt-1">
+                                      <PhoneInput
+                                        value={m.phone}
+                                        onChange={(nextPhone) =>
+                                          setMembers(
+                                            members.map((v, j) =>
+                                              j === i ? { ...v, phone: nextPhone } : v
+                                            )
+                                          )
+                                        }
+                                      />
+                                    </div>
+                                  ) : (
+                                    <input
+                                      type={field === "email" ? "email" : "text"}
+                                      className={flowField + " mt-1"}
+                                      maxLength={
+                                        field === "name"
+                                          ? 160
+                                          : field === "email"
+                                            ? 254
                                             : 200
-                                    }
-                                    placeholder={field === "phone" ? "+919876543210" : undefined}
-                                    value={m[field]}
-                                    onChange={(e) =>
-                                      setMembers(
-                                        members.map((v, j) =>
-                                          j === i ? { ...v, [field]: e.target.value } : v
+                                      }
+                                      value={m[field]}
+                                      onChange={(e) =>
+                                        setMembers(
+                                          members.map((v, j) =>
+                                            j === i ? { ...v, [field]: e.target.value } : v
+                                          )
                                         )
-                                      )
-                                    }
-                                  />
+                                      }
+                                    />
+                                  )}
                                 </label>
                               ))}
                             </div>
