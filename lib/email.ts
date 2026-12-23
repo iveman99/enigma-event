@@ -165,7 +165,7 @@ function renderEmailShell(options: {
             </td></tr>
           </table>
           <p style="margin:0;font-size:12px;line-height:20px;color:#9fb2ca;">${options.noteHtml}</p>
-          <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="mailto:mayur@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">mayur@enigmaudcs.in</a> (+91 88280 69553) &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
+          <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #28384c;font-size:12px;line-height:20px;color:#9fb2ca;">Questions? Contact <a href="mailto:veman@enigmaudcs.in" style="color:#85e9ed;text-decoration:underline;">veman@enigmaudcs.in</a> &middot; <a href="tel:+918828069553" style="color:#85e9ed;text-decoration:underline;">+91 88280 69553</a> &middot; <a href="${WHATSAPP_COMMUNITY_URL}" target="_blank" style="color:#85e9ed;text-decoration:underline;">WhatsApp Group</a></p>
         </td></tr>
         <tr><td class="footer" bgcolor="#080e18" style="padding:24px 38px;background-color:#080e18;border-top:1px solid #243449;">
           <p style="margin:0 0 6px;font-size:12px;line-height:20px;color:#d8e4f2;font-weight:bold;">Department of Computer Science</p>
@@ -264,7 +264,7 @@ export async function sendRegistrationReceivedEmail(
     ctaLabel: "Check Status in My Passes",
     ctaUrl: passesUrl,
     noteHtml:
-      "Your status stays <strong style=\"color:#ffc13b;\">Verifying payment</strong> until our team confirms the transaction. Note: You only receive <strong>one Festival Day Pass (single QR)</strong> per participant—all your confirmed events share the same pass in My Passes.",
+      "Your status stays <strong style=\"color:#ffc13b;\">Verifying payment</strong> until our team confirms the transaction. Note: You only receive <strong>one Techfest Day Pass (single QR)</strong> per participant—all your confirmed events share the same pass in My Passes.",
   });
 
   const textContent = [
@@ -301,7 +301,7 @@ export async function sendRegistrationReceivedEmail(
 
 /**
  * Sends the pass-released email to the participant and every teammate once an organiser
- * confirms payment. Lists all confirmed events covered by their single Festival Day Pass
+ * confirms payment. Lists all confirmed events covered by their single Techfest Day Pass
  * so multi-event entrants clearly understand one Gate QR covers every approved event.
  */
 export async function sendRegistrationApprovedEmail(
@@ -351,8 +351,8 @@ export async function sendRegistrationApprovedEmail(
           <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2.4px;font-weight:bold;color:#85e9ed;">${isMultiEvent ? `ONE PASS &middot; ${coveredEvents.length} CONFIRMED EVENTS` : "ONE PASS FOR ALL EVENTS"}</p>
           <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#d8e4f2;">${
             isMultiEvent
-              ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Festival Day Pass</strong>. Use your single Gate QR in My Passes for all ${coveredEvents.length} confirmed events:`
-              : `Your single <strong style="color:#85e9ed;">Festival Day Pass (Gate QR)</strong> is now unlocked. One QR code covers your entry for all Enigma 2.0 events you confirm—any future event approvals automatically appear on this same pass:`
+              ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Techfest Day Pass</strong>. Use your single Gate QR in My Passes for all ${coveredEvents.length} confirmed events:`
+              : `Your single <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is now unlocked. One QR code covers your entry for all Enigma 2.0 events you confirm—any future event approvals automatically appear on this same pass:`
           }</p>
           <ul style="margin:0;padding-left:18px;">${eventsListHtml}</ul>
         </td></tr>
@@ -362,13 +362,13 @@ export async function sendRegistrationApprovedEmail(
 
       const htmlContent = renderEmailShell({
         title: `${isMultiEvent ? "Pass updated" : "Registration confirmed"} — ${title}`,
-        preheader: `${title} confirmed! ${isMultiEvent ? `Updated your single Gate QR Pass (${coveredEvents.length} events).` : "Your single Festival Day Pass QR is ready in My Passes."}`,
+        preheader: `${title} confirmed! ${isMultiEvent ? `Updated your single Gate QR Pass (${coveredEvents.length} events).` : "Your single Techfest Day Pass QR is ready in My Passes."}`,
         eyebrow: isMultiEvent ? "PASS UPDATED" : "REGISTRATION CONFIRMED",
         headline: isMultiEvent ? "Pass updated" : "Your pass is ready",
         greetingName: name,
         introHtml: isMultiEvent
-          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Festival Day Pass</strong>. No new QR code is needed—your same pass in <strong style="color:#85e9ed;">My Passes</strong> now covers all ${coveredEvents.length} confirmed events.`
-          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. Your Festival Day Pass and Gate QR code have been released—open <strong style="color:#85e9ed;">My Passes</strong> to view and download it.`,
+          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Techfest Day Pass</strong>. No new QR code is needed—your same pass in <strong style="color:#85e9ed;">My Passes</strong> now covers all ${coveredEvents.length} confirmed events.`
+          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. Your Techfest Day Pass and Gate QR code have been released—open <strong style="color:#85e9ed;">My Passes</strong> to view and download it.`,
         highlightHtml,
         detailsRows: [
           ["Confirmed Event", title],
@@ -389,8 +389,8 @@ export async function sendRegistrationApprovedEmail(
         `Hi ${name},`,
         "",
         isMultiEvent
-          ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Festival Day Pass (${coveredEvents.length} events total). You do not need a separate QR code—your single Gate QR Pass in My Passes covers all confirmed events:`
-          : `Your Enigma 2.0 registration for ${title} is confirmed and your single Festival Day Pass (Gate QR) has been released!`,
+          ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Techfest Day Pass (${coveredEvents.length} events total). You do not need a separate QR code—your single Gate QR Pass in My Passes covers all confirmed events:`
+          : `Your Enigma 2.0 registration for ${title} is confirmed and your single Techfest Day Pass (Gate QR) has been released!`,
         `Confirmed events on your pass: ${coveredSummary}`,
         `Event Ticket Ref: ${ticketCode}`,
         `Date & Time: 16 January 2027 · ${slot}`,

@@ -74,7 +74,11 @@ describe("Brevo registration emails", () => {
     expect(body.htmlContent).toContain("123456789012");
     expect(body.htmlContent).toContain("₹199");
     expect(body.htmlContent).toContain("Cipher &lt;Crew&gt;");
-    expect(body.htmlContent).toContain("one Festival Day Pass (single QR)");
+    expect(body.htmlContent).toContain("one Techfest Day Pass (single QR)");
+    expect(body.htmlContent).toContain("veman@enigmaudcs.in");
+    expect(body.htmlContent).toContain("+91 88280 69553");
+    expect(body.htmlContent).not.toContain("mayur@enigmaudcs.in");
+    expect(body.htmlContent).not.toMatch(/festival/i);
     expect(body.htmlContent).toContain("https://www.enigmaudcs.in/passes");
     expect(body.htmlContent).toContain("This is an auto-generated email.");
   });
