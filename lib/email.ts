@@ -1,5 +1,6 @@
 import "server-only";
-import { COMPETITIONS, entryFee, eventTitle } from "./registration";
+import { COMPETITIONS, entryFee, eventPath, eventTitle } from "./registration";
+import { generatePassCardPng, passAttachmentFilename } from "./pass-card";
 
 const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const DEFAULT_SITE_URL = "https://www.enigmaudcs.in";
@@ -187,6 +188,7 @@ async function sendBrevoEmail(payload: {
   subject: string;
   htmlContent: string;
   textContent: string;
+  attachments?: Array<{ name: string; content: string }>;
 }): Promise<boolean> {
   const { apiKey, senderEmail, senderName } = brevoConfig();
   if (!apiKey) return false;
@@ -204,8 +206,9 @@ async function sendBrevoEmail(payload: {
       subject: payload.subject,
       htmlContent: payload.htmlContent,
       textContent: payload.textContent,
+      ...(payload.attachments?.length ? { attachment: payload.attachments } : {}),
     }),
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
@@ -299,27 +302,42 @@ export async function sendRegistrationReceivedEmail(
   }
 }
 
+export interface ApprovalEmailOptions {
+  allApprovedRegistrations?: EmailRegistrationRecord[];
+  passTokensByEmail?: Record<string, string>;
+}
+
 /**
- * Sends the pass-released email to the participant and every teammate once an organiser
- * confirms payment. Lists all confirmed events covered by their single Techfest Day Pass
- * so multi-event entrants clearly understand one Gate QR covers every approved event.
+ * Sends the confirmation & pass-released email once an organiser approves payment:
+ * - Attaches each person's scannable PNG Techfest Day Pass (`ENG27:<token>`) directly.
+ * - Sends Team Leaders the `/passes` portal link (where all team passes live).
+ * - Informs Teammates clearly that passes sit on their Team Leader's account and
+ *   their personal PNG Gate Pass is attached right in the email (no login required).
  */
 export async function sendRegistrationApprovedEmail(
   registration: EmailRegistrationRecord,
-  allApprovedRegistrations?: EmailRegistrationRecord[]
+  optionsOrApproved?: EmailRegistrationRecord[] | ApprovalEmailOptions
 ): Promise<EmailDispatchResult> {
   const { apiKey } = brevoConfig();
   if (!apiKey) return { sentCount: 0, failedCount: 0, skipped: true };
 
-  const recipients = new Map<string, string>();
+  const allApprovedRegistrations = Array.isArray(optionsOrApproved)
+    ? optionsOrApproved
+    : optionsOrApproved?.allApprovedRegistrations;
+  const passTokensByEmail = Array.isArray(optionsOrApproved)
+    ? undefined
+    : optionsOrApproved?.passTokensByEmail;
+
+  const recipients = new Map<string, { name: string; isLeader: boolean }>();
   const leaderEmail = registration.participant?.email?.trim().toLowerCase();
+  const leaderName = registration.participant?.name?.trim() || "Participant";
   if (leaderEmail) {
-    recipients.set(leaderEmail, registration.participant?.name?.trim() || "Participant");
+    recipients.set(leaderEmail, { name: leaderName, isLeader: true });
   }
   for (const member of registration.members || []) {
     const email = member.email?.trim().toLowerCase();
     if (email && !recipients.has(email)) {
-      recipients.set(email, member.name?.trim() || "Participant");
+      recipients.set(email, { name: member.name?.trim() || "Participant", isLeader: false });
     }
   }
   if (recipients.size === 0) return { sentCount: 0, failedCount: 0, skipped: true };
@@ -327,14 +345,36 @@ export async function sendRegistrationApprovedEmail(
   const title = eventTitle(registration.event_id, registration.event_title || registration.event_id);
   const slot = EVENT_TIME_SLOTS[registration.event_id] || "16 Jan 2027";
   const teamLabel = formatTeamLabel(registration);
+  const isTeam = (registration.members?.length || 0) > 0;
   const passesUrl = `${siteBaseUrl()}/passes`;
-  const ticketCode = registration.ticket_code?.trim() || "Issued in My Passes";
+  const eventUrl = `${siteBaseUrl()}${eventPath(registration.event_id)}`;
+  const ticketCode = registration.ticket_code?.trim() || "Confirmed";
 
   const results = await Promise.allSettled(
-    Array.from(recipients.entries()).map(async ([email, name]) => {
+    Array.from(recipients.entries()).map(async ([email, recipient]) => {
+      const { name, isLeader } = recipient;
       const coveredEvents = collectApprovedEventsForEmail(email, registration, allApprovedRegistrations);
       const isMultiEvent = coveredEvents.length > 1;
+      const passToken = passTokensByEmail?.[email]?.trim();
 
+      let attachments: Array<{ name: string; content: string }> | undefined;
+      if (passToken) {
+        try {
+          const png = await generatePassCardPng({
+            name,
+            email,
+            token: passToken,
+            roleLabel: isLeader ? "Team Leader" : "Teammate",
+            teamName: registration.team_name?.trim() || undefined,
+            events: coveredEvents.map((e) => ({ title: e.title, slot: e.slot })),
+          });
+          attachments = [{ name: passAttachmentFilename(name), content: png.toString("base64") }];
+        } catch (err) {
+          console.error("[email] Failed to generate pass card PNG:", err);
+        }
+      }
+
+      const hasAttachment = Boolean(attachments?.length);
       const eventsListHtml = coveredEvents
         .map(
           (ev) =>
@@ -346,58 +386,81 @@ export async function sendRegistrationApprovedEmail(
         )
         .join("");
 
+      const boxHeadline = isMultiEvent
+        ? `ONE PASS &middot; ${coveredEvents.length} CONFIRMED EVENTS`
+        : hasAttachment
+          ? "YOUR TECHFEST DAY PASS IS ATTACHED"
+          : "ONE PASS FOR ALL EVENTS";
+
+      const boxLead = isLeader
+        ? isMultiEvent
+          ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Techfest Day Pass</strong>${hasAttachment ? " (updated PNG pass attached)" : ""}. One Gate QR covers all ${coveredEvents.length} confirmed events:`
+          : `Your single <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is unlocked${hasAttachment ? " and attached as a PNG image below" : ""}. Any additional events you register for will automatically share this same pass:`
+        : isMultiEvent
+          ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">existing Techfest Day Pass</strong>. Use the attached PNG Gate QR pass for all ${coveredEvents.length} confirmed events (no website login needed):`
+          : `Your personal <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is ${hasAttachment ? "attached directly to this email as a PNG image" : "ready under Team Leader " + escapeHtml(leaderName) + "'s account"}. Save the pass image and show it at the entry desk—one QR covers all your confirmed events:`;
+
       const highlightHtml = `<table role="presentation" width="100%" bgcolor="#071e2b" style="width:100%;background-color:#071e2b;border:1px solid #2c8a7b;">
         <tr><td style="padding:18px 20px;">
-          <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2.4px;font-weight:bold;color:#85e9ed;">${isMultiEvent ? `ONE PASS &middot; ${coveredEvents.length} CONFIRMED EVENTS` : "ONE PASS FOR ALL EVENTS"}</p>
-          <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#d8e4f2;">${
-            isMultiEvent
-              ? `<strong style="color:#ffffff;">${escapeHtml(title)}</strong> has been added to your <strong style="color:#85e9ed;">same Techfest Day Pass</strong>. Use your single Gate QR in My Passes for all ${coveredEvents.length} confirmed events:`
-              : `Your single <strong style="color:#85e9ed;">Techfest Day Pass (Gate QR)</strong> is now unlocked. One QR code covers your entry for all Enigma 2.0 events you confirm—any future event approvals automatically appear on this same pass:`
-          }</p>
+          <p style="margin:0 0 6px;font-family:'Courier New',Courier,monospace;font-size:10px;line-height:16px;letter-spacing:2.4px;font-weight:bold;color:#85e9ed;">${boxHeadline}</p>
+          <p style="margin:0 0 10px;font-size:14px;line-height:22px;color:#d8e4f2;">${boxLead}</p>
           <ul style="margin:0;padding-left:18px;">${eventsListHtml}</ul>
         </td></tr>
       </table>`;
 
       const coveredSummary = coveredEvents.map((e) => `${e.title} (${e.slot})`).join(" · ");
 
+      const introHtml = isLeader
+        ? isMultiEvent
+          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Techfest Day Pass</strong>. ${hasAttachment ? "Your updated PNG Day Pass is attached to this email, and " : ""}no new QR code is needed${isTeam ? "—all team passes are also available in <strong style=\"color:#85e9ed;\">My Passes</strong> under your account" : ""}.`
+          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. ${hasAttachment ? "Your personal PNG Techfest Day Pass is attached directly to this email" : "Your Techfest Day Pass is ready"}${isTeam ? "—you can also view and download all teammate passes inside <strong style=\"color:#85e9ed;\">My Passes</strong> under your account." : ", and it is also available inside <strong style=\"color:#85e9ed;\">My Passes</strong>."}`
+        : `<strong style="color:#ffffff;">${escapeHtml(leaderName)}</strong> registered your team for <strong style="color:#ffffff;">${escapeHtml(title)}</strong> at Enigma 2.0, and your entry is officially confirmed! ${hasAttachment ? "We have attached your personal <strong style=\"color:#85e9ed;\">Techfest Day Pass (PNG)</strong> directly to this email so you don't need to log in—team portal passes remain on your Team Leader's account." : "Passes for team entries are managed under your Team Leader (" + escapeHtml(leaderName) + ")'s account on the Enigma website."}`;
+
       const htmlContent = renderEmailShell({
         title: `${isMultiEvent ? "Pass updated" : "Registration confirmed"} — ${title}`,
-        preheader: `${title} confirmed! ${isMultiEvent ? `Updated your single Gate QR Pass (${coveredEvents.length} events).` : "Your single Techfest Day Pass QR is ready in My Passes."}`,
+        preheader: isLeader
+          ? `${title} confirmed! Your Techfest Day Pass is attached and ready.`
+          : `${title} confirmed! Your personal PNG Techfest Day Pass is attached.`,
         eyebrow: isMultiEvent ? "PASS UPDATED" : "REGISTRATION CONFIRMED",
         headline: isMultiEvent ? "Pass updated" : "Your pass is ready",
         greetingName: name,
-        introHtml: isMultiEvent
-          ? `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and added to your existing <strong style="color:#85e9ed;">Techfest Day Pass</strong>. No new QR code is needed—your same pass in <strong style="color:#85e9ed;">My Passes</strong> now covers all ${coveredEvents.length} confirmed events.`
-          : `Great news! Your <strong style="color:#ffffff;">${escapeHtml(title)}</strong> payment is verified and your registration is officially confirmed. Your Techfest Day Pass and Gate QR code have been released—open <strong style="color:#85e9ed;">My Passes</strong> to view and download it.`,
+        introHtml,
         highlightHtml,
         detailsRows: [
           ["Confirmed Event", title],
           ["Event Time", `16 January 2027 · ${slot}`],
           ["Gate Check-in", "09:00 AM onwards (one-time gate scan)"],
           ["Entry", teamLabel],
+          ...(!isLeader ? [["Team Leader", leaderName] as [string, string]] : []),
           ["Event Ticket Ref", ticketCode],
           ...(isMultiEvent ? [["Events on Your Pass", coveredSummary] as [string, string]] : []),
           ["Venue", "Department of Computer Science (UDCS), Vidyanagari, Kalina"],
         ],
-        ctaLabel: isMultiEvent ? "Open Updated Day Pass" : "Check & Download Your Pass",
-        ctaUrl: passesUrl,
+        ctaLabel: isLeader
+          ? isTeam
+            ? "View All Team Passes on Website"
+            : "Open My Passes on Website"
+          : "View Event Rules & Details",
+        ctaUrl: isLeader ? passesUrl : eventUrl,
         noteHtml:
-          "<strong style=\"color:#ffc13b;\">Mandatory on event day:</strong> Carry your valid Student / College ID card along with your digital Gate QR pass from My Passes.",
+          `<strong style="color:#ffc13b;">Mandatory on event day:</strong> Carry your valid Student / College ID card along with ${hasAttachment ? "the attached PNG Gate QR pass (save it to your phone)" : "your digital Gate QR pass"}.`,
       });
 
       const textContent = [
         `Hi ${name},`,
         "",
-        isMultiEvent
-          ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Techfest Day Pass (${coveredEvents.length} events total). You do not need a separate QR code—your single Gate QR Pass in My Passes covers all confirmed events:`
-          : `Your Enigma 2.0 registration for ${title} is confirmed and your single Techfest Day Pass (Gate QR) has been released!`,
+        isLeader
+          ? isMultiEvent
+            ? `Your Enigma 2.0 registration for ${title} is confirmed and added to your existing Techfest Day Pass (${coveredEvents.length} events total).${hasAttachment ? " Your updated PNG Gate QR Pass is attached to this email." : ""}`
+            : `Your Enigma 2.0 registration for ${title} is confirmed!${hasAttachment ? " Your personal PNG Techfest Day Pass (Gate QR) is attached directly to this email." : ""}`
+          : `${leaderName} registered your team for ${title} at Enigma 2.0, and your entry is confirmed!${hasAttachment ? " Your personal PNG Techfest Day Pass (Gate QR) is attached directly to this email—save it to your phone (no website login required; team portal passes sit on your Team Leader's account)." : ` Passes are available on your Team Leader (${leaderName})'s account at ${passesUrl}.`}`,
         `Confirmed events on your pass: ${coveredSummary}`,
         `Event Ticket Ref: ${ticketCode}`,
         `Date & Time: 16 January 2027 · ${slot}`,
         `Gate Check-in: 09:00 AM onwards at UDCS, University of Mumbai, Vidyanagari, Kalina`,
         `Entry: ${teamLabel}`,
         "",
-        `View & download your pass: ${passesUrl}`,
+        isLeader ? `View team passes: ${passesUrl}` : `Event rules & details: ${eventUrl}`,
         `Reminder: Carrying a valid Student / College ID card is mandatory.`,
         "",
         "This is an auto-generated email. Please do not reply directly to this message.",
@@ -408,9 +471,10 @@ export async function sendRegistrationApprovedEmail(
         toName: name,
         subject: isMultiEvent
           ? `Pass updated: ${title} added to your Enigma 2.0 Day Pass`
-          : `Registration confirmed & pass released — ${title} (Enigma 2.0)`,
+          : `Registration confirmed & pass attached — ${title} (Enigma 2.0)`,
         htmlContent,
         textContent,
+        attachments,
       });
     })
   );

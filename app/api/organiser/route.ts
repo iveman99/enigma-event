@@ -117,17 +117,41 @@ export async function POST(request: Request) {
       let emailSent = false;
       if (input.decision === "approved" && data) {
         let approvedRows: EmailRegistrationRecord[] | undefined;
+        let passTokensByEmail: Record<string, string> | undefined;
         try {
-          const { data: rows } = await service
-            .from("event_registrations")
-            .select("event_id,event_title,team_name,participant,members")
-            .eq("status", "approved")
-            .limit(2000);
-          if (rows) approvedRows = rows;
+          const recipientEmails = Array.from(
+            new Set(
+              [
+                data.participant?.email,
+                ...((data.members as Array<{ email?: string }> | null) || []).map((m) => m.email),
+              ]
+                .map((e) => e?.trim().toLowerCase())
+                .filter((e): e is string => Boolean(e))
+            )
+          );
+          const [approvedRes, passesRes] = await Promise.all([
+            service
+              .from("event_registrations")
+              .select("event_id,event_title,team_name,participant,members")
+              .eq("status", "approved")
+              .limit(2000),
+            recipientEmails.length
+              ? service.from("festival_passes").select("email,token").in("email", recipientEmails)
+              : Promise.resolve({ data: [] as Array<{ email: string; token: string }> }),
+          ]);
+          if (approvedRes.data) approvedRows = approvedRes.data;
+          if (passesRes.data?.length) {
+            passTokensByEmail = Object.fromEntries(
+              passesRes.data.map((p: { email: string; token: string }) => [p.email.toLowerCase(), p.token])
+            );
+          }
         } catch {
-          // Fall back to current registration if secondary query fails.
+          // Fall back to current registration without PNG attachment if secondary lookup fails.
         }
-        const emailResult = await sendRegistrationApprovedEmail(data, approvedRows);
+        const emailResult = await sendRegistrationApprovedEmail(data, {
+          allApprovedRegistrations: approvedRows,
+          passTokensByEmail,
+        });
         emailSent = Boolean(emailResult?.sentCount);
       }
       return authJson({ success: true, emailSent });

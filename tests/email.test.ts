@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
+import jsQR from "jsqr";
 
 vi.mock("server-only", () => ({}));
 
@@ -7,6 +9,9 @@ import {
   sendRegistrationReceivedEmail,
   type EmailRegistrationRecord,
 } from "@/lib/email";
+
+const LEADER_TOKEN = "11111111-1111-4111-8111-111111111111";
+const MATE_TOKEN = "22222222-2222-4222-8222-222222222222";
 
 const sampleRegistration: EmailRegistrationRecord = {
   id: "reg-1",
@@ -44,6 +49,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
+
+async function decodeAttachmentQr(base64Content: string) {
+  const buf = Buffer.from(base64Content, "base64");
+  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return jsQR(new Uint8ClampedArray(data), info.width, info.height)?.data || null;
+}
 
 describe("Brevo registration emails", () => {
   it("skips cleanly without throwing when BREVO_API_KEY is not configured", async () => {
@@ -83,7 +94,7 @@ describe("Brevo registration emails", () => {
     expect(body.htmlContent).toContain("This is an auto-generated email.");
   });
 
-  it("sends pass-released emails per person and explains multi-event single-pass coverage", async () => {
+  it("attaches scannable PNG passes to leader and teammates with role-appropriate links and multi-event copy", async () => {
     fetchMock.mockImplementation(() =>
       Promise.resolve(new Response(JSON.stringify({ messageId: "msg-ok" }), { status: 201 }))
     );
@@ -96,10 +107,13 @@ describe("Brevo registration emails", () => {
       members: [],
     };
 
-    const res = await sendRegistrationApprovedEmail(sampleRegistration, [
-      earlierApprovedForAsha,
-      sampleRegistration,
-    ]);
+    const res = await sendRegistrationApprovedEmail(sampleRegistration, {
+      allApprovedRegistrations: [earlierApprovedForAsha, sampleRegistration],
+      passTokensByEmail: {
+        "asha@example.com": LEADER_TOKEN,
+        "rohan@example.com": MATE_TOKEN,
+      },
+    });
     expect(res).toEqual({ sentCount: 2, failedCount: 0, skipped: false });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
@@ -107,18 +121,27 @@ describe("Brevo registration emails", () => {
     const ashaMail = payloads.find((p) => p.to[0].email === "asha@example.com")!;
     const rohanMail = payloads.find((p) => p.to[0].email === "rohan@example.com")!;
 
-    // Asha now has 2 confirmed events on her single Festival Day Pass
+    // Team Leader receives updated multi-event Day Pass PNG + portal link
     expect(ashaMail.subject).toContain("Pass updated: Enigtron added to your Enigma 2.0 Day Pass");
     expect(ashaMail.htmlContent).toContain("ONE PASS &middot; 2 CONFIRMED EVENTS");
-    expect(ashaMail.htmlContent).toContain("Enigtron");
+    expect(ashaMail.htmlContent).toContain("View All Team Passes on Website");
+    expect(ashaMail.htmlContent).toContain("https://www.enigmaudcs.in/passes");
     expect(ashaMail.htmlContent).toContain("The Last Key");
-    expect(ashaMail.htmlContent).toContain("ENG27-ABC123");
+    expect(ashaMail.attachment).toHaveLength(1);
+    expect(ashaMail.attachment[0].name).toBe("Enigma-2.0-Pass-asha-patil.png");
+    expect(await decodeAttachmentQr(ashaMail.attachment[0].content)).toBe(`ENG27:${LEADER_TOKEN}`);
 
-    // Rohan has 1 confirmed event on his single Festival Day Pass
-    expect(rohanMail.subject).toContain("Registration confirmed & pass released — Enigtron");
-    expect(rohanMail.htmlContent).toContain("ONE PASS FOR ALL EVENTS");
-    expect(rohanMail.htmlContent).toContain("ENG27-ABC123");
+    // Teammate receives their own scannable PNG Pass directly + clear leader-account note + no login-wall /passes CTA
+    expect(rohanMail.subject).toContain("Registration confirmed & pass attached — Enigtron");
+    expect(rohanMail.htmlContent).toContain("YOUR TECHFEST DAY PASS IS ATTACHED");
+    expect(rohanMail.htmlContent).toContain("Asha Patil");
+    expect(rohanMail.htmlContent).toContain("View Event Rules &amp; Details");
+    expect(rohanMail.htmlContent).toContain("https://www.enigmaudcs.in/events/enigtron");
+    expect(rohanMail.htmlContent).not.toContain("https://www.enigmaudcs.in/passes");
     expect(rohanMail.htmlContent).not.toContain("The Last Key");
+    expect(rohanMail.attachment).toHaveLength(1);
+    expect(rohanMail.attachment[0].name).toBe("Enigma-2.0-Pass-rohan-verma.png");
+    expect(await decodeAttachmentQr(rohanMail.attachment[0].content)).toBe(`ENG27:${MATE_TOKEN}`);
   });
 
   it("degrades gracefully if Brevo returns an error or network failure", async () => {
