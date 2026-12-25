@@ -37,24 +37,102 @@ export function eventPath(eventId: string) {
 export function resolveEventId(slugOrId: string) {
   return EVENT_ALIASES[slugOrId.toLowerCase()] ?? null;
 }
-export const registrationSchema = z.object({
-  eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
-  teamName: z.string().trim().max(80),
-  members: z.array(z.object({ name: z.string().trim().min(2).max(160), email: z.email().max(254).transform(v => v.toLowerCase()), phone: phoneSchema, college: z.string().trim().min(2).max(200) }).strict()).max(3),
-  receiptPath: z.string().max(200),
-  transactionReference: z.string().trim().regex(/^[0-9]{6,50}$/, "Enter a numeric transaction reference / UTR (6–50 digits)."),
-  profileConfirmed: z.literal(true),
-}).strict().superRefine((value, ctx) => {
-  const event = COMPETITIONS.find(e => e.id === value.eventId)!;
-  const size = value.members.length + 1;
-  if (size < event.min || size > event.max) ctx.addIssue({ code: "custom", message: `This event needs ${event.min === event.max ? event.min : `${event.min}–${event.max}`} participants, including you.` });
-  if (size > 1 && value.teamName.length < 2) ctx.addIssue({ code: "custom", message: "Please enter a team name." });
-  if (new Set(value.members.map(m => m.email)).size !== value.members.length) ctx.addIssue({ code: "custom", message: "Each teammate needs a different email." });
-});
+export const bgesDetailsSchema = z
+  .object({
+    iglName: z.string().trim().min(2, "Enter the IGL Name.").max(160),
+    iglContact: phoneSchema,
+    iglGameId: z.string().trim().min(2, "Enter the IGL Game ID.").max(40),
+  })
+  .strict();
+
+export type BgesDetails = z.infer<typeof bgesDetailsSchema>;
+
+const standardMemberSchema = z
+  .object({
+    name: z.string().trim().min(2).max(160),
+    email: z.email().max(254).transform((v) => v.toLowerCase()),
+    phone: phoneSchema,
+    college: z.string().trim().min(2).max(200),
+  })
+  .strict();
+
+const memberOrPlayerInputSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter a valid player name (at least 2 characters).").max(160),
+    email: z
+      .union([z.literal(""), z.email().max(254).transform((v) => v.toLowerCase())])
+      .optional()
+      .default(""),
+    phone: z.union([z.literal(""), phoneSchema]).optional().default(""),
+    college: z.string().trim().max(200).optional().default(""),
+  })
+  .strict();
+
+export const registrationSchema = z
+  .object({
+    eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
+    teamName: z.string().trim().max(80),
+    members: z.array(memberOrPlayerInputSchema).max(3),
+    bgesDetails: bgesDetailsSchema.optional(),
+    receiptPath: z.string().max(200),
+    transactionReference: z
+      .string()
+      .trim()
+      .regex(/^[0-9]{6,50}$/, "Enter a numeric transaction reference / UTR (6–50 digits)."),
+    profileConfirmed: z.literal(true),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const event = COMPETITIONS.find((e) => e.id === value.eventId)!;
+    const size = value.members.length + 1;
+    if (size < event.min || size > event.max) {
+      ctx.addIssue({
+        code: "custom",
+        message: `This event needs ${event.min === event.max ? event.min : `${event.min}–${event.max}`} participants, including you.`,
+      });
+    }
+
+    if (value.eventId === "fifa-addicts") {
+      if (value.teamName.length < 2) {
+        ctx.addIssue({ code: "custom", message: "Please enter your Team Name." });
+      }
+      if (!value.bgesDetails) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Please enter IGL Name, IGL Contact, and IGL Game ID.",
+        });
+      }
+      const nonEmptyEmails = value.members.map((m) => m.email).filter(Boolean);
+      if (new Set(nonEmptyEmails).size !== nonEmptyEmails.length) {
+        ctx.addIssue({ code: "custom", message: "Each teammate needs a different email." });
+      }
+      return;
+    }
+
+    for (let i = 0; i < value.members.length; i++) {
+      const check = standardMemberSchema.safeParse(value.members[i]);
+      if (!check.success) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Teammate ${i + 1}: ${check.error.issues[0]?.message || "Enter valid name, email, phone, and college."}`,
+        });
+        return;
+      }
+    }
+
+    if (size > 1 && value.teamName.length < 2) {
+      ctx.addIssue({ code: "custom", message: "Please enter a team name." });
+    }
+    if (new Set(value.members.map((m) => m.email)).size !== value.members.length) {
+      ctx.addIssue({ code: "custom", message: "Each teammate needs a different email." });
+    }
+  });
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 export type PaymentStatus = "pending" | "approved" | "rejected" | "archived";
 export interface EventRegistration {
-  id: string; event_id: string; event_title: string; team_name: string; members: Array<{name: string; email: string; phone?: string; college: string}>;
+  id: string; event_id: string; event_title: string; team_name: string;
+  members: Array<{ name: string; email?: string; phone?: string; college?: string }>;
+  details?: Partial<BgesDetails> | Record<string, unknown> | null;
   participant: { name: string; email: string; phone: string; college: string; course: string };
   amount: number; status: PaymentStatus; ticket_code: string | null; review_note: string;
   created_at: string; updated_at: string; version: number; transaction_reference: string;

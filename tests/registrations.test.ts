@@ -22,6 +22,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL("../supabase/migrations/202612130002_preprod_crm_hardening.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612210001_enigtron_fee_199.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612210002_enforce_3_event_limit_and_overlap.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612250001_bges_squad_details.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
@@ -31,7 +32,7 @@ beforeAll(async () => {
 });
 afterAll(async () => { await db?.close(); });
 beforeEach(async () => { await db.exec("reset role; delete from public.event_checkins; delete from public.festival_passes; delete from public.registration_audit; delete from public.event_registrations; update public.payment_settings set enabled=true;"); });
-const submit = (event="compile-vibes",members: unknown[]=[],reference="UTR123456",path=receipt,actor=student) => db.query<{id:string;event_title:string;amount:number;status:string;version:number;ticket_code:string|null}>("select * from public.submit_event_registration($1,$2,'Test Team',$3::jsonb,$4,$5)",[actor,event,JSON.stringify(members),path,reference]);
+const submit = (event="compile-vibes",members: unknown[]=[],reference="UTR123456",path=receipt,actor=student,details: unknown = {}) => db.query<{id:string;event_title:string;team_name:string;amount:number;status:string;version:number;ticket_code:string|null;details:Record<string,string>}>("select * from public.submit_event_registration($1,$2,'Test Team',$3::jsonb,$4,$5,$6::jsonb)",[actor,event,JSON.stringify(members),path,reference,JSON.stringify(details)]);
 const review = (id:string,version=1,decision="approved",actor=organiser,note="") => db.query<{status:string;ticket_code:string;version:number}>("select * from public.review_event_registration($1,$2,$3,$4,$5)",[actor,id,version,decision,note]);
 describe("registration security and payment decisions", () => {
   it("calculates solo/team fees and validates the four event team rules", () => {
@@ -48,9 +49,11 @@ describe("registration security and payment decisions", () => {
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member]}).success).toBe(true);
     expect(registrationSchema.safeParse({...base,eventId:"blind-dates",teamName:"Team Alpha",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(false);
     expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member]}).success).toBe(true);
-    expect(registrationSchema.safeParse({...base,eventId:"decode-hunt",teamName:"Code Crew",members:[member]}).success).toBe(true);
-    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts"}).success).toBe(true);
-    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"Squad",members:[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }]}).success).toBe(true);
+    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts"}).success).toBe(false);
+    const validBgesDetails = { iglName: "Ravi More", iglContact: "+919876543210", iglGameId: "5123456789" };
+    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"Squad X",bgesDetails:validBgesDetails,members:[]}).success).toBe(true);
+    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"Squad X",bgesDetails:validBgesDetails,members:[{ name: "Player Two" }, { name: "Player Three" }, { name: "Player Four" }]}).success).toBe(true);
+    expect(registrationSchema.safeParse({...base,eventId:"fifa-addicts",teamName:"",bgesDetails:validBgesDetails,members:[]}).success).toBe(false);
     expect(registrationSchema.safeParse({...base,amount:1,status:"approved"}).success).toBe(false);
     expect(registrationConflict("fifa-addicts", [{ event_id: "compile-vibes", status: "pending" }])?.kind).toBe("overlap");
     expect(registrationConflict("compile-vibes", [{ event_id: "fifa-addicts", status: "approved" }])?.kind).toBe("overlap");
@@ -75,8 +78,9 @@ describe("registration security and payment decisions", () => {
     expect(enigtron).toMatchObject({event_title:"Enigtron",amount:199});
     const lastKey=(await submit("decode-hunt",[member],"UTR200002",receipt.replace("014.jpg","017.jpg"))).rows[0];
     expect(lastKey).toMatchObject({event_title:"The Last Key",amount:149});
-    const bges=(await submit("fifa-addicts",[member, { ...member, email: "b@example.com" }, { ...member, email: "c@example.com" }],"UTR200003",receipt.replace("014.jpg","018.jpg"))).rows[0];
-    expect(bges).toMatchObject({event_title:"Battlegrounds ENIGMA Series",amount:149});
+    await expect(submit("fifa-addicts", [], "UTR200099", receipt.replace("014.jpg","017.jpg"), student, {})).rejects.toThrow(/INVALID_BGES_DETAILS/);
+    const bges=(await submit("fifa-addicts",[{ name: "Player 2" }, { name: "Player 3" }, { name: "Player 4" }],"UTR200003",receipt.replace("014.jpg","018.jpg"),student,{ iglName: "Ravi More", iglContact: "+919876543210", iglGameId: "5123456789" })).rows[0];
+    expect(bges).toMatchObject({event_title:"Battleground ENIGMA Series",team_name:"Test Team",amount:149,details:{iglName:"Ravi More",iglContact:"+919876543210",iglGameId:"5123456789"}});
     // Prompt & Play overlaps with already-active BGES (4th event + overlapping slot)
     await expect(submit("compile-vibes",[],"UTR200004",receipt.replace("014.jpg","019.jpg"))).rejects.toThrow(/EVENT_OVERLAP/);
     // Once BGES is archived, student can switch to Prompt & Play (still within 3 active events)

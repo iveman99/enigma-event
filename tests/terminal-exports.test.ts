@@ -138,6 +138,47 @@ describe("terminal exports & deduplication", () => {
     expect(finance[1][7]).toBe("Mayur Shewale");
   });
 
+  it("exports BGES event sheet with IGL Game ID, IGL Contact, and Player 2-4 columns", () => {
+    const bgesReg: EventRegistration[] = [
+      {
+        id: "reg-bges",
+        event_id: "fifa-addicts",
+        event_title: "Battleground ENIGMA Series",
+        team_name: "Team Phantom",
+        members: [{ name: "Vikram" }, { name: "Karan" }],
+        details: {
+          iglName: "Asha Patil",
+          iglContact: "+919876543210",
+          iglGameId: "5123456789",
+        },
+        participant: { name: "Asha Patil", email: "asha@example.com", phone: "+919876543210", college: "UDCS", course: "MSc CS" },
+        id_card_path: "u1/id/1.jpg",
+        receipt_path: "u1/receipt/1.jpg",
+        transaction_reference: "UTR445566",
+        amount: 149,
+        status: "approved",
+        review_note: "",
+        ticket_code: "ENG27-BGES",
+        version: 1,
+        created_at: "2026-12-05T10:00:00.000Z",
+        updated_at: "2026-12-05T10:05:00.000Z",
+      },
+    ];
+    const rows = buildEventSheetRows("fifa-addicts", bgesReg, attendees, false, {
+      roomCheckins: [{ event_id: "fifa-addicts", email: "asha@example.com" }],
+    });
+    expect(rows).toHaveLength(2); // Header + 1 BGES squad row
+    expect(rows[0]).toContain("IGL Game ID");
+    expect(rows[1][2]).toBe("Team Phantom");
+    expect(rows[1][3]).toBe("Asha Patil");
+    expect(rows[1][4]).toBe("+919876543210");
+    expect(rows[1][5]).toBe("5123456789");
+    expect(rows[1][6]).toBe("Vikram");
+    expect(rows[1][7]).toBe("Karan");
+    expect(rows[1][8]).toBe("");
+    expect(rows[1][9]).toBe(3); // Squad Size = IGL + 2 optional players
+  });
+
   it("escapes CSV formula injection safely", () => {
     expect(csvCell("=CMD()")).toBe('"\'=CMD()"');
     expect(csvCell("+123")).toBe('"\'+123"');

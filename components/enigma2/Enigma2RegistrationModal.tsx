@@ -54,6 +54,12 @@ function RegistrationFlow({
   const [members, setMembers] = useState<
     Array<{ name: string; email: string; phone: string; college: string }>
   >([]);
+  const [iglNameInput, setIglNameInput] = useState<string | null>(null);
+  const [iglContactInput, setIglContactInput] = useState<string | null>(null);
+  const [iglGameId, setIglGameId] = useState("");
+  const [player2Name, setPlayer2Name] = useState("");
+  const [player3Name, setPlayer3Name] = useState("");
+  const [player4Name, setPlayer4Name] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [paid, setPaid] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -66,14 +72,27 @@ function RegistrationFlow({
   const [done, setDone] = useState(false);
 
   const event = COMPETITIONS.find((e) => e.id === eventId) || COMPETITIONS[0];
+  const isBges = eventId === "fifa-addicts";
+  const iglName = iglNameInput ?? user?.name ?? "";
+  const iglContact = iglContactInput ?? user?.phone ?? "";
   const existing = myRegistrations.find((r) => r.event_id === eventId);
   const conflict = registrationConflict(eventId, myRegistrations);
   const prefilledIdRef = useRef<string | null>(null);
   const ready = Boolean(user?.isRegistrationReady);
-  const amount = entryFee(members.length + 1, eventId);
+  const bgesPlayers = [player2Name, player3Name, player4Name]
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((name) => ({ name, email: "", phone: "", college: "" }));
+  const activeMembers = isBges ? bgesPlayers : members;
+  const amount = entryFee(activeMembers.length + 1, eventId);
 
   const applyPrefillFor = useCallback((entry: typeof existing) => {
     if (entry && (entry.status === "rejected" || entry.status === "archived")) {
+      const details = (entry.details || {}) as {
+        iglName?: string;
+        iglContact?: string;
+        iglGameId?: string;
+      };
       setTeamName(entry.team_name || "");
       setMembers(
         Array.isArray(entry.members)
@@ -85,6 +104,12 @@ function RegistrationFlow({
             }))
           : []
       );
+      setIglNameInput(details.iglName ? String(details.iglName) : null);
+      setIglContactInput(details.iglContact ? String(details.iglContact) : null);
+      setIglGameId(details.iglGameId ? String(details.iglGameId) : "");
+      setPlayer2Name(entry.members?.[0]?.name || "");
+      setPlayer3Name(entry.members?.[1]?.name || "");
+      setPlayer4Name(entry.members?.[2]?.name || "");
       setReceipt(entry.status === "rejected" ? entry.receipt_path || "" : "");
       setReference(entry.status === "rejected" ? entry.transaction_reference || "" : "");
       setPaid(false);
@@ -92,6 +117,12 @@ function RegistrationFlow({
     } else {
       setMembers([]);
       setTeamName("");
+      setIglNameInput(null);
+      setIglContactInput(null);
+      setIglGameId("");
+      setPlayer2Name("");
+      setPlayer3Name("");
+      setPlayer4Name("");
       setPaid(false);
       setReceipt("");
       setReference("");
@@ -169,10 +200,30 @@ function RegistrationFlow({
       setError("Complete your profile before continuing.");
       return false;
     }
+    if (isBges) {
+      const invalidSlot = [
+        { label: "Player 2 Name", value: player2Name.trim() },
+        { label: "Player 3 Name", value: player3Name.trim() },
+        { label: "Player 4 Name", value: player4Name.trim() },
+      ].find((slot) => slot.value.length > 0 && slot.value.length < 2);
+      if (invalidSlot) {
+        setError(`${invalidSlot.label} must be at least 2 characters (or leave it blank).`);
+        return false;
+      }
+    }
     const parsed = registrationSchema.safeParse({
       eventId,
       teamName,
-      members,
+      members: activeMembers,
+      ...(isBges
+        ? {
+            bgesDetails: {
+              iglName,
+              iglContact,
+              iglGameId,
+            },
+          }
+        : {}),
       receiptPath: "",
       transactionReference: "123456",
       profileConfirmed: confirmed,
@@ -185,7 +236,10 @@ function RegistrationFlow({
       );
       return false;
     }
-    if (members.some((m) => m.email.toLowerCase() === user?.email.toLowerCase())) {
+    if (
+      !isBges &&
+      members.some((m) => m.email.toLowerCase() === user?.email.toLowerCase())
+    ) {
       setError("You are already included as leader. Add only your teammates.");
       return false;
     }
@@ -208,7 +262,16 @@ function RegistrationFlow({
         body: JSON.stringify({
           eventId,
           teamName,
-          members,
+          members: activeMembers,
+          ...(isBges
+            ? {
+                bgesDetails: {
+                  iglName,
+                  iglContact,
+                  iglGameId,
+                },
+              }
+            : {}),
           receiptPath: receipt,
           transactionReference: reference,
           profileConfirmed: confirmed,
@@ -469,120 +532,232 @@ function RegistrationFlow({
                       </label>
                     </section>
 
-                    {/* Team & Teammates */}
-                    {event.max > 1 && (
+                    {/* BGES Squad Form OR Standard Team & Teammates */}
+                    {isBges ? (
                       <div className="rounded-2xl border border-white/10 bg-[#0b1526]/90 p-5 space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-sm font-semibold text-white">
                             <Users size={16} className="text-cyan-300" />
-                            <span>Team &amp; Teammates</span>
+                            <span>Squad &amp; IGL Details</span>
                           </div>
                           <span className="text-xs font-mono text-slate-400">
-                            {members.length + 1} / {event.max} members
+                            {activeMembers.length + 1} / {event.max} players
                           </span>
                         </div>
 
                         <p className="text-xs leading-relaxed text-slate-400">
-                          {event.min > 1
-                            ? `Team of ${event.min}–${event.max} members required (you are included as team leader).`
-                            : `Enter solo or as a team of up to ${event.max} members (you are included as leader).`}
+                          Fields marked <span className="text-amber-300">*</span> are compulsory. Add Player 2, 3, and 4 names if registering as a duo, trio, or full 4-player squad.
                         </p>
 
-                        <label className="block text-xs text-slate-300">
-                          <span>
-                            Team Name {members.length === 0 && event.min === 1 && "(only if adding teammates)"}
-                          </span>
-                          <input
-                            className={flowField + " mt-1.5"}
-                            placeholder="e.g. Cipher Crew"
-                            value={teamName}
-                            maxLength={80}
-                            onChange={(e) => setTeamName(e.target.value)}
-                          />
-                        </label>
+                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          <label className="block text-xs text-slate-300">
+                            <span>
+                              Team Name <span className="text-amber-300">*</span>
+                            </span>
+                            <input
+                              className={flowField + " mt-1.5"}
+                              placeholder="e.g. Team Phantom"
+                              value={teamName}
+                              maxLength={80}
+                              required
+                              onChange={(e) => setTeamName(e.target.value)}
+                            />
+                          </label>
 
-                        {members.map((m, i) => (
-                          <fieldset
-                            key={i}
-                            className="space-y-3 rounded-2xl border border-white/10 bg-[#070f1d] p-4"
-                          >
-                            <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                              <span className="font-mono text-xs font-semibold text-cyan-200">
-                                Teammate {i + 1}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setMembers(members.filter((_, j) => j !== i))}
-                                className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-400/10 px-2.5 py-1 text-[11px] text-rose-200 hover:bg-rose-400/20 cursor-pointer"
-                              >
-                                <Trash2 size={12} />
-                                <span>Remove</span>
-                              </button>
+                          <label className="block text-xs text-slate-300">
+                            <span>
+                              IGL Name <span className="text-amber-300">*</span>
+                            </span>
+                            <input
+                              className={flowField + " mt-1.5"}
+                              placeholder="In-Game Leader full name"
+                              value={iglName}
+                              maxLength={160}
+                              required
+                              onChange={(e) => setIglNameInput(e.target.value)}
+                            />
+                          </label>
+
+                          <label className="block text-xs text-slate-300">
+                            <span>
+                              IGL Contact <span className="text-amber-300">*</span>
+                            </span>
+                            <div className="mt-1.5">
+                              <PhoneInput
+                                value={iglContact}
+                                onChange={(nextPhone) => setIglContactInput(nextPhone)}
+                              />
                             </div>
+                          </label>
 
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                              {(["name", "email", "phone", "college"] as const).map((field) => (
-                                <label key={field} className="block text-xs capitalize text-slate-300">
-                                  <span>{field}</span>
-                                  {field === "phone" ? (
-                                    <div className="mt-1">
-                                      <PhoneInput
-                                        value={m.phone}
-                                        onChange={(nextPhone) =>
+                          <label className="block text-xs text-slate-300">
+                            <span>
+                              IGL Game ID <span className="text-amber-300">*</span>
+                            </span>
+                            <input
+                              className={flowField + " mt-1.5 font-mono"}
+                              placeholder="e.g. 5123456789"
+                              value={iglGameId}
+                              maxLength={40}
+                              required
+                              onChange={(e) => setIglGameId(e.target.value)}
+                            />
+                          </label>
+                        </div>
+
+                        <div className="border-t border-white/10 pt-4 space-y-3">
+                          <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                            Optional Squad Members (Solo / Duo / Trio / Squad)
+                          </span>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <label className="block text-xs text-slate-300">
+                              <span>Player 2 Name</span>
+                              <input
+                                className={flowField + " mt-1.5"}
+                                placeholder="Optional"
+                                value={player2Name}
+                                maxLength={160}
+                                onChange={(e) => setPlayer2Name(e.target.value)}
+                              />
+                            </label>
+                            <label className="block text-xs text-slate-300">
+                              <span>Player 3 Name</span>
+                              <input
+                                className={flowField + " mt-1.5"}
+                                placeholder="Optional"
+                                value={player3Name}
+                                maxLength={160}
+                                onChange={(e) => setPlayer3Name(e.target.value)}
+                              />
+                            </label>
+                            <label className="block text-xs text-slate-300">
+                              <span>Player 4 Name</span>
+                              <input
+                                className={flowField + " mt-1.5"}
+                                placeholder="Optional"
+                                value={player4Name}
+                                maxLength={160}
+                                onChange={(e) => setPlayer4Name(e.target.value)}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      event.max > 1 && (
+                        <div className="rounded-2xl border border-white/10 bg-[#0b1526]/90 p-5 space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                              <Users size={16} className="text-cyan-300" />
+                              <span>Team &amp; Teammates</span>
+                            </div>
+                            <span className="text-xs font-mono text-slate-400">
+                              {members.length + 1} / {event.max} members
+                            </span>
+                          </div>
+
+                          <p className="text-xs leading-relaxed text-slate-400">
+                            {event.min > 1
+                              ? `Team of ${event.min}–${event.max} members required (you are included as team leader).`
+                              : `Enter solo or as a team of up to ${event.max} members (you are included as leader).`}
+                          </p>
+
+                          <label className="block text-xs text-slate-300">
+                            <span>
+                              Team Name {members.length === 0 && event.min === 1 && "(only if adding teammates)"}
+                            </span>
+                            <input
+                              className={flowField + " mt-1.5"}
+                              placeholder="e.g. Cipher Crew"
+                              value={teamName}
+                              maxLength={80}
+                              onChange={(e) => setTeamName(e.target.value)}
+                            />
+                          </label>
+
+                          {members.map((m, i) => (
+                            <fieldset
+                              key={i}
+                              className="space-y-3 rounded-2xl border border-white/10 bg-[#070f1d] p-4"
+                            >
+                              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                                <span className="font-mono text-xs font-semibold text-cyan-200">
+                                  Teammate {i + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setMembers(members.filter((_, j) => j !== i))}
+                                  className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-400/10 px-2.5 py-1 text-[11px] text-rose-200 hover:bg-rose-400/20 cursor-pointer"
+                                >
+                                  <Trash2 size={12} />
+                                  <span>Remove</span>
+                                </button>
+                              </div>
+
+                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {(["name", "email", "phone", "college"] as const).map((field) => (
+                                  <label key={field} className="block text-xs capitalize text-slate-300">
+                                    <span>{field}</span>
+                                    {field === "phone" ? (
+                                      <div className="mt-1">
+                                        <PhoneInput
+                                          value={m.phone}
+                                          onChange={(nextPhone) =>
+                                            setMembers(
+                                              members.map((v, j) =>
+                                                j === i ? { ...v, phone: nextPhone } : v
+                                              )
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    ) : (
+                                      <input
+                                        type={field === "email" ? "email" : "text"}
+                                        className={flowField + " mt-1"}
+                                        maxLength={
+                                          field === "name"
+                                            ? 160
+                                            : field === "email"
+                                              ? 254
+                                              : 200
+                                        }
+                                        value={m[field]}
+                                        onChange={(e) =>
                                           setMembers(
                                             members.map((v, j) =>
-                                              j === i ? { ...v, phone: nextPhone } : v
+                                              j === i ? { ...v, [field]: e.target.value } : v
                                             )
                                           )
                                         }
                                       />
-                                    </div>
-                                  ) : (
-                                    <input
-                                      type={field === "email" ? "email" : "text"}
-                                      className={flowField + " mt-1"}
-                                      maxLength={
-                                        field === "name"
-                                          ? 160
-                                          : field === "email"
-                                            ? 254
-                                            : 200
-                                      }
-                                      value={m[field]}
-                                      onChange={(e) =>
-                                        setMembers(
-                                          members.map((v, j) =>
-                                            j === i ? { ...v, [field]: e.target.value } : v
-                                          )
-                                        )
-                                      }
-                                    />
-                                  )}
-                                </label>
-                              ))}
-                            </div>
-                            <p className="text-[11px] text-slate-500">
-                              Each teammate unlocks their own verified day pass upon payment approval.
-                            </p>
-                          </fieldset>
-                        ))}
+                                    )}
+                                  </label>
+                                ))}
+                              </div>
+                              <p className="text-[11px] text-slate-500">
+                                Each teammate unlocks their own verified day pass upon payment approval.
+                              </p>
+                            </fieldset>
+                          ))}
 
-                        {members.length < event.max - 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setMembers([
-                                ...members,
-                                { name: "", email: "", phone: "", college: user.college },
-                              ])
-                            }
-                            className="inline-flex items-center gap-2 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 transition-colors cursor-pointer"
-                          >
-                            <Plus size={14} />
-                            <span>Add teammate</span>
-                          </button>
-                        )}
-                      </div>
+                          {members.length < event.max - 1 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setMembers([
+                                  ...members,
+                                  { name: "", email: "", phone: "", college: user.college },
+                                ])
+                              }
+                              className="inline-flex items-center gap-2 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-300/20 transition-colors cursor-pointer"
+                            >
+                              <Plus size={14} />
+                              <span>Add teammate</span>
+                            </button>
+                          )}
+                        </div>
+                      )
                     )}
 
                     {/* Checkout Summary Footer */}
@@ -596,7 +771,11 @@ function RegistrationFlow({
                             ₹{amount}
                           </strong>
                           <span className="text-xs text-slate-400">
-                            {members.length ? `for ${members.length + 1} members` : "single registration"}
+                            {isBges
+                              ? `${activeMembers.length + 1} ${activeMembers.length === 0 ? "player (Solo)" : "players (Squad)"}`
+                              : members.length
+                                ? `for ${members.length + 1} members`
+                                : "single registration"}
                           </span>
                         </div>
                       </div>
@@ -634,9 +813,11 @@ function RegistrationFlow({
                     Complete Your UPI Payment
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-slate-400">
-                    {members.length
-                      ? `${members.length + 1} participants · ₹${amount} for your whole team`
-                      : `Solo entry · ₹${amount}`}{" "}
+                    {isBges
+                      ? `${activeMembers.length + 1} ${activeMembers.length === 0 ? "player" : "players"} · ₹${amount} squad entry`
+                      : members.length
+                        ? `${members.length + 1} participants · ₹${amount} for your whole team`
+                        : `Solo entry · ₹${amount}`}{" "}
                     · Save your payment screenshot and UTR number.
                   </p>
                 </div>

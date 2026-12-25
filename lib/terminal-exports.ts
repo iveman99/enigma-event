@@ -180,6 +180,88 @@ const EVENT_SHEET_HEADERS = [
   "Event Desk Check-In / Score / Remarks",
 ];
 
+const BGES_SHEET_HEADERS = [
+  "Entry #",
+  "Event",
+  "Team Name",
+  "IGL Name",
+  "IGL Contact",
+  "IGL Game ID",
+  "Player 2 Name",
+  "Player 3 Name",
+  "Player 4 Name",
+  "Squad Size",
+  "Leader Name",
+  "Leader Email",
+  "Leader Phone",
+  "College",
+  "Pass Code",
+  "Payment Status",
+  "Fee (INR)",
+  "UTR / Reference",
+  "Gate Checked-In",
+  "Check-In Time (IST)",
+  "Room Checked-In",
+  "Score / Eliminations / Remarks",
+];
+
+function buildBgesSheetBodyRows(
+  registrations: EventRegistration[],
+  attendees: EnrichedAttendee[],
+  includePending = false,
+  options?: EventSheetOptions
+): Array<Array<string | number>> {
+  const title = COMPETITIONS.find((c) => c.id === "fifa-addicts")?.title || "Battleground ENIGMA Series";
+  const attendeeMap = new Map(attendees.map((a) => [a.email.toLowerCase(), a]));
+  const roomSet = new Set(
+    (options?.roomCheckins || [])
+      .filter((c) => c.event_id === "fifa-addicts")
+      .map((c) => c.email.trim().toLowerCase())
+  );
+
+  const allowedStatuses = includePending ? new Set(["approved", "pending"]) : new Set(["approved"]);
+  const entries = registrations
+    .filter((r) => r.event_id === "fifa-addicts" && allowedStatuses.has(r.status))
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  return entries.map((entry, idx) => {
+    const details = (entry.details || {}) as {
+      iglName?: string;
+      iglContact?: string;
+      iglGameId?: string;
+    };
+    const emailKey = (entry.participant.email || "").trim().toLowerCase();
+    const pass = emailKey ? attendeeMap.get(emailKey) : undefined;
+    const p2 = entry.members?.[0]?.name || "";
+    const p3 = entry.members?.[1]?.name || "";
+    const p4 = entry.members?.[2]?.name || "";
+    return [
+      idx + 1,
+      title,
+      entry.team_name || "Solo Squad",
+      details.iglName || entry.participant.name || "",
+      details.iglContact || entry.participant.phone || "",
+      details.iglGameId || "",
+      p2,
+      p3,
+      p4,
+      1 + (entry.members?.length || 0),
+      entry.participant.name || "",
+      entry.participant.email || "",
+      entry.participant.phone || "",
+      entry.participant.college || "",
+      pass?.passCode || "",
+      statusLabel[entry.status],
+      entry.amount,
+      entry.transaction_reference,
+      pass?.checkedInAt ? "YES" : "NO",
+      formatIst(pass?.checkedInAt),
+      emailKey && roomSet.has(emailKey) ? "YES" : "NO",
+      "",
+    ];
+  });
+}
+
 function buildEventBodyRows(
   eventId: string,
   registrations: EventRegistration[],
@@ -206,32 +288,42 @@ function buildEventBodyRows(
   entries.forEach((entry, idx) => {
     const entryNum = idx + 1;
     const teamLabel = entry.team_name || "Solo Entry";
+    const details = (entry.details || {}) as {
+      iglName?: string;
+      iglContact?: string;
+      iglGameId?: string;
+    };
+    const isBges = entry.event_id === "fifa-addicts" && Boolean(details.iglGameId);
     const participants = [
       {
-        role: "Leader",
+        role: isBges ? "Leader / IGL" : "Leader",
         name: entry.participant.name || "",
         email: entry.participant.email || "",
         phone: entry.participant.phone || "",
         college: entry.participant.college || "",
         course: entry.participant.course || "",
+        remarks: isBges
+          ? `IGL: ${details.iglName || ""} | ${details.iglContact || ""} | ID: ${details.iglGameId}`
+          : "",
       },
-      ...(entry.members || []).map((m) => {
+      ...(entry.members || []).map((m, mIdx) => {
         const key = (m.email || "").trim().toLowerCase();
-        const pass = attendeeMap.get(key);
+        const pass = key ? attendeeMap.get(key) : undefined;
         return {
-          role: "Teammate",
+          role: isBges ? `Player ${mIdx + 2}` : "Teammate",
           name: m.name || "",
           email: m.email || "",
           phone: m.phone || "",
           college: m.college || "",
-          course: pass?.course || options?.courseByEmail?.get(key) || "",
+          course: pass?.course || (key ? options?.courseByEmail?.get(key) : "") || "",
+          remarks: "",
         };
       }),
     ];
 
     participants.forEach((p, pIdx) => {
       const emailKey = p.email.trim().toLowerCase();
-      const pass = attendeeMap.get(emailKey);
+      const pass = emailKey ? attendeeMap.get(emailKey) : undefined;
       rows.push([
         entryNum,
         title,
@@ -248,8 +340,8 @@ function buildEventBodyRows(
         pIdx === 0 ? entry.transaction_reference : "(with leader)",
         pass?.checkedInAt ? "YES" : "NO",
         formatIst(pass?.checkedInAt),
-        roomSet.has(emailKey) ? "YES" : "NO",
-        "",
+        emailKey && roomSet.has(emailKey) ? "YES" : "NO",
+        p.remarks,
       ]);
     });
   });
@@ -264,6 +356,12 @@ export function buildEventSheetRows(
   includePending = false,
   options?: EventSheetOptions
 ) {
+  if (eventId === "fifa-addicts") {
+    return [
+      BGES_SHEET_HEADERS,
+      ...buildBgesSheetBodyRows(registrations, attendees, includePending, options),
+    ];
+  }
   return [
     EVENT_SHEET_HEADERS,
     ...buildEventBodyRows(eventId, registrations, attendees, includePending, options),
@@ -449,14 +547,17 @@ export function downloadRegistrationsCsv(
         college: r.participant.college || "",
         course: r.participant.course || "",
       },
-      ...(r.members || []).map((m) => ({
-        role: "Teammate",
-        name: m.name || "",
-        email: m.email || "",
-        phone: m.phone || "",
-        college: m.college || "",
-        course: courseByEmail?.get((m.email || "").trim().toLowerCase()) || "",
-      })),
+      ...(r.members || []).map((m, idx) => {
+        const key = (m.email || "").trim().toLowerCase();
+        return {
+          role: r.event_id === "fifa-addicts" ? `Player ${idx + 2}` : "Teammate",
+          name: m.name || "",
+          email: m.email || "",
+          phone: m.phone || "",
+          college: m.college || "",
+          course: (key ? courseByEmail?.get(key) : "") || "",
+        };
+      }),
     ];
     people.forEach((p, idx) => {
       rows.push([

@@ -2,16 +2,16 @@ import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { AUTHORISED_ORGANISER_EMAILS } from "@/lib/organisers";
 import { phoneSchema } from "@/lib/phone";
-import { eventTitle } from "@/lib/registration";
+import { bgesDetailsSchema, eventTitle } from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
 import { sendRegistrationApprovedEmail, type EmailRegistrationRecord } from "@/lib/email";
 
 const memberEditSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
-    email: z.email().max(254).transform((v) => v.toLowerCase()),
-    phone: phoneSchema,
-    college: z.string().trim().min(2).max(200),
+    email: z.union([z.literal(""), z.email().max(254).transform((v) => v.toLowerCase())]).optional().default(""),
+    phone: z.union([z.literal(""), phoneSchema]).optional().default(""),
+    college: z.string().trim().max(200).optional().default(""),
   })
   .strict();
 
@@ -20,7 +20,7 @@ const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("document"), id: z.uuid(), kind: z.enum(["id", "receipt"]) }).strict(),
   z.object({ action: z.literal("settings"), enabled: z.boolean(), payee: z.string().trim().max(120), upiId: z.string().trim().max(150), qrPath: z.string().max(200), events: z.array(z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"])).max(4) }).strict(),
   z.object({ action: z.literal("manage"), id: z.uuid(), version: z.number().int().positive(), operation: z.enum(["edit", "archive"]), teamName: z.string().trim().max(80), note: z.string().trim().min(5).max(1000) }).strict(),
-  z.object({ action: z.literal("updateMembers"), id: z.uuid(), version: z.number().int().positive(), teamName: z.string().trim().max(80), members: z.array(memberEditSchema).max(3), note: z.string().trim().min(5).max(1000) }).strict(),
+  z.object({ action: z.literal("updateMembers"), id: z.uuid(), version: z.number().int().positive(), teamName: z.string().trim().max(80), members: z.array(memberEditSchema).max(3), bgesDetails: bgesDetailsSchema.optional(), note: z.string().trim().min(5).max(1000) }).strict(),
   z.object({ action: z.literal("eventCheckin"), eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]), email: z.email().max(254).transform((v) => v.toLowerCase()), present: z.boolean() }).strict(),
 ]);
 export async function GET() {
@@ -160,7 +160,7 @@ export async function POST(request: Request) {
           const [approvedRes, passesRes] = await Promise.all([
             service
               .from("event_registrations")
-              .select("event_id,event_title,team_name,participant,members")
+              .select("event_id,event_title,team_name,participant,members,details")
               .eq("status", "approved")
               .limit(2000),
             recipientEmails.length
@@ -195,6 +195,12 @@ export async function POST(request: Request) {
       return authJson({ success: true });
     }
     if (input.action === "updateMembers") {
+      if (!input.bgesDetails) {
+        const bad = input.members.find((m) => !m.email || !m.phone || m.college.length < 2);
+        if (bad) {
+          throw new AuthHttpError(400, "Each teammate requires name, email, phone, and college.");
+        }
+      }
       const { error } = await service.rpc("update_registration_members", {
         p_actor: user.id,
         p_id: input.id,
@@ -202,6 +208,7 @@ export async function POST(request: Request) {
         p_team: input.teamName,
         p_members: input.members,
         p_note: input.note,
+        ...(input.bgesDetails ? { p_details: input.bgesDetails } : {}),
       });
       if (error) {
         if (error.message.includes("SELF_REVIEW")) throw new AuthHttpError(403, "Another organiser must manage your own entry.");

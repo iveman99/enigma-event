@@ -23,14 +23,23 @@ export async function POST(request: Request) {
   return authRoute(async () => {
     const input = await readAuthBody(request, registrationSchema);
     const { user } = await requireVerifiedSession();
-    if (input.members.some(m => m.email === user.email?.toLowerCase())) throw new AuthHttpError(400, "You are already included as the team leader. Add only your teammates.");
+    if (input.members.some(m => Boolean(m.email && m.email === user.email?.toLowerCase()))) throw new AuthHttpError(400, "You are already included as the team leader. Add only your teammates.");
     if (!ownsUpload(input.receiptPath, user.id, "receipt")) throw new AuthHttpError(400, "Please upload your own payment screenshot.");
     const service = serviceClient();
     const { data: receipt } = await service.storage.from(DOCUMENT_BUCKET).info(input.receiptPath);
     if (!receipt) throw new AuthHttpError(400, "Your screenshot wasn't found. Please upload it again.");
-    const { data, error } = await service.rpc("submit_event_registration", { p_actor: user.id, p_event: input.eventId, p_team: input.teamName, p_members: input.members, p_receipt: input.receiptPath, p_reference: input.transactionReference });
+    const { data, error } = await service.rpc("submit_event_registration", {
+      p_actor: user.id,
+      p_event: input.eventId,
+      p_team: input.teamName,
+      p_members: input.members,
+      p_receipt: input.receiptPath,
+      p_reference: input.transactionReference,
+      p_details: input.eventId === "fifa-addicts" ? (input.bgesDetails || {}) : {},
+    });
     if (error) {
       if (error.message.includes("PROFILE_INCOMPLETE")) throw new AuthHttpError(400, "Complete your profile, college, course and ID card before registering.");
+      if (error.message.includes("INVALID_BGES_DETAILS")) throw new AuthHttpError(400, "Enter Team Name, IGL Name, IGL Contact, and IGL Game ID.");
       if (error.message.includes("REGISTRATIONS_CLOSED")) throw new AuthHttpError(409, "Registration for this event is currently closed.");
       if (error.message.includes("ALREADY_REGISTERED")) throw new AuthHttpError(409, "You have already submitted this event. Check My registrations for its status.");
       if (error.message.includes("EVENT_OVERLAP")) throw new AuthHttpError(409, "Prompt & Play (01:15 – 04:15 PM) and Battleground ENIGMA Series (02:15 – 04:00 PM) run at overlapping times. Cancel one before registering for the other.");

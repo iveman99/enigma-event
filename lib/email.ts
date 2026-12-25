@@ -23,6 +23,7 @@ export interface EmailRegistrationRecord {
   event_title?: string | null;
   team_name?: string | null;
   members?: Array<{ name?: string; email?: string; phone?: string; college?: string }> | null;
+  details?: { iglName?: string; iglContact?: string; iglGameId?: string } | null;
   participant?: { name?: string; email?: string; phone?: string; college?: string; course?: string } | null;
   amount?: number | null;
   ticket_code?: string | null;
@@ -62,8 +63,28 @@ function brevoConfig() {
 function formatTeamLabel(record: EmailRegistrationRecord): string {
   const count = (record.members?.length || 0) + 1;
   const name = record.team_name?.trim();
+  if (record.event_id === "fifa-addicts") {
+    return name ? `${name} (${count} ${count === 1 ? "player" : "players"})` : `${count} players`;
+  }
   if (count <= 1) return "Solo Entry";
   return name ? `${name} (${count} members)` : `Team (${count} members)`;
+}
+
+function bgesExtraRows(record: EmailRegistrationRecord): Array<[string, string]> {
+  if (record.event_id !== "fifa-addicts" || !record.details?.iglGameId) return [];
+  const rows: Array<[string, string]> = [
+    [
+      "IGL & Game ID",
+      `${record.details.iglName || ""} · ${record.details.iglContact || ""} · ID: ${record.details.iglGameId}`,
+    ],
+  ];
+  const players = (record.members || [])
+    .map((m, i) => (m.name?.trim() ? `Player ${i + 2}: ${m.name.trim()}` : ""))
+    .filter(Boolean);
+  if (players.length > 0) {
+    rows.push(["Squad Roster", players.join(" · ")]);
+  }
+  return rows;
 }
 
 function collectApprovedEventsForEmail(
@@ -132,7 +153,7 @@ function renderEmailShell(options: {
   <meta name="supported-color-schemes" content="dark">
   <title>${escapeHtml(options.title)}</title>
   <style>
-    body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+     body, table, td, a { -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
     table, td { mso-table-lspace:0pt; mso-table-rspace:0pt; }
     img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
     table { border-collapse:collapse; }
@@ -260,6 +281,7 @@ export async function sendRegistrationReceivedEmail(
     detailsRows: [
       ["Event & Time", `${title} · 16 Jan 2027 (${slot})`],
       ["Entry & Fee", `${teamLabel} · ₹${fee}`],
+      ...bgesExtraRows(registration),
       ["Submitted UTR / Ref", utr],
       ["Venue", "UDCS, University of Mumbai, Vidyanagari, Kalina"],
     ],
@@ -408,6 +430,7 @@ export async function sendRegistrationApprovedEmail(
           isLeader
             ? ["Entry", teamLabel]
             : ["Team & Leader", `${teamLabel} · Leader: ${leaderName}`],
+          ...bgesExtraRows(registration),
           ["Mandatory", "Bring a valid Student / College ID card"],
         ],
         ctaLabel: isLeader
