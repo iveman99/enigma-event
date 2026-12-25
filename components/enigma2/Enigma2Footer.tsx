@@ -208,14 +208,16 @@ export default function Enigma2Footer() {
                 </a>
               </li>
               <li>
-                <Link
-                  href="/brochure"
+                <a
+                  href="/enigma-2.0-brochure.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-white transition-colors group"
                 >
                   <ChevronRight size={12} className="text-amber-400/50 group-hover:text-amber-300 group-hover:translate-x-1 transition-all" />
                   <span>Official Brochure</span>
                   <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">PDF</span>
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -259,7 +261,7 @@ export default function Enigma2Footer() {
           <Link href="/partners" className="hover:text-cyan-300 transition-colors font-semibold text-white">Partners &amp; Sponsors</Link>
           <Link href="/prize-pool" className="hover:text-cyan-300 transition-colors">Prize Pool</Link>
           <Link href="/about" className="hover:text-cyan-300 transition-colors">About &amp; Requirements</Link>
-          <Link href="/brochure" className="hover:text-amber-300 transition-colors font-semibold text-amber-200">Brochure (PDF)</Link>
+          <a href="/enigma-2.0-brochure.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-amber-300 transition-colors font-semibold text-amber-200">Brochure (PDF)</a>
           <Link href="/events/enigtron" className="hover:text-cyan-300 transition-colors">Enigtron</Link>
           <Link href="/events/prompt-and-play" className="hover:text-cyan-300 transition-colors">Prompt &amp; Play</Link>
           <Link href="/events/bges" className="hover:text-cyan-300 transition-colors">BGES</Link>

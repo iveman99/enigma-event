@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
 
 export default function BrochureTypoRedirectPage() {
-  permanentRedirect("/brochure");
+  permanentRedirect("/enigma-2.0-brochure.pdf");
 }

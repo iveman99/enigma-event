@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { FileDown, Instagram, MapPin, QrCode } from "lucide-react";
 import { cyberAudio } from "@/lib/audio";
 
@@ -83,15 +82,17 @@ export default function Enigma2SocialSidebar() {
             <WhatsAppIcon size={20} />
           </a>
           <span aria-hidden="true" className="my-0.5 h-px w-6 bg-white/15" />
-          <Link
-            href="/brochure"
+          <a
+            href="/enigma-2.0-brochure.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}
             className="text-amber-300/90 transition-all hover:scale-110 hover:text-amber-200 p-1"
-            title="Event Brochure (PDF)"
-            aria-label="View and download ENIGMA 2.0 brochure"
+            title="Open Brochure (PDF)"
+            aria-label="Open ENIGMA 2.0 brochure PDF"
           >
             <FileDown size={19} />
-          </Link>
+          </a>
           <a
             href="#after-event"
             onClick={() => cyberAudio.playClick()}

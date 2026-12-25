@@ -57,11 +57,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [`${SITE_URL}/images/enigma2-about-citadel.jpg`],
     },
     {
-      url: `${SITE_URL}/brochure`,
+      url: `${SITE_URL}/enigma-2.0-brochure.pdf`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
-      images: [`${SITE_URL}/images/enigma2-celestial-hero.jpg`],
     },
     {
       url: `${SITE_URL}/memories`,

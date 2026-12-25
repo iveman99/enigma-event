@@ -57,12 +57,14 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
             >
               Partners
             </Link>
-            <Link
-              href="/brochure"
+            <a
+              href="/enigma-2.0-brochure.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden sm:inline-flex rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 text-amber-200 hover:border-amber-300/60 hover:bg-amber-400/20 hover:text-white transition-all"
             >
               Brochure
-            </Link>
+            </a>
             <Link
               href="/passes"
               className="inline-flex items-center gap-1 rounded-full border border-cyan-300/35 bg-cyan-300/10 px-2.5 sm:px-4 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-300/20 hover:text-white transition-all whitespace-nowrap"
