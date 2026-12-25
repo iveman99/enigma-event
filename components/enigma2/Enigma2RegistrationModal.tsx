@@ -20,6 +20,12 @@ import {
   registrationSchema,
   type PaymentSettings,
 } from "@/lib/registration";
+import {
+  clearRegistrationDraft,
+  readRegistrationDraft,
+  writeRegistrationDraft,
+  type RegistrationDraft,
+} from "@/lib/form-draft-cache";
 import FlowDialog, { flowButton, flowField } from "./FlowDialog";
 import DocumentUpload from "./DocumentUpload";
 import PhoneInput from "./PhoneInput";
@@ -33,8 +39,12 @@ interface Props {
 }
 
 export default function Enigma2RegistrationModal(props: Props) {
+  const { user } = useAuth();
   return props.isOpen ? (
-    <RegistrationFlow key={props.preselectedEventId || "choose"} {...props} />
+    <RegistrationFlow
+      key={`${props.preselectedEventId || "choose"}:${user?.id || "guest"}`}
+      {...props}
+    />
   ) : null;
 }
 
@@ -46,26 +56,30 @@ function RegistrationFlow({
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const { user, openProfile, myRegistrations, refreshMyRegistrations } = useAuth();
-  const [eventId, setEventId] = useState(
-    preselectedEventId || (COMPETITIONS[0].id as string)
-  );
-  const [step, setStep] = useState(1);
-  const [teamName, setTeamName] = useState("");
+  const initialEventId = preselectedEventId || (COMPETITIONS[0].id as string);
+  const [initialDraft] = useState(() => readRegistrationDraft(user?.id, initialEventId));
+  const [eventId, setEventId] = useState(initialEventId);
+  const [step, setStep] = useState(() => initialDraft?.step ?? 1);
+  const [teamName, setTeamName] = useState(() => initialDraft?.teamName ?? "");
   const [members, setMembers] = useState<
     Array<{ name: string; email: string; phone: string; college: string }>
-  >([]);
-  const [iglNameInput, setIglNameInput] = useState<string | null>(null);
-  const [iglContactInput, setIglContactInput] = useState<string | null>(null);
-  const [iglGameId, setIglGameId] = useState("");
-  const [player2Name, setPlayer2Name] = useState("");
-  const [player3Name, setPlayer3Name] = useState("");
-  const [player4Name, setPlayer4Name] = useState("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [paid, setPaid] = useState(false);
+  >(() => initialDraft?.members ?? []);
+  const [iglNameInput, setIglNameInput] = useState<string | null>(
+    () => initialDraft?.iglNameInput ?? null
+  );
+  const [iglContactInput, setIglContactInput] = useState<string | null>(
+    () => initialDraft?.iglContactInput ?? null
+  );
+  const [iglGameId, setIglGameId] = useState(() => initialDraft?.iglGameId ?? "");
+  const [player2Name, setPlayer2Name] = useState(() => initialDraft?.player2Name ?? "");
+  const [player3Name, setPlayer3Name] = useState(() => initialDraft?.player3Name ?? "");
+  const [player4Name, setPlayer4Name] = useState(() => initialDraft?.player4Name ?? "");
+  const [confirmed, setConfirmed] = useState(() => initialDraft?.confirmed ?? false);
+  const [paid, setPaid] = useState(() => initialDraft?.paid ?? false);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [receipt, setReceipt] = useState("");
-  const [reference, setReference] = useState("");
+  const [receipt, setReceipt] = useState(() => initialDraft?.receipt ?? "");
+  const [reference, setReference] = useState(() => initialDraft?.reference ?? "");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -77,7 +91,7 @@ function RegistrationFlow({
   const iglContact = iglContactInput ?? user?.phone ?? "";
   const existing = myRegistrations.find((r) => r.event_id === eventId);
   const conflict = registrationConflict(eventId, myRegistrations);
-  const prefilledIdRef = useRef<string | null>(null);
+  const prefilledIdRef = useRef<string | null>(initialDraft ? (initialDraft.entryId ?? "__draft__") : null);
   const ready = Boolean(user?.isRegistrationReady);
   const bgesPlayers = [player2Name, player3Name, player4Name]
     .map((n) => n.trim())
@@ -86,6 +100,22 @@ function RegistrationFlow({
   const activeMembers = isBges ? bgesPlayers : members;
   const amount = entryFee(activeMembers.length + 1, eventId);
 
+  const applyDraft = useCallback((draft: RegistrationDraft) => {
+    setStep(draft.step);
+    setTeamName(draft.teamName);
+    setMembers(draft.members);
+    setIglNameInput(draft.iglNameInput);
+    setIglContactInput(draft.iglContactInput);
+    setIglGameId(draft.iglGameId);
+    setPlayer2Name(draft.player2Name);
+    setPlayer3Name(draft.player3Name);
+    setPlayer4Name(draft.player4Name);
+    setConfirmed(draft.confirmed);
+    setPaid(draft.paid);
+    setReceipt(draft.receipt);
+    setReference(draft.reference);
+  }, []);
+
   const applyPrefillFor = useCallback((entry: typeof existing) => {
     if (entry && (entry.status === "rejected" || entry.status === "archived")) {
       const details = (entry.details || {}) as {
@@ -93,6 +123,7 @@ function RegistrationFlow({
         iglContact?: string;
         iglGameId?: string;
       };
+      setStep(1);
       setTeamName(entry.team_name || "");
       setMembers(
         Array.isArray(entry.members)
@@ -115,6 +146,7 @@ function RegistrationFlow({
       setPaid(false);
       setConfirmed(false);
     } else {
+      setStep(1);
       setMembers([]);
       setTeamName("");
       setIglNameInput(null);
@@ -133,6 +165,12 @@ function RegistrationFlow({
   useEffect(() => {
     const id = existing?.id ?? null;
     if (prefilledIdRef.current === id) return;
+    if (
+      prefilledIdRef.current === "__draft__" &&
+      (!existing || existing.status === "rejected" || existing.status === "archived")
+    ) {
+      return;
+    }
     prefilledIdRef.current = id;
     if (!existing || (existing.status !== "rejected" && existing.status !== "archived")) {
       return;
@@ -141,6 +179,48 @@ function RegistrationFlow({
       applyPrefillFor(existing);
     });
   }, [existing, applyPrefillFor]);
+
+  useEffect(() => {
+    if (!user?.id || done) return;
+    if (existing && existing.status !== "rejected" && existing.status !== "archived") {
+      clearRegistrationDraft(user.id, eventId);
+      return;
+    }
+    writeRegistrationDraft(user.id, eventId, {
+      step,
+      teamName,
+      members,
+      iglNameInput,
+      iglContactInput,
+      iglGameId,
+      player2Name,
+      player3Name,
+      player4Name,
+      confirmed,
+      paid,
+      receipt,
+      reference,
+      entryId: existing?.id ?? null,
+    });
+  }, [
+    user?.id,
+    done,
+    existing,
+    eventId,
+    step,
+    teamName,
+    members,
+    iglNameInput,
+    iglContactInput,
+    iglGameId,
+    player2Name,
+    player3Name,
+    player4Name,
+    confirmed,
+    paid,
+    receipt,
+    reference,
+  ]);
 
   const loadSettings = async () => {
     setError("");
@@ -175,8 +255,18 @@ function RegistrationFlow({
   const selectCompetition = (nextId: string) => {
     setEventId(nextId);
     const nextExisting = myRegistrations.find((r) => r.event_id === nextId);
-    prefilledIdRef.current = nextExisting?.id ?? null;
-    applyPrefillFor(nextExisting);
+    const saved = readRegistrationDraft(user?.id, nextId);
+    const canRestoreSaved =
+      Boolean(saved) &&
+      (!nextExisting || nextExisting.status === "rejected" || nextExisting.status === "archived") &&
+      (!nextExisting || !saved?.entryId || saved.entryId === nextExisting.id);
+    if (canRestoreSaved && saved) {
+      prefilledIdRef.current = saved.entryId ?? "__draft__";
+      applyDraft(saved);
+    } else {
+      prefilledIdRef.current = nextExisting?.id ?? null;
+      applyPrefillFor(nextExisting);
+    }
     setError("");
   };
 
@@ -279,6 +369,7 @@ function RegistrationFlow({
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
+      clearRegistrationDraft(user?.id, eventId);
       await refreshMyRegistrations();
       setDone(true);
       onSuccess?.();

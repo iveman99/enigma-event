@@ -10,6 +10,7 @@ import DocumentUpload from "./DocumentUpload";
 import PhoneInput from "./PhoneInput";
 import Link from "next/link";
 import { ACADEMIC_YEARS } from "@/lib/colleges";
+import { clearAuthDraft, readAuthDraft, writeAuthDraft } from "@/lib/form-draft-cache";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -31,17 +32,19 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   const { user, configured, isLoading, authError, onboardingStep, setOnboardingStep,
     requestEmailOtp, verifyEmailOtp, signInWithGoogle, signInWithGithub, completeOnboarding, updateProfile, signOut, refreshProfile } = useAuth();
-  const [mode, setMode] = useState<"signup" | "signin">("signup");
+  const draftScope = user?.id || "guest";
+  const [initialDraft] = useState(() => readAuthDraft(draftScope));
+  const [mode, setMode] = useState<"signup" | "signin">(() => initialDraft?.mode || "signup");
   const [stage, setStage] = useState<"details" | "otp">("details");
-  const [firstName, setFirstName] = useState(user?.firstName || "");
-  const [lastName, setLastName] = useState(user?.lastName || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [phone, setPhone] = useState(user?.phone || "");
-  const [college, setCollege] = useState(user?.college || "");
-  const [course, setCourse] = useState(user?.course || "");
-  const [year, setYear] = useState(user?.year || "");
+  const [firstName, setFirstName] = useState(() => initialDraft?.firstName || user?.firstName || "");
+  const [lastName, setLastName] = useState(() => initialDraft?.lastName || user?.lastName || "");
+  const [email, setEmail] = useState(() => initialDraft?.email || user?.email || "");
+  const [phone, setPhone] = useState(() => initialDraft?.phone || user?.phone || "");
+  const [college, setCollege] = useState(() => initialDraft?.college || user?.college || "");
+  const [course, setCourse] = useState(() => initialDraft?.course || user?.course || "");
+  const [year, setYear] = useState(() => initialDraft?.year || user?.year || "");
   const [otp, setOtp] = useState("");
-  const [profileStep, setProfileStep] = useState(1);
+  const [profileStep, setProfileStep] = useState(() => initialDraft?.profileStep || 1);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -80,6 +83,37 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  useEffect(() => {
+    const profileEditing = Boolean(user) && (onboardingStep === "profile" || onboardingStep === "edit");
+    const guestDetails = !user && stage === "details";
+    if (!profileEditing && !guestDetails) return;
+    writeAuthDraft(draftScope, {
+      mode,
+      firstName,
+      lastName,
+      email,
+      phone,
+      college,
+      course,
+      year,
+      profileStep,
+    });
+  }, [
+    draftScope,
+    user,
+    onboardingStep,
+    stage,
+    mode,
+    firstName,
+    lastName,
+    email,
+    phone,
+    college,
+    course,
+    year,
+    profileStep,
+  ]);
+
   const run = async (action: () => Promise<AuthResult>) => {
     setPending(true); setError(null);
     try {
@@ -107,7 +141,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
   const verifyCode = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = await run(() => verifyEmailOtp(sentTo, otp));
-    if (result?.success) { setStage("details"); setOtp(""); onSuccess?.(); }
+    if (result?.success) { clearAuthDraft("guest"); setStage("details"); setOtp(""); onSuccess?.(); }
   };
 
   const saveProfile = async (event: React.FormEvent) => {
@@ -118,7 +152,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
     if (!college.trim() || !course.trim()) { setError("Enter your college name and course."); return; }
     const payload = { ...parsed.data, college, course, year };
     const result = await run(() => onboardingStep === "edit" ? updateProfile(payload) : completeOnboarding(payload));
-    if (result?.success) onSuccess?.();
+    if (result?.success) { clearAuthDraft(draftScope); onSuccess?.(); }
   };
 
   if (!isOpen || typeof document === "undefined") return null;
@@ -210,7 +244,7 @@ function AuthDialog({ isOpen, onClose, onSuccess, initialMessage }: AuthModalPro
             <DocumentUpload kind="id" uploaded={Boolean(user?.hasIdCard)} label={user?.hasIdCard ? "Replace college ID card (optional)" : "Upload college ID card"} onUploaded={async () => { await refreshProfile(); }} /></>}
             {profileStep === 2 && <button type="button" className="text-sm text-slate-300" onClick={() => setProfileStep(1)}>← Personal details</button>}
             <button type="submit" disabled={pending} className={buttonClass}>{pending ? <LoaderCircle className="animate-spin" size={17} /> : <ArrowRight size={17} />}{profileStep === 1 ? "Continue" : "Save profile"}</button>
-            {onboardingStep === "edit" && <button type="button" disabled={pending} className="w-full text-sm text-slate-400" onClick={() => setOnboardingStep("portfolio")}>Cancel</button>}
+            {onboardingStep === "edit" && <button type="button" disabled={pending} className="w-full text-sm text-slate-400" onClick={() => { clearAuthDraft(draftScope); setOnboardingStep("portfolio"); }}>Cancel</button>}
           </form>}
 
           {portfolio && user && <div className="mt-6 space-y-5">

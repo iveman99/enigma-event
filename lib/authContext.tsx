@@ -10,6 +10,7 @@ import {
   readAuthUiCache,
   writeAuthUiCache,
 } from "./auth-ui-cache";
+import { clearAllFormDrafts } from "./form-draft-cache";
 
 export interface OperativeUser {
   id: string;
@@ -372,6 +373,7 @@ function AuthProviderRoot({ children }: { children: React.ReactNode }) {
       setMyRegistrations([]);
       setTerminalAccess(false);
       syncCache({ user: null, registrations: [], terminalAccess: false });
+      clearAllFormDrafts();
       setOnboardingStep("choice");
       return { success: true };
     } catch (error) {
