@@ -68,7 +68,7 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: "prompt",
-    time: "01:15 – 04:15 PM",
+    time: "01:15 – 03:45 PM",
     title: "Prompt & Play",
     description: "AI Vibe Coding",
     cx: 625,
@@ -84,7 +84,7 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: "bges",
-    time: "02:15 – 04:00 PM",
+    time: "01:15 – 03:15 PM",
     title: "BGES",
     description: "BGMI Showdown",
     cx: 775,
@@ -100,7 +100,7 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: "lastkey",
-    time: "04:15 – 05:15 PM",
+    time: "04:00 – 05:30 PM",
     title: "The Last Key",
     description: "Campus Treasure Hunt",
     cx: 925,
@@ -115,7 +115,7 @@ const MILESTONES: Milestone[] = [
   },
   {
     id: "awards",
-    time: "05:15 – 05:45 PM",
+    time: "05:30 – 06:00 PM",
     title: "Prize Distribution",
     description: "Awards & Closing",
     cx: 1075,
@@ -180,7 +180,7 @@ export default function Enigma2Schedule() {
                   </h2>
                 </div>
 
-                {/* BIG DATE & TIMINGS: 09:00 AM - 05:45 PM IN BIG CYBER FONT */}
+                {/* BIG DATE & TIMINGS: 09:00 AM - 06:00 PM IN BIG CYBER FONT */}
                 <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-1">
                   <div>
                     <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] sm:text-[11px] font-bold text-gray-400 tracking-[0.2em] uppercase block">
@@ -198,7 +198,7 @@ export default function Enigma2Schedule() {
                       TIMINGS
                     </span>
                     <div className="font-[family-name:var(--font-orbitron)] font-black text-xl sm:text-2xl lg:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 tracking-wider mt-0.5 drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]">
-                      09:00 — 05:45 <span className="text-sm sm:text-base font-bold text-cyan-400">PM</span>
+                      09:00 — 06:00 <span className="text-sm sm:text-base font-bold text-cyan-400">PM</span>
                     </div>
                   </div>
                 </div>

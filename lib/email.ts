@@ -10,9 +10,9 @@ const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/KMlt6PLhkmPLdy7j02ktwM
 
 const EVENT_TIME_SLOTS: Record<string, string> = {
   "blind-dates": "10:00 AM – 01:00 PM",
-  "compile-vibes": "01:15 – 04:15 PM",
-  "fifa-addicts": "02:15 – 04:00 PM",
-  "decode-hunt": "04:15 – 05:15 PM",
+  "compile-vibes": "01:15 – 03:45 PM",
+  "fifa-addicts": "01:15 – 03:15 PM",
+  "decode-hunt": "04:00 – 05:30 PM",
 };
 
 const EVENT_ORDER = new Map(COMPETITIONS.map((event, index) => [event.id, index]));

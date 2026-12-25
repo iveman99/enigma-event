@@ -71,7 +71,7 @@ const structuredGraph = {
       alternateName: "Enigma 2.0 Mumbai University",
       description,
       startDate: "2027-01-16T09:00:00+05:30",
-      endDate: "2027-01-16T17:45:00+05:30",
+      endDate: "2027-01-16T18:00:00+05:30",
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       url: SITE_URL,

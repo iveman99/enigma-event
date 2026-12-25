@@ -127,6 +127,7 @@ describe("Brevo registration emails", () => {
     expect(ashaMail.htmlContent).toContain("View All Team Passes");
     expect(ashaMail.htmlContent).toContain("https://www.enigmaudcs.in/passes");
     expect(ashaMail.htmlContent).toContain("The Last Key");
+    expect(ashaMail.htmlContent).toContain("04:00 – 05:30 PM");
     expect(ashaMail.attachment).toHaveLength(1);
     expect(ashaMail.attachment[0].name).toBe("Enigma-2.0-Pass-asha-patil.png");
     expect(await decodeAttachmentQr(ashaMail.attachment[0].content)).toBe(`ENG27:${LEADER_TOKEN}`);
@@ -198,5 +199,22 @@ describe("Brevo registration emails", () => {
     });
     expect(res).toEqual({ sentCount: 3, failedCount: 0, skipped: false });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+    const bgesMail = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(bgesMail.htmlContent).toContain("01:15 – 03:15 PM");
+
+    fetchMock.mockClear();
+    const promptReg: EmailRegistrationRecord = {
+      id: "reg-prompt-1",
+      event_id: "compile-vibes",
+      event_title: "Prompt & Play",
+      team_name: "Vibe Builders",
+      amount: 199,
+      transaction_reference: "555566667777",
+      participant: { name: "Neha", email: "neha@example.com" },
+      members: [],
+    };
+    await sendRegistrationReceivedEmail(promptReg);
+    const promptMail = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(promptMail.htmlContent).toContain("01:15 – 03:45 PM");
   });
 });

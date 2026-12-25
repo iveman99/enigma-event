@@ -2,9 +2,9 @@ export const SITE_URL = "https://www.enigmaudcs.in";
 
 export const EVENT_ISO_WINDOWS: Record<string, { startDate: string; endDate: string }> = {
   "blind-dates": { startDate: "2027-01-16T10:00:00+05:30", endDate: "2027-01-16T13:00:00+05:30" },
-  "compile-vibes": { startDate: "2027-01-16T13:15:00+05:30", endDate: "2027-01-16T16:15:00+05:30" },
-  "fifa-addicts": { startDate: "2027-01-16T14:15:00+05:30", endDate: "2027-01-16T16:00:00+05:30" },
-  "decode-hunt": { startDate: "2027-01-16T16:15:00+05:30", endDate: "2027-01-16T17:15:00+05:30" },
+  "compile-vibes": { startDate: "2027-01-16T13:15:00+05:30", endDate: "2027-01-16T15:45:00+05:30" },
+  "fifa-addicts": { startDate: "2027-01-16T13:15:00+05:30", endDate: "2027-01-16T15:15:00+05:30" },
+  "decode-hunt": { startDate: "2027-01-16T16:00:00+05:30", endDate: "2027-01-16T17:30:00+05:30" },
 };
 
 export interface EnigmaFaqItem {
@@ -16,7 +16,7 @@ export const ENIGMA2_FAQS: EnigmaFaqItem[] = [
   {
     question: "When and where is ENIGMA 2.0 (UDCS Techfest 2027) held?",
     answer:
-      "ENIGMA 2.0 takes place on 16 January 2027 (09:00 AM – 05:45 PM) at the Department of Computer Science (UDCS), University of Mumbai, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
+      "ENIGMA 2.0 takes place on 16 January 2027 (09:00 AM – 06:00 PM) at the Department of Computer Science (UDCS), University of Mumbai, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098.",
   },
   {
     question: "What competitions are included in ENIGMA 2.0 Techfest?",

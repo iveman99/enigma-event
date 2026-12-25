@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       if (error.message.includes("INVALID_REFERENCE")) throw new AuthHttpError(400, "Enter a valid 12-digit UPI UTR / transaction reference.");
       if (error.message.includes("REGISTRATIONS_CLOSED")) throw new AuthHttpError(409, "Registration for this event is currently closed.");
       if (error.message.includes("ALREADY_REGISTERED")) throw new AuthHttpError(409, "You have already submitted this event. Check My registrations for its status.");
-      if (error.message.includes("EVENT_OVERLAP")) throw new AuthHttpError(409, "Prompt & Play (01:15 – 04:15 PM) and Battleground ENIGMA Series (02:15 – 04:00 PM) run at overlapping times. Cancel one before registering for the other.");
+      if (error.message.includes("EVENT_OVERLAP")) throw new AuthHttpError(409, "Prompt & Play (01:15 – 03:45 PM) and Battleground ENIGMA Series (01:15 – 03:15 PM) run at overlapping times. Cancel one before registering for the other.");
       if (error.message.includes("MAX_EVENTS_REACHED")) throw new AuthHttpError(409, "You can register for at most 3 events (two afternoon events run in overlapping slots).");
       const participantConflict = mapParticipantConflictRpcError(error.message, input.eventId);
       if (participantConflict) throw new AuthHttpError(409, participantConflict);
