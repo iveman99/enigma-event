@@ -82,15 +82,18 @@ describe("registration security and payment decisions", () => {
     expect(lastKey).toMatchObject({event_title:"The Last Key",amount:149});
     await expect(submit("fifa-addicts", [], "200000000099", receipt.replace("014.jpg","017.jpg"), student, {})).rejects.toThrow(/INVALID_BGES_DETAILS/);
     await expect(submit("fifa-addicts", [{ name: "Player 2", email: "" }], "200000000098", receipt.replace("014.jpg","017.jpg"), student, { iglName: "Ravi More", iglContact: "+919876543210", iglEmail: "student@example.com", iglGameId: "5123456789" })).rejects.toThrow(/INVALID_BGES_DETAILS/);
-    const bges=(await submit("fifa-addicts",[{ name: "Player 2", email: "p2@example.com" }, { name: "Player 3", email: "p3@example.com" }, { name: "Player 4", email: "p4@example.com" }],"200000000003",receipt.replace("014.jpg","018.jpg"),student,{ iglName: "Ravi More", iglContact: "+919876543210", iglEmail: "student@example.com", iglGameId: "5123456789" })).rows[0];
-    expect(bges).toMatchObject({event_title:"Battleground ENIGMA Series",team_name:"Test Team",amount:149,details:{iglName:"Ravi More",iglContact:"+919876543210",iglEmail:"student@example.com",iglGameId:"5123456789"}});
+    const bges=(await submit("fifa-addicts",[{ name: "Player 2", email: "p2@example.com" }, { name: "Player 3", email: "p3@example.com" }, { name: "Player 4", email: "p4@example.com" }],"200000000003",receipt.replace("014.jpg","018.jpg"),student,{ iglName: "Ravi More", iglContact: "+919876543210", iglEmail: "igl@example.com", iglGameId: "5123456789" })).rows[0];
+    expect(bges).toMatchObject({event_title:"Battleground ENIGMA Series",team_name:"Test Team",amount:149,details:{iglName:"Ravi More",iglContact:"+919876543210",iglEmail:"igl@example.com",iglGameId:"5123456789"}});
     // Prompt & Play overlaps with already-active BGES (4th event + overlapping slot)
     await expect(submit("compile-vibes",[],"200000000004",receipt.replace("014.jpg","019.jpg"))).rejects.toThrow(/EVENT_OVERLAP/);
     // Once BGES is archived, student can switch to Prompt & Play (still within 3 active events)
     await review(bges.id, 1, "approved");
-    // Approving BGES issues festival passes to leader + Player 2, 3, 4
-    const bgesPasses = await db.query<{email:string}>("select email from public.festival_passes order by email");
-    expect(bgesPasses.rows.map(p=>p.email)).toEqual(["p2@example.com","p3@example.com","p4@example.com","student@example.com"]);
+    // Approving BGES issues festival passes to leader, distinct IGL, and Player 2, 3, 4 — and IGL pass checks in cleanly
+    const bgesPasses = await db.query<{email:string;token:string}>("select email,token from public.festival_passes order by email");
+    expect(bgesPasses.rows.map(p=>p.email)).toEqual(["igl@example.com","p2@example.com","p3@example.com","p4@example.com","student@example.com"]);
+    const iglToken = bgesPasses.rows.find(p => p.email === "igl@example.com")!.token;
+    const iglCheckin = await db.query<{res:{result:string}}>("select public.check_in_festival_pass($1,$2::uuid) as res",[organiser,iglToken]);
+    expect(iglCheckin.rows[0].res.result).toBe("checked_in");
     await db.query("select * from public.manage_event_registration($1,$2,2,'archive','','Switching to Prompt & Play')",[organiser,bges.id]);
     const prompt=(await submit("compile-vibes",[],"200000000004",receipt.replace("014.jpg","019.jpg"))).rows[0];
     expect(prompt).toMatchObject({event_title:"Prompt & Play",amount:149});

@@ -439,4 +439,55 @@ $$;
 revoke all on function public.update_registration_members(uuid, uuid, integer, text, jsonb, text, jsonb) from public, anon, authenticated;
 grant execute on function public.update_registration_members(uuid, uuid, integer, text, jsonb, text, jsonb) to service_role;
 
+create or replace function public.check_in_festival_pass(p_actor uuid, p_token uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  pass public.festival_passes;
+  active_count integer;
+begin
+  perform 1 from public.organisers where user_id = p_actor for share;
+  if not found then
+    raise exception 'NOT_ORGANISER';
+  end if;
+  select * into pass from public.festival_passes where token = p_token for update;
+  if not found then
+    raise exception 'PASS_NOT_FOUND';
+  end if;
+  select count(*) into active_count
+  from public.event_registrations r
+  where r.status = 'approved'
+    and (
+      lower(r.participant->>'email') = pass.email
+      or (r.event_id = 'fifa-addicts' and lower(coalesce(r.details->>'iglEmail', '')) = pass.email)
+      or exists (
+        select 1
+        from jsonb_array_elements(r.members) m
+        where lower(coalesce(m->>'email', '')) = pass.email
+      )
+    );
+  if active_count = 0 then
+    raise exception 'NO_ACTIVE_EVENTS';
+  end if;
+  if pass.checked_in_at is not null then
+    return jsonb_build_object('result', 'already_checked_in', 'checkedInAt', pass.checked_in_at);
+  end if;
+  update public.festival_passes
+  set checked_in_at = now(),
+      checked_in_by = p_actor,
+      updated_at = now()
+  where email = pass.email
+  returning * into pass;
+  insert into public.registration_audit(actor_id, action, details)
+  values(p_actor, 'attendee_checked_in', jsonb_build_object('email', pass.email));
+  return jsonb_build_object('result', 'checked_in', 'checkedInAt', pass.checked_in_at);
+end;
+$$;
+
+revoke all on function public.check_in_festival_pass(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.check_in_festival_pass(uuid, uuid) to service_role;
+
 commit;
