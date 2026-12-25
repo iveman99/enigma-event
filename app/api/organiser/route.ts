@@ -2,7 +2,11 @@ import { z } from "zod";
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { AUTHORISED_ORGANISER_EMAILS } from "@/lib/organisers";
 import { phoneSchema } from "@/lib/phone";
-import { bgesDetailsSchema, eventTitle } from "@/lib/registration";
+import {
+  bgesDetailsSchema,
+  eventTitle,
+  mapParticipantConflictRpcError,
+} from "@/lib/registration";
 import { DOCUMENT_BUCKET, paymentSettings, requireOrganiser, signedDocument } from "@/lib/registration-server";
 import { sendRegistrationApprovedEmail, type EmailRegistrationRecord } from "@/lib/email";
 
@@ -222,6 +226,8 @@ export async function POST(request: Request) {
         if (error.message.includes("SELF_REVIEW")) throw new AuthHttpError(403, "Another organiser must manage your own entry.");
         if (error.message.includes("REVIEW_CONFLICT")) throw new AuthHttpError(409, "This entry changed or was archived. Refresh before trying again.");
         if (error.message.includes("INVALID_MANAGEMENT")) throw new AuthHttpError(400, "Check the team name, member count, and provide a reason (5+ characters).");
+        const participantConflict = mapParticipantConflictRpcError(error.message);
+        if (participantConflict) throw new AuthHttpError(409, participantConflict);
         throw new AuthHttpError(503, "Teammate details couldn't be saved.");
       }
       return authJson({ success: true });

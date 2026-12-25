@@ -212,6 +212,102 @@ export function registrationConflict(
   }
   return null;
 }
+
+export type ActiveRegistrationSummary = {
+  id?: string;
+  user_id?: string;
+  event_id: string;
+  status: string;
+  participant?: { email?: string } | null;
+  members?: Array<{ email?: string }> | null;
+  details?: { iglEmail?: string } | null;
+};
+
+export function extractParticipantEmails(reg: Pick<ActiveRegistrationSummary, "event_id" | "participant" | "members" | "details">): string[] {
+  const emails = new Set<string>();
+  const leaderEmail = reg.participant?.email?.trim().toLowerCase();
+  if (leaderEmail) emails.add(leaderEmail);
+  if (reg.event_id === "fifa-addicts") {
+    const iglEmail = reg.details?.iglEmail?.trim().toLowerCase();
+    if (iglEmail) emails.add(iglEmail);
+  }
+  for (const m of reg.members || []) {
+    const e = m.email?.trim().toLowerCase();
+    if (e) emails.add(e);
+  }
+  return Array.from(emails);
+}
+
+export function findParticipantEmailConflict(params: {
+  eventId: string;
+  emails: ReadonlyArray<string>;
+  registrations: ReadonlyArray<ActiveRegistrationSummary>;
+  ignoreRegistrationId?: string | null;
+}): { kind: "same_event" | "overlap" | "limit"; email: string; message: string } | null {
+  const { eventId, emails, registrations, ignoreRegistrationId } = params;
+  const targets = Array.from(new Set(emails.map((e) => e.trim().toLowerCase()).filter(Boolean)));
+  const active = registrations.filter(
+    (r) =>
+      (r.status === "pending" || r.status === "approved") &&
+      (!ignoreRegistrationId || r.id !== ignoreRegistrationId)
+  );
+
+  for (const email of targets) {
+    const activeEventIds = new Set<string>();
+    for (const r of active) {
+      if (extractParticipantEmails(r).includes(email)) {
+        activeEventIds.add(r.event_id);
+      }
+    }
+    if (activeEventIds.has(eventId)) {
+      return {
+        kind: "same_event",
+        email,
+        message: `${email} is already registered in an active entry for ${eventTitle(eventId)}. Each participant can join only one team per event.`,
+      };
+    }
+    for (const [first, second] of OVERLAPPING_EVENT_PAIRS) {
+      const partner = eventId === first ? second : eventId === second ? first : null;
+      if (partner && activeEventIds.has(partner)) {
+        return {
+          kind: "overlap",
+          email,
+          message: `${email} is already registered for ${eventTitle(partner)}, which overlaps with ${eventTitle(eventId)}.`,
+        };
+      }
+    }
+    if (activeEventIds.size >= MAX_ACTIVE_EVENTS_PER_USER) {
+      return {
+        kind: "limit",
+        email,
+        message: `${email} has already reached the maximum limit of ${MAX_ACTIVE_EVENTS_PER_USER} active events.`,
+      };
+    }
+  }
+  return null;
+}
+
+export function mapParticipantConflictRpcError(message: string, eventId?: string): string | null {
+  const targetLabel = eventId ? eventTitle(eventId) : "this event";
+  const sameMatch = message.match(/TEAMMATE_EVENT_CONFLICT:([^\s]+)/);
+  if (sameMatch) {
+    return `${sameMatch[1]} is already registered in an active entry for ${targetLabel}. Each participant can join only one team per event.`;
+  }
+  const overlapMatch = message.match(/TEAMMATE_OVERLAP:([^\s]+)/);
+  if (overlapMatch) {
+    const partner = eventId === "compile-vibes"
+      ? "Battleground ENIGMA Series"
+      : eventId === "fifa-addicts"
+        ? "Prompt & Play"
+        : "an overlapping afternoon event";
+    return `${overlapMatch[1]} is already registered for ${partner}, which overlaps with ${targetLabel}.`;
+  }
+  const limitMatch = message.match(/TEAMMATE_MAX_EVENTS:([^\s]+)/);
+  if (limitMatch) {
+    return `${limitMatch[1]} has already reached the maximum limit of ${MAX_ACTIVE_EVENTS_PER_USER} active events.`;
+  }
+  return null;
+}
 export function ownsUpload(path: string, userId: string, kind: "id" | "receipt") {
   return new RegExp(`^${userId}/${kind}/[a-f0-9-]{36}\\.jpg$`).test(path);
 }

@@ -1,7 +1,15 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { entryFee, ownsUpload, registrationConflict, registrationSchema } from "@/lib/registration";
+import {
+  entryFee,
+  findParticipantEmailConflict,
+  mapParticipantConflictRpcError,
+  ownsUpload,
+  registrationConflict,
+  registrationSchema,
+  type ActiveRegistrationSummary,
+} from "@/lib/registration";
 let db: PGlite;
 const student = "00000000-0000-4000-8000-000000000011", organiser = "00000000-0000-4000-8000-000000000012", outsider = "00000000-0000-4000-8000-000000000013";
 const receipt = `${student}/receipt/00000000-0000-4000-8000-000000000014.jpg`;
@@ -24,10 +32,12 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL("../supabase/migrations/202612210002_enforce_3_event_limit_and_overlap.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612250001_bges_squad_details.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612250002_prompt_play_199_and_event_qr.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612250003_enforce_participant_email_limits.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
   await db.query("update public.profiles set first_name='Ravi',last_name='More',phone='+919876543210',college='Test College',course='BSc CS',id_card_path=$1 where id=$2", [`${student}/id/test.jpg`,student]);
+  await db.query("update public.profiles set first_name='Maya',last_name='Nair',phone='+919876543299',college='Other College',course='MSc IT',id_card_path=$1 where id=$2", [`${outsider}/id/test.jpg`,outsider]);
   await db.query("insert into public.organisers(user_id) values($1)", [organiser]);
   await db.exec("update public.payment_settings set payee='Enigma',upi_id='enigma@bank',qr_path='test/qr.jpg',enabled=true");
 });
@@ -104,7 +114,9 @@ describe("registration security and payment decisions", () => {
     expect(savedSettings.rows[0].event_qr_paths).toEqual({"blind-dates":"test/enigtron.jpg","compile-vibes":"test/prompt.jpg"});
   });
   it("blocks incomplete profiles, closed registration and foreign receipts", async () => {
-    await expect(submit("compile-vibes",[],"100000000001",receipt,outsider)).rejects.toThrow(/PROFILE_INCOMPLETE/);
+    const emptyProfileUser = "00000000-0000-4000-8000-000000000014";
+    await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [emptyProfileUser,"incomplete@example.com"]);
+    await expect(submit("compile-vibes",[],"100000000001",`${emptyProfileUser}/receipt/00000000-0000-4000-8000-000000000014.jpg`,emptyProfileUser)).rejects.toThrow(/PROFILE_INCOMPLETE/);
     await expect(submit("compile-vibes",[],"100000000001",`${outsider}/receipt/test.jpg`)).rejects.toThrow(/INVALID_RECEIPT/);
     await db.exec("update public.payment_settings set enabled=false");
     await expect(submit()).rejects.toThrow(/REGISTRATIONS_CLOSED/);
@@ -171,5 +183,45 @@ describe("registration security and payment decisions", () => {
     await db.query("select public.toggle_event_room_checkin($1,'compile-vibes','student@example.com',false)",[organiser]);
     present = await db.query<{email:string}>("select email from public.event_checkins where event_id='compile-vibes'");
     expect(present.rows).toEqual([]);
+  });
+  it("blocks a second user from bypassing 3-event cap, afternoon overlap, or same-event uniqueness by adding an already-registered email as teammate", async () => {
+    const outsiderReceipt = (n: number) => `${outsider}/receipt/00000000-0000-4000-8000-00000000009${n}.jpg`;
+    // Student fills all 3 allowed non-overlapping slots: Enigtron, BGES, The Last Key
+    await submit("blind-dates", [], "300000000001", receipt.replace("014.jpg", "021.jpg"), student);
+    await submit("fifa-addicts", [], "300000000002", receipt.replace("014.jpg", "022.jpg"), student, {
+      iglName: "Ravi More",
+      iglContact: "+919876543210",
+      iglEmail: "student@example.com",
+      iglGameId: "5123456789",
+    });
+    await submit("decode-hunt", [], "300000000003", receipt.replace("014.jpg", "023.jpg"), student);
+
+    const studentAsTeammate = {
+      name: "Ravi More",
+      email: "STUDENT@example.com",
+      phone: "+919876543210",
+      college: "Test College",
+    };
+
+    // Colleague tries to add student@example.com into Prompt & Play (4th event + overlaps with BGES)
+    await expect(
+      submit("compile-vibes", [studentAsTeammate], "300000000004", outsiderReceipt(1), outsider)
+    ).rejects.toThrow(/TEAMMATE_OVERLAP:student@example\.com/);
+
+    // Colleague tries to add student@example.com into another Enigtron team (same event conflict)
+    await expect(
+      submit("blind-dates", [studentAsTeammate], "300000000005", outsiderReceipt(2), outsider)
+    ).rejects.toThrow(/TEAMMATE_EVENT_CONFLICT:student@example\.com/);
+
+    // Verify helper + error mapper match DB rules cleanly
+    const activeRows = (await db.query<ActiveRegistrationSummary>("select id,user_id,event_id,status,participant,members,details from public.event_registrations")).rows;
+    const conflict = findParticipantEmailConflict({
+      eventId: "compile-vibes",
+      emails: ["other@example.com", "student@example.com"],
+      registrations: activeRows,
+    });
+    expect(conflict?.kind).toBe("overlap");
+    expect(mapParticipantConflictRpcError("TEAMMATE_EVENT_CONFLICT:student@example.com", "blind-dates")).toContain("Enigtron");
+    expect(mapParticipantConflictRpcError("TEAMMATE_MAX_EVENTS:student@example.com", "decode-hunt")).toContain("3 active events");
   });
 });

@@ -88,6 +88,7 @@ function RegistrationFlow({
   const [reference, setReference] = useState(() => initialDraft?.reference ?? "");
   const [settings, setSettings] = useState<PaymentSettings | null>(null);
   const [error, setError] = useState("");
+  const [preflightBusy, setPreflightBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -366,6 +367,45 @@ function RegistrationFlow({
     }
     setError("");
     return true;
+  };
+
+  const handleContinueToPayment = async () => {
+    if (preflightBusy || !validateDetails()) return;
+    setPreflightBusy(true);
+    try {
+      const checkEmails = Array.from(
+        new Set(
+          [
+            user?.email,
+            isBges ? iglEmail : "",
+            ...activeMembers.map((m) => m.email),
+          ]
+            .map((e) => (e || "").trim().toLowerCase())
+            .filter(Boolean)
+        )
+      );
+      const r = await fetch("/api/registrations/preflight", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId, emails: checkEmails }),
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => null);
+        if (r.status === 409 && d?.error) {
+          setError(d.error);
+          return;
+        }
+      }
+      setError("");
+      setStep(2);
+      setPaid(false);
+    } catch {
+      // Fall back cleanly if preflight is offline; server submit still enforces rules atomically.
+      setStep(2);
+      setPaid(false);
+    } finally {
+      setPreflightBusy(false);
+    }
   };
 
   const submit = async () => {
@@ -928,15 +968,15 @@ function RegistrationFlow({
                       <button
                         type="button"
                         className={flowButton}
-                        disabled={!ready || !settings?.enabled || !settings.events.includes(eventId)}
-                        onClick={() => {
-                          if (validateDetails()) {
-                            setStep(2);
-                            setPaid(false);
-                          }
-                        }}
+                        disabled={
+                          preflightBusy ||
+                          !ready ||
+                          !settings?.enabled ||
+                          !settings.events.includes(eventId)
+                        }
+                        onClick={() => void handleContinueToPayment()}
                       >
-                        <span>Continue to payment</span>
+                        <span>{preflightBusy ? "Checking eligibility…" : "Continue to payment"}</span>
                         <ArrowRight size={15} />
                       </button>
                     </div>

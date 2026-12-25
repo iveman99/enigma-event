@@ -1,6 +1,11 @@
 import { authJson, authRoute, AuthHttpError, readAuthBody } from "@/lib/auth/http";
 import { requireVerifiedSession } from "@/lib/auth/profile";
-import { registrationSchema, ownsUpload, eventTitle } from "@/lib/registration";
+import {
+  eventTitle,
+  mapParticipantConflictRpcError,
+  ownsUpload,
+  registrationSchema,
+} from "@/lib/registration";
 import { DOCUMENT_BUCKET, serviceClient } from "@/lib/registration-server";
 import { sendRegistrationReceivedEmail } from "@/lib/email";
 
@@ -45,6 +50,8 @@ export async function POST(request: Request) {
       if (error.message.includes("ALREADY_REGISTERED")) throw new AuthHttpError(409, "You have already submitted this event. Check My registrations for its status.");
       if (error.message.includes("EVENT_OVERLAP")) throw new AuthHttpError(409, "Prompt & Play (01:15 – 04:15 PM) and Battleground ENIGMA Series (02:15 – 04:00 PM) run at overlapping times. Cancel one before registering for the other.");
       if (error.message.includes("MAX_EVENTS_REACHED")) throw new AuthHttpError(409, "You can register for at most 3 events (two afternoon events run in overlapping slots).");
+      const participantConflict = mapParticipantConflictRpcError(error.message, input.eventId);
+      if (participantConflict) throw new AuthHttpError(409, participantConflict);
       if (error.code === "23505") throw new AuthHttpError(409, "This payment reference or receipt has already been used. Each entry needs its own payment.");
       throw new AuthHttpError(503, "Your registration couldn't be saved. Please try again. Don't make another payment.");
     }
