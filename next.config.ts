@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/enigma-2.0-brochure.pdf",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Cache-Control", value: "public, max-age=86400, must-revalidate" },
+        ],
+      },
+      {
         source: "/terminal/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },

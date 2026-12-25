@@ -127,6 +127,7 @@ const structuredGraph = {
         { "@type": "SiteNavigationElement", position: 6, name: "Prompt & Play", description: "2½-hour AI Vibe Coding Competition · ₹6,000 Prize Pool", url: `${SITE_URL}/events/prompt-and-play` },
         { "@type": "SiteNavigationElement", position: 7, name: "BGES", description: "Battleground ENIGMA Series (BGMI Esports) · ₹5,000 Prize Pool", url: `${SITE_URL}/events/bges` },
         { "@type": "SiteNavigationElement", position: 8, name: "The Last Key", description: "Campus Tech Mystery Treasure Hunt · ₹6,000 Prize Pool", url: `${SITE_URL}/events/the-last-key` },
+        { "@type": "SiteNavigationElement", position: 9, name: "Official Brochure (PDF)", description: "Read or download the 12-page ENIGMA 2.0 brochure", url: `${SITE_URL}/brochure` },
       ],
     },
     {

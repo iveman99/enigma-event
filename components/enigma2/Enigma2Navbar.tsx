@@ -179,6 +179,19 @@ export default function Enigma2Navbar({
             </a>
           ))}
           <div className="pt-2 space-y-2.5">
+            <Link
+              href="/brochure"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                cyberAudio.playClick();
+              }}
+              className="flex items-center justify-between text-sm font-sans font-bold text-amber-200 tracking-wider uppercase py-2 border-b border-white/5"
+            >
+              <span>EVENT BROCHURE</span>
+              <span className="text-[10px] font-mono text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded border border-amber-400/35">
+                PDF
+              </span>
+            </Link>
             {user && (
               <div className="grid grid-cols-2 gap-2">
                 <button
