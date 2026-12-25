@@ -7,7 +7,6 @@ import Image from "next/image";
 import { useAuth } from "@/lib/authContext";
 import { SPONSORS } from "@/lib/partners";
 import { cyberAudio } from "@/lib/audio";
-import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 
 interface Enigma2NavbarProps {
   onOpenRegister: () => void;
@@ -55,9 +54,6 @@ export default function Enigma2Navbar({
           : "bg-transparent pb-4 sm:pb-6"
       }`}
     >
-      {/* Under-Development Notice Ribbon */}
-      <UnderDevelopmentBanner />
-
       <div
         className={`max-w-[1440px] mx-auto px-3 sm:px-8 flex items-center justify-between gap-2 ${
           scrolled ? "pt-2.5 sm:pt-3" : "pt-3 sm:pt-4"
@@ -90,7 +86,7 @@ export default function Enigma2Navbar({
               <span className="enigma-broken-font font-black text-sm sm:text-xl md:text-2xl uppercase tracking-wider">
                 ENIGMA
               </span>
-              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[9px] sm:text-xs text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.75)]">
+              <span className="ml-1 font-[family-name:var(--font-orbitron)] font-black text-[9px] sm:text-xs text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]">
                 2.0
               </span>
             </div>

@@ -3,7 +3,6 @@ import { ArrowLeft } from "lucide-react";
 import EnigmaBrand from "./EnigmaBrand";
 import Image from "next/image";
 import Link from "next/link";
-import UnderDevelopmentBanner from "./UnderDevelopmentBanner";
 import "./experience.css";
 
 export default function ExperienceFrame({ children }: { children: React.ReactNode }) {
@@ -30,9 +29,6 @@ export default function ExperienceFrame({ children }: { children: React.ReactNod
         />
         <div className="eg-stars absolute -inset-20" />
       </div>
-
-      {/* Top Under-Development Ribbon */}
-      <UnderDevelopmentBanner className="relative z-30" />
 
       {/* Sleek Sticky Glass Navbar */}
       <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#050914]/80 backdrop-blur-xl">

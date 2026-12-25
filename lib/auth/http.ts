@@ -1,7 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { AuthConfigurationError, getAppOrigin } from "@/lib/supabase/config";
+import { AuthConfigurationError, getAllowedAppOrigins } from "@/lib/supabase/config";
 
 export class AuthHttpError extends Error {
   constructor(public status: number, message: string, public code = "auth_error") { super(message); }
@@ -16,7 +16,8 @@ export function authJson(body: unknown, status = 200, headers?: HeadersInit) {
 }
 
 export function assertSameOrigin(request: Request) {
-  if (request.headers.get("origin") !== getAppOrigin()) {
+  const origin = request.headers.get("origin");
+  if (!origin || !getAllowedAppOrigins().has(origin)) {
     throw new AuthHttpError(403, "Please submit this form from the Enigma website.", "invalid_origin");
   }
 }

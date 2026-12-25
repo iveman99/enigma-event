@@ -194,6 +194,7 @@ export default function OrganiserDashboard() {
   const [busy, setBusy] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [allowed, setAllowed] = useState(false);
+  const [authDenied, setAuthDenied] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   // Navigation & Global Search
@@ -295,10 +296,14 @@ export default function OrganiserDashboard() {
       ]);
       const d = await r.json();
       if (!r.ok) {
-        if (r.status === 401 || r.status === 403) setAllowed(false);
+        if (r.status === 401 || r.status === 403) {
+          setAllowed(false);
+          setAuthDenied(true);
+        }
         throw new Error(d.error);
       }
       setAllowed(true);
+      setAuthDenied(false);
       setRegistrations(d.registrations || []);
       setActivity(d.activity || []);
       setStudents(d.students || []);
@@ -1003,26 +1008,52 @@ export default function OrganiserDashboard() {
             ))}
           </div>
         ) : !allowed ? (
-          <section className="mx-auto my-12 max-w-lg rounded-3xl border border-white/10 bg-[#0c1322] p-7">
-            <ShieldCheck size={28} className="text-cyan-300" />
-            <h1 className="mt-4 text-2xl font-semibold">Organiser access required</h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Sign in with an authorised ENIGMA 2.0 organiser account to access payment verification,
-              student CRM, and gate check-in.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/" className={flowButton}>
-                Sign in
-              </Link>
-              <button
-                type="button"
-                className="rounded-full border border-white/15 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/5 cursor-pointer"
-                onClick={() => void refresh()}
-              >
-                Check access again
-              </button>
-            </div>
-          </section>
+          authDenied || !error ? (
+            <section className="mx-auto my-12 max-w-lg rounded-3xl border border-white/10 bg-[#0c1322] p-7">
+              <ShieldCheck size={28} className="text-cyan-300" />
+              <h1 className="mt-4 text-2xl font-semibold">Organiser access required</h1>
+              <p className="mt-2 text-sm text-slate-400">
+                Sign in with an authorised ENIGMA 2.0 organiser account to access payment verification,
+                student CRM, and gate check-in.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/" className={flowButton}>
+                  Sign in
+                </Link>
+                <button
+                  type="button"
+                  className="rounded-full border border-white/15 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/5 cursor-pointer"
+                  onClick={() => void refresh()}
+                >
+                  Check access again
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="mx-auto my-12 max-w-lg rounded-3xl border border-amber-400/25 bg-[#0c1322] p-7">
+              <AlertTriangle size={28} className="text-amber-300" />
+              <h1 className="mt-4 text-2xl font-semibold">Terminal temporarily unavailable</h1>
+              <p className="mt-2 text-sm text-slate-400">
+                Your organiser session is verified, but the data request failed ({error}). Try
+                refreshing below.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className={flowButton}
+                  onClick={() => void refresh()}
+                >
+                  Retry loading
+                </button>
+                <Link
+                  href="/"
+                  className="rounded-full border border-white/15 px-5 py-3 text-xs font-semibold text-slate-200 hover:bg-white/5"
+                >
+                  ← Site
+                </Link>
+              </div>
+            </section>
+          )
         ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
             {/* Desktop Sticky Grouped Sidebar + Mobile Horizontal Strip */}

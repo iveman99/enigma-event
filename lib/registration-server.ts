@@ -47,7 +47,15 @@ export async function signedDocument(path: string) {
 export async function paymentSettings(): Promise<PaymentSettings> {
   const { data, error } = await serviceClient().from("payment_settings").select("*").eq("id", true).single();
   if (error || !data) throw new AuthHttpError(503, "Event registrations are being connected. Please try again later.");
-  return { enabled: data.enabled, payee: data.payee, upiId: data.upi_id, qrPath: data.qr_path, qrUrl: data.qr_path ? await signedDocument(data.qr_path) : null, events: data.open_events };
+  let qrUrl: string | null = null;
+  if (data.qr_path) {
+    try {
+      qrUrl = await signedDocument(data.qr_path);
+    } catch {
+      qrUrl = null;
+    }
+  }
+  return { enabled: data.enabled, payee: data.payee, upiId: data.upi_id, qrPath: data.qr_path, qrUrl, events: data.open_events };
 }
 export async function limitUploads(userId: string) {
   const { data, error } = await serviceClient().rpc("consume_auth_rate_limit", { p_key: `upload:${userId}`, p_limit: 12, p_window_seconds: 86400 });

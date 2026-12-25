@@ -24,3 +24,15 @@ export function getAppOrigin() {
   }
   return parsed.origin;
 }
+
+export function getAllowedAppOrigins(): ReadonlySet<string> {
+  const origin = getAppOrigin();
+  const parsed = new URL(origin);
+  const allowed = new Set<string>([origin]);
+  if (parsed.hostname.startsWith("www.")) {
+    allowed.add(`${parsed.protocol}//${parsed.hostname.slice(4)}${parsed.port ? `:${parsed.port}` : ""}`);
+  } else if (parsed.hostname !== "localhost" && !/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+    allowed.add(`${parsed.protocol}//www.${parsed.hostname}${parsed.port ? `:${parsed.port}` : ""}`);
+  }
+  return allowed;
+}

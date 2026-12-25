@@ -33,9 +33,15 @@ describe("registration route boundaries", () => {
     expect((await organiserAction(request({action:"review",id,version:1,decision:"approved",note:""}))).status).toBe(403);
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
-  it("rejects cross-site writes before any action",async () => {
+  it("rejects cross-site writes before any action while permitting apex/www canonical origins",async () => {
     expect((await organiserAction(request({action:"review",id,version:1,decision:"approved",note:""},"https://evil.example"))).status).toBe(403);
-    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect((await organiserAction(request({action:"review",id,version:1,decision:"approved",note:""},"https://evil.enigmaudcs.in"))).status).toBe(403);
+    vi.stubEnv("APP_URL","https://www.enigmaudcs.in");
+    mocks.roleData = { user_id: id };
+    mocks.getUser.mockResolvedValue({data:{user:{id,email:"veman@enigmaudcs.in",email_confirmed_at:"2026-10-30"}},error:null});
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    expect((await organiserAction(request({action:"review",id,version:1,decision:"approved",note:""},"https://enigmaudcs.in"))).status).toBe(200);
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
   it("refuses another student's receipt before any storage read or database write",async () => {
     const body={eventId:"blind-dates",teamName:"",members:[],profileConfirmed:true,transactionReference:"123456789012",receiptPath:"00000000-0000-4000-8000-000000000099/receipt/00000000-0000-4000-8000-000000000088.jpg"};
