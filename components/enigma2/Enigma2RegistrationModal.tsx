@@ -770,13 +770,13 @@ function RegistrationFlow({
                           <strong className="font-[family-name:var(--font-orbitron)] text-2xl font-black text-white">
                             ₹{amount}
                           </strong>
-                          <span className="text-xs text-slate-400">
-                            {isBges
-                              ? `${activeMembers.length + 1} ${activeMembers.length === 0 ? "player (Solo)" : "players (Squad)"}`
-                              : members.length
+                          {!isBges && (
+                            <span className="text-xs text-slate-400">
+                              {members.length
                                 ? `for ${members.length + 1} members`
                                 : "single registration"}
-                          </span>
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -814,7 +814,7 @@ function RegistrationFlow({
                   </h3>
                   <p className="mt-1 text-xs sm:text-sm text-slate-400">
                     {isBges
-                      ? `${activeMembers.length + 1} ${activeMembers.length === 0 ? "player" : "players"} · ₹${amount} squad entry`
+                      ? `₹${amount} entry`
                       : members.length
                         ? `${members.length + 1} participants · ₹${amount} for your whole team`
                         : `Solo entry · ₹${amount}`}{" "}
