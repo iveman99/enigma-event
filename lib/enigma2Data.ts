@@ -6,7 +6,7 @@ export interface Enigma2Event {
   date: string;
   duration?: string;
   category: "Coding" | "Treasure Hunt" | "Gaming" | "Innovation";
-  badge: "Solo" | "Team" | "Solo / Team";
+  badge: "Solo" | "Team" | "Solo / Team" | "Solo / Squad";
   fee: string;
   feeNote?: string;
   prizePool: string;
@@ -143,21 +143,21 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
   {
     id: "fifa-addicts",
     title: "Battleground ENIGMA Series",
-    tagline: "Drop in, Gear Up, and Conquer! 🎮🔥",
+    tagline: "Drop in, Gear Up, and Conquer!",
     day: "16 Jan 2027",
     date: "16 January 2027",
     duration: "2 Hours",
     category: "Gaming",
-    badge: "Solo / Team",
+    badge: "Solo / Squad",
     fee: "₹149",
-    feeNote: "₹149 entry (1–3 team members).",
+    feeNote: "₹149 entry (1–4 team members).",
     prizePool: "₹5,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹2,500" },
       { position: "2nd Place", amount: "₹1,500" },
       { position: "3rd Place", amount: "₹1,000" },
     ],
-    shortDescription: "Drop in, gear up, and conquer! Build your squad, plan your strategy, and dominate the BGMI battleground.",
+    shortDescription: "Drop in, gear up, and conquer! Build your squad, plan your strategy, and dominate across Erangel, Miramar & Rondo.",
     fullDescription: "Get ready for an intense BGMI showdown! Build your squad, plan your strategy, survive the battleground, and take down your opponents. Are you ready for the ultimate battle?",
     videoUrl: "/videos/events/bges.mp4",
     cyberTheme: "CYBER_ARENA_KNOCKOUT",
@@ -165,28 +165,27 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     rules: [
       "Participation is restricted to students. A valid College Student ID Card is mandatory for verification.",
       "A Chicken Dinner (Winner Winner Chicken Dinner) alone will not determine the winner or guarantee extra points.",
-      "Excessive hiding or deliberate avoidance of combat (camping) will not be encouraged.",
-      "Overall performance, including eliminations, survival, positioning, strategy and combat skills, will be considered.",
-      "Alliances or coordinated gameplay between opposing players/teams are strictly prohibited.",
+      "Alliances or coordinated gameplay between opposing players/teams are strictly prohibited and will lead to disqualification.",
       "Hacks, exploits, unauthorised tools, third-party applications or unfair means will result in immediate disqualification.",
-      "Each participant can compete only once. Multiple entries using different accounts or identities are prohibited.",
-      "Fair play, discipline and sportsmanship are mandatory. Toxic behaviour, harassment or unsportsmanlike conduct will not be tolerated."
+      "All players should be physically present during the matches.",
+      "In case of tie breaker — team with most WWCDs, followed by total placement points, total finish (kill) points, and finally placement in the most recent match.",
+      "Players have to bring their own power banks and chargers; there will be a break of only 10 mins per match.",
+      "Strictly smartphones only. No iPads/tablets and no emulators are allowed."
     ],
     participantNotes: [
       "Award Category: Tournament Champions",
-      "Award Category: MVP of the Tournament",
-      "Award Category: Most Eliminations",
-      "Special Bonus: Lucky Draw"
+      "Award Category: Most Eliminations"
     ],
-    winnerBasis: "Points from overall gameplay and judging points will collectively determine the winner based on best of 3. Chicken Dinner will not be considered as winning.",
+    winnerBasis: "Winners will be decided on the basis of Position and kill points: Accumulated placement points (10 for 1st, 6 for 2nd, 5 for 3rd, 4 for 4th, 3 for 5th, 2 for 6th, 1 for 7th–8th, 0 for 9th+ under the 10-point scale) and Accumulated finish points (1 point per elimination).",
     eventFlow: [
-      { activity: "First Match / Erangel", duration: "45–50 min" },
-      { activity: "Second Match / Miramar", duration: "45–50 min" }
+      { activity: "First Match / Erangel", duration: "30 min" },
+      { activity: "Second Match / Miramar", duration: "30 min" },
+      { activity: "Third Match / Rondo", duration: "30 min" }
     ],
     venue: "Department of Computer Science, University of Mumbai",
     schedule: "2 Hours",
     minTeamSize: 1,
-    maxTeamSize: 3,
+    maxTeamSize: 4,
     coordinators: [
       { name: "Aditya Pawar", phone: "+91 93217 53152", role: "Event Coordinator" },
       { name: "Deeksha Singh", phone: "+91 92054 93710", role: "Event Coordinator" }

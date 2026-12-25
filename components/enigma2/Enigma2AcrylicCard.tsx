@@ -120,7 +120,7 @@ export default function Enigma2AcrylicCard({
           exploreBtn: "text-emerald-300 hover:text-white border-emerald-500/30 hover:border-emerald-400 bg-emerald-950/40",
           registerBtn: "bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black shadow-[0_0_20px_rgba(16,185,129,0.4)]",
           trackNumber: "TRACK 03",
-          summary: "Drop in, gear up, and conquer! Intense BGMI showdown across Erangel & Miramar for solo players or 1–3 member squads.",
+          summary: "Drop in, gear up, and conquer! Intense BGMI showdown across Erangel, Miramar & Rondo for solo players or 1–4 member squads.",
         };
     }
   };
