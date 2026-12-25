@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ENIGMA2_EVENTS } from "@/lib/enigma2Data";
 import {
   entryFee,
   findParticipantEmailConflict,
@@ -51,6 +52,9 @@ describe("registration security and payment decisions", () => {
     expect(entryFee("blind-dates")).toBe(199); expect(entryFee(2, "blind-dates")).toBe(199);
     expect(entryFee("compile-vibes")).toBe(199); expect(entryFee(2, "compile-vibes")).toBe(199);
     expect(entryFee("decode-hunt")).toBe(149); expect(entryFee("fifa-addicts")).toBe(149);
+    for (const ev of ENIGMA2_EVENTS.filter((item) => item.id !== "the-arcade")) {
+      expect(ev.fee).toBe(`₹${entryFee(ev.id)}`);
+    }
     const base = {eventId:"compile-vibes",teamName:"",members:[],receiptPath:receipt,transactionReference:"123456789012",profileConfirmed:true};
     expect(registrationSchema.safeParse(base).success).toBe(true);
     for (const transactionReference of ["UTR123456", "123-456", "12e3456", "12345", "12345678901", "1234567890123", "1".repeat(51)]) {
