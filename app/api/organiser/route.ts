@@ -15,10 +15,17 @@ const memberEditSchema = z
   })
   .strict();
 
+const eventQrPathsSchema = z
+  .record(
+    z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]),
+    z.string().max(200)
+  )
+  .optional();
+
 const actions = z.discriminatedUnion("action", [
   z.object({ action: z.literal("review"), id: z.uuid(), version: z.number().int().positive(), decision: z.enum(["approved", "rejected"]), note: z.string().trim().max(1000) }).strict(),
   z.object({ action: z.literal("document"), id: z.uuid(), kind: z.enum(["id", "receipt"]) }).strict(),
-  z.object({ action: z.literal("settings"), enabled: z.boolean(), payee: z.string().trim().max(120), upiId: z.string().trim().max(150), qrPath: z.string().max(200), events: z.array(z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"])).max(4) }).strict(),
+  z.object({ action: z.literal("settings"), enabled: z.boolean(), payee: z.string().trim().max(120), upiId: z.string().trim().max(150), qrPath: z.string().max(200), eventQrPaths: eventQrPathsSchema, events: z.array(z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"])).max(4) }).strict(),
   z.object({ action: z.literal("manage"), id: z.uuid(), version: z.number().int().positive(), operation: z.enum(["edit", "archive"]), teamName: z.string().trim().max(80), note: z.string().trim().min(5).max(1000) }).strict(),
   z.object({ action: z.literal("updateMembers"), id: z.uuid(), version: z.number().int().positive(), teamName: z.string().trim().max(80), members: z.array(memberEditSchema).max(3), bgesDetails: bgesDetailsSchema.optional(), note: z.string().trim().min(5).max(1000) }).strict(),
   z.object({ action: z.literal("eventCheckin"), eventId: z.enum(["compile-vibes", "blind-dates", "decode-hunt", "fifa-addicts"]), email: z.email().max(254).transform((v) => v.toLowerCase()), present: z.boolean() }).strict(),
@@ -238,7 +245,27 @@ export async function POST(request: Request) {
       const { data } = await service.storage.from(DOCUMENT_BUCKET).info(input.qrPath);
       if (!data) throw new AuthHttpError(400, "Payment QR not found. Upload it again.");
     }
-    const { error } = await service.rpc("save_payment_settings", { p_actor: user.id, p_enabled: input.enabled, p_payee: input.payee, p_upi: input.upiId, p_qr: input.qrPath, p_events: input.events });
+    const cleanEventQrs: Record<string, string> = {};
+    for (const [evId, path] of Object.entries(input.eventQrPaths || {})) {
+      if (!path) continue;
+      if (!/^[a-f0-9-]{36}\/qr\/[a-f0-9-]{36}\.jpg$/.test(path)) {
+        throw new AuthHttpError(400, `Invalid QR upload path for ${eventTitle(evId)}.`);
+      }
+      const { data } = await service.storage.from(DOCUMENT_BUCKET).info(path);
+      if (!data) {
+        throw new AuthHttpError(400, `QR image not found for ${eventTitle(evId)}. Upload it again.`);
+      }
+      cleanEventQrs[evId] = path;
+    }
+    const { error } = await service.rpc("save_payment_settings", {
+      p_actor: user.id,
+      p_enabled: input.enabled,
+      p_payee: input.payee,
+      p_upi: input.upiId,
+      p_qr: input.qrPath,
+      p_events: input.events,
+      p_event_qrs: cleanEventQrs,
+    });
     if (error) throw new AuthHttpError(503, "Payment settings couldn't be saved.");
     return authJson({ success: true });
   });

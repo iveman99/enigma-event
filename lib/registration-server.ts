@@ -44,18 +44,47 @@ export async function signedDocument(path: string) {
   if (error || !data) throw new AuthHttpError(503, "The image couldn't be opened. Please try again.");
   return data.signedUrl;
 }
+async function safeSignedUrl(path: string | null | undefined): Promise<string | null> {
+  if (!path) return null;
+  try {
+    return await signedDocument(path);
+  } catch {
+    return null;
+  }
+}
+
 export async function paymentSettings(): Promise<PaymentSettings> {
   const { data, error } = await serviceClient().from("payment_settings").select("*").eq("id", true).single();
   if (error || !data) throw new AuthHttpError(503, "Event registrations are being connected. Please try again later.");
-  let qrUrl: string | null = null;
-  if (data.qr_path) {
-    try {
-      qrUrl = await signedDocument(data.qr_path);
-    } catch {
-      qrUrl = null;
+  const rawEventQrs =
+    data.event_qr_paths && typeof data.event_qr_paths === "object"
+      ? (data.event_qr_paths as Record<string, string>)
+      : {};
+  const cleanEventQrPaths: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rawEventQrs)) {
+    if (typeof v === "string" && v.trim()) {
+      cleanEventQrPaths[k] = v.trim();
     }
   }
-  return { enabled: data.enabled, payee: data.payee, upiId: data.upi_id, qrPath: data.qr_path, qrUrl, events: data.open_events };
+  const entries = Object.entries(cleanEventQrPaths);
+  const [qrUrl, ...signedEventUrls] = await Promise.all([
+    safeSignedUrl(data.qr_path),
+    ...entries.map(([, p]) => safeSignedUrl(p)),
+  ]);
+  const eventQrUrls: Record<string, string | null> = {};
+  entries.forEach(([k], idx) => {
+    eventQrUrls[k] = signedEventUrls[idx] ?? null;
+  });
+  return {
+    enabled: data.enabled,
+    payee: data.payee,
+    upiId: data.upi_id,
+    qrPath: data.qr_path,
+    qrUrl,
+    eventQrPaths: cleanEventQrPaths,
+    eventQrUrls,
+    events: data.open_events,
+  };
 }
 export async function limitUploads(userId: string) {
   const { data, error } = await serviceClient().rpc("consume_auth_rate_limit", { p_key: `upload:${userId}`, p_limit: 12, p_window_seconds: 86400 });

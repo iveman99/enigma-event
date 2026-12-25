@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema, SITE_URL } from "@/lib/seo";
 
 const title = "Competitions & Techfest Events | ENIGMA 2.0";
 const description =
-  "Explore all four live competitions at ENIGMA 2.0 (UDCS Techfest, University of Mumbai, 16 Jan 2027): Enigtron (₹199), Prompt & Play (₹149), Battleground ENIGMA Series (₹149), and The Last Key (₹149) · ₹25,000+ Prize Pool.";
+  "Explore all four live competitions at ENIGMA 2.0 (UDCS Techfest, University of Mumbai, 16 Jan 2027): Enigtron (₹199), Prompt & Play (₹199), Battleground ENIGMA Series (₹149), and The Last Key (₹149) · ₹25,000+ Prize Pool.";
 
 export const metadata: Metadata = {
   title: "Competitions",
@@ -86,7 +86,7 @@ export default function EventsHubPage() {
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
             Compete across four tracks at the official Techfest of the Department of Computer Science (UDCS), University of Mumbai for a{" "}
-            <strong className="text-amber-300">₹25,000+ cash prize pool</strong>. Entry fee is ₹199 for Enigtron and ₹149 per entry for Prompt &amp; Play, BGES, and The Last Key (solo or team).
+            <strong className="text-amber-300">₹25,000+ cash prize pool</strong>. Entry fee is ₹199 for Enigtron and Prompt &amp; Play, and ₹149 per entry for BGES and The Last Key (solo or team).
           </p>
         </header>
 

@@ -158,14 +158,30 @@ export interface EventRegistration {
   created_at: string; updated_at: string; version: number; transaction_reference: string;
   receipt_path: string; id_card_path: string;
 }
-export interface PaymentSettings { enabled: boolean; payee: string; upiId: string; qrUrl: string | null; qrPath?: string; events: string[] }
+export interface PaymentSettings {
+  enabled: boolean;
+  payee: string;
+  upiId: string;
+  qrUrl: string | null;
+  qrPath?: string;
+  eventQrPaths?: Record<string, string>;
+  eventQrUrls?: Record<string, string | null>;
+  events: string[];
+}
 export const statusLabel = { pending: "Verifying payment", approved: "Registration confirmed", rejected: "Action needed", archived: "Registration cancelled" };
 export function eventTitle(eventId: string, fallback = eventId) {
   return COMPETITIONS.find((e) => e.id === eventId)?.title ?? fallback;
 }
 export function entryFee(sizeOrEventId?: number | string, eventId?: string) {
   const target = typeof sizeOrEventId === "string" ? sizeOrEventId : eventId;
-  if (target === "blind-dates" || target === "enigtron") return 199;
+  if (
+    target === "blind-dates" ||
+    target === "enigtron" ||
+    target === "compile-vibes" ||
+    target === "prompt-and-play"
+  ) {
+    return 199;
+  }
   return 149;
 }
 export const MAX_ACTIVE_EVENTS_PER_USER = 3;

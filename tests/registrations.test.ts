@@ -23,6 +23,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL("../supabase/migrations/202612210001_enigtron_fee_199.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612210002_enforce_3_event_limit_and_overlap.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/202612250001_bges_squad_details.sql", import.meta.url), "utf8"));
+  await db.exec(readFileSync(new URL("../supabase/migrations/202612250002_prompt_play_199_and_event_qr.sql", import.meta.url), "utf8"));
   for (const [id, email] of [[student,"student@example.com"],[organiser,"organiser@example.com"],[outsider,"other@example.com"]]) {
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())", [id,email]);
   }
@@ -38,7 +39,8 @@ describe("registration security and payment decisions", () => {
   it("calculates solo/team fees and validates the four event team rules", () => {
     expect(entryFee(1)).toBe(149); expect(entryFee(4)).toBe(149);
     expect(entryFee("blind-dates")).toBe(199); expect(entryFee(2, "blind-dates")).toBe(199);
-    expect(entryFee(2, "compile-vibes")).toBe(149);
+    expect(entryFee("compile-vibes")).toBe(199); expect(entryFee(2, "compile-vibes")).toBe(199);
+    expect(entryFee("decode-hunt")).toBe(149); expect(entryFee("fifa-addicts")).toBe(149);
     const base = {eventId:"compile-vibes",teamName:"",members:[],receiptPath:receipt,transactionReference:"123456789012",profileConfirmed:true};
     expect(registrationSchema.safeParse(base).success).toBe(true);
     for (const transactionReference of ["UTR123456", "123-456", "12e3456", "12345", "12345678901", "1234567890123", "1".repeat(51)]) {
@@ -69,7 +71,7 @@ describe("registration security and payment decisions", () => {
   });
   it("stores a pending entry and a server-sourced participant snapshot; no pass issued", async () => {
     const {rows} = await submit();
-    expect(rows[0]).toMatchObject({event_title:"Prompt & Play",amount:149,status:"pending",ticket_code:null});
+    expect(rows[0]).toMatchObject({event_title:"Prompt & Play",amount:199,status:"pending",ticket_code:null});
     const result=await db.query<{participant:{email:string}}>("select participant from public.event_registrations");
     expect(result.rows[0].participant.email).toBe("student@example.com");
   });
@@ -96,7 +98,10 @@ describe("registration security and payment decisions", () => {
     expect(iglCheckin.rows[0].res.result).toBe("checked_in");
     await db.query("select * from public.manage_event_registration($1,$2,2,'archive','','Switching to Prompt & Play')",[organiser,bges.id]);
     const prompt=(await submit("compile-vibes",[],"200000000004",receipt.replace("014.jpg","019.jpg"))).rows[0];
-    expect(prompt).toMatchObject({event_title:"Prompt & Play",amount:149});
+    expect(prompt).toMatchObject({event_title:"Prompt & Play",amount:199});
+    await db.query("select public.save_payment_settings($1,true,'Enigma','enigma@bank','test/qr.jpg',array['compile-vibes','blind-dates','decode-hunt','fifa-addicts'],$2::jsonb)",[organiser,JSON.stringify({"blind-dates":"test/enigtron.jpg","compile-vibes":"test/prompt.jpg"})]);
+    const savedSettings = await db.query<{event_qr_paths:Record<string,string>}>("select event_qr_paths from public.payment_settings where id=true");
+    expect(savedSettings.rows[0].event_qr_paths).toEqual({"blind-dates":"test/enigtron.jpg","compile-vibes":"test/prompt.jpg"});
   });
   it("blocks incomplete profiles, closed registration and foreign receipts", async () => {
     await expect(submit("compile-vibes",[],"100000000001",receipt,outsider)).rejects.toThrow(/PROFILE_INCOMPLETE/);

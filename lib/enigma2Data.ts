@@ -94,8 +94,8 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     duration: "2½ Hours",
     category: "Coding",
     badge: "Solo / Team",
-    fee: "₹149",
-    feeNote: "₹149 entry (1–3 team members).",
+    fee: "₹199",
+    feeNote: "₹199 entry (1–3 team members).",
     prizePool: "₹6,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹3,000" },
@@ -200,8 +200,8 @@ export const ENIGMA2_EVENTS: Enigma2Event[] = [
     duration: "1.5 Hours",
     category: "Treasure Hunt",
     badge: "Solo / Team",
-    fee: "₹149",
-    feeNote: "₹149 entry (1–3 team members).",
+    fee: "₹199",
+    feeNote: "₹199 entry (1–3 team members).",
     prizePool: "₹6,000",
     prizeBreakdown: [
       { position: "1st Place", amount: "₹3,000" },

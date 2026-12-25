@@ -968,12 +968,12 @@ function RegistrationFlow({
                 </div>
 
                 <div className="eg-payment-grid">
-                  {settings?.qrUrl && (
+                  {(settings?.eventQrUrls?.[eventId] || settings?.qrUrl) && (
                     <div className="space-y-2 text-center">
                       <div className="eg-payment-qr">
                         <img
-                          src={settings.qrUrl}
-                          alt="Official Enigma payment QR"
+                          src={(settings?.eventQrUrls?.[eventId] || settings?.qrUrl) as string}
+                          alt={`Official Enigma payment QR for ${event.title}`}
                           className="w-full"
                         />
                       </div>

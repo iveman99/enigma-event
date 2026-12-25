@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import {
   COMPETITIONS,
+  entryFee,
   statusLabel,
   type EventRegistration,
   type PaymentSettings,
@@ -2964,7 +2965,7 @@ export default function OrganiserDashboard() {
                       </h2>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-400">
-                      Entry fee is ₹199 for Enigtron and ₹149 for Prompt &amp; Play, BGES, and The Last Key. Configure payee, UPI ID, QR, and open tracks.
+                      Entry fee is ₹199 for Enigtron &amp; Prompt &amp; Play, and ₹149 for BGES &amp; The Last Key. Configure payee, UPI ID, default QR, per-event QR overrides, and open tracks.
                     </p>
                     {(["payee", "upiId"] as const).map((key) => (
                       <label key={key} className="block text-xs sm:text-sm text-slate-300">
@@ -2980,21 +2981,95 @@ export default function OrganiserDashboard() {
                         />
                       </label>
                     ))}
-                    {settings.qrUrl && (
-                      <img
-                        src={settings.qrUrl}
-                        alt="Current payment QR"
-                        className="max-w-[190px] rounded-xl bg-white p-3"
+                    <div className="space-y-3 rounded-xl border border-white/[0.08] p-4">
+                      <p className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                        Default Payment QR Scanner
+                      </p>
+                      {settings.qrUrl && (
+                        <img
+                          src={settings.qrUrl}
+                          alt="Current default payment QR"
+                          className="max-w-[190px] rounded-xl bg-white p-3"
+                        />
+                      )}
+                      <DocumentUpload
+                        kind="qr"
+                        label="Upload default payment QR"
+                        onUploaded={(path) => {
+                          setSettings({ ...settings, qrPath: path });
+                          markSettingsDirty(true);
+                        }}
                       />
-                    )}
-                    <DocumentUpload
-                      kind="qr"
-                      label="Upload official payment QR"
-                      onUploaded={(path) => {
-                        setSettings({ ...settings, qrPath: path });
-                        markSettingsDirty(true);
-                      }}
-                    />
+                    </div>
+                    <details className="rounded-xl border border-white/[0.08] p-4">
+                      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wider text-cyan-200">
+                        Per-Event QR Scanners (Optional · shares same UPI ID)
+                      </summary>
+                      <p className="mt-2 text-xs text-slate-400">
+                        Events without a custom QR automatically use the default scanner above.
+                      </p>
+                      <div className="mt-3 space-y-3">
+                        {COMPETITIONS.map((ev) => {
+                          const customPath = settings.eventQrPaths?.[ev.id] || "";
+                          const customUrl = settings.eventQrUrls?.[ev.id] || null;
+                          return (
+                            <div
+                              key={ev.id}
+                              className="space-y-2 rounded-xl border border-white/[0.07] bg-[#080f1d] p-3"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-white">
+                                  {ev.title} · ₹{entryFee(ev.id)}
+                                </span>
+                                <span className="text-[11px] font-mono text-slate-400">
+                                  {customPath ? "Custom QR set" : "Using default QR"}
+                                </span>
+                              </div>
+                              {customUrl && (
+                                <img
+                                  src={customUrl}
+                                  alt={`${ev.title} payment QR`}
+                                  className="max-w-[130px] rounded-lg bg-white p-2"
+                                />
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <DocumentUpload
+                                  kind="qr"
+                                  label={customPath ? `Replace ${ev.title} QR` : `Upload ${ev.title} QR`}
+                                  onUploaded={(path) => {
+                                    setSettings({
+                                      ...settings,
+                                      eventQrPaths: { ...(settings.eventQrPaths || {}), [ev.id]: path },
+                                    });
+                                    markSettingsDirty(true);
+                                  }}
+                                />
+                                {customPath && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const nextPaths = { ...(settings.eventQrPaths || {}) };
+                                      delete nextPaths[ev.id];
+                                      const nextUrls = { ...(settings.eventQrUrls || {}) };
+                                      delete nextUrls[ev.id];
+                                      setSettings({
+                                        ...settings,
+                                        eventQrPaths: nextPaths,
+                                        eventQrUrls: nextUrls,
+                                      });
+                                      markSettingsDirty(true);
+                                    }}
+                                    className="rounded-lg border border-white/15 px-3 py-1.5 text-[11px] text-slate-300 hover:bg-white/5 cursor-pointer"
+                                  >
+                                    Reset to default QR
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </details>
                     <fieldset className="space-y-2.5 rounded-xl border border-white/[0.08] p-4">
                       <legend className="px-1 text-xs font-mono uppercase tracking-wider text-slate-400">
                         Active Events
@@ -3043,6 +3118,7 @@ export default function OrganiserDashboard() {
                             payee: settings.payee,
                             upiId: settings.upiId,
                             qrPath: settings.qrPath || "",
+                            eventQrPaths: settings.eventQrPaths || {},
                             events: settings.events,
                           });
                           markSettingsDirty(false);

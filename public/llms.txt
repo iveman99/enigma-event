@@ -5,12 +5,12 @@ Organizer: Department of Computer Science (UDCS), University of Mumbai
 Date: 16 January 2027 (09:00 AM – 05:45 PM IST)
 Venue: Swami Vivekanand Park, Vidyanagari, Kalina, Santacruz (East), Mumbai 400098, Maharashtra, India
 Total Prize Pool: ₹25,000+
-Registration Fees: ₹199 for Enigtron · ₹149 per entry for Prompt & Play, BGES, and The Last Key (solo or 1–3 team members; max 3 events per student)
+Registration Fees: ₹199 for Enigtron & Prompt & Play · ₹149 per entry for BGES and The Last Key (solo or 1–3 team members; max 3 events per student)
 Eligibility: Open to Bachelor's and Master's students across colleges in Mumbai and Maharashtra. Valid Student/College ID card mandatory.
 
 ## Official Competitions
 - Enigtron (10:00 AM – 01:00 PM · 180 Minutes / 3 Hours · Solo or 1–3 members · ₹199 entry · ₹8,000 Prize Pool): https://www.enigmaudcs.in/events/enigtron
-- Prompt & Play (01:15 – 04:15 PM · 2½ Hours AI Vibe Coding · Solo or 1–3 members · ₹149 entry · ₹6,000 Prize Pool): https://www.enigmaudcs.in/events/prompt-and-play
+- Prompt & Play (01:15 – 04:15 PM · 2½ Hours AI Vibe Coding · Solo or 1–3 members · ₹199 entry · ₹6,000 Prize Pool): https://www.enigmaudcs.in/events/prompt-and-play
 - BGES — Battleground ENIGMA Series (02:15 – 04:00 PM · 2 Hours BGMI Tournament · Solo or Squad 1–4 members · ₹149 entry · ₹5,000 Prize Pool): https://www.enigmaudcs.in/events/bges
 - The Last Key (04:15 – 05:15 PM · 1.5 Hours Campus Treasure Hunt · Solo or 1–3 members · ₹149 entry · ₹6,000 Prize Pool): https://www.enigmaudcs.in/events/the-last-key
 
