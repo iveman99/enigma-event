@@ -16,10 +16,14 @@ export interface RegistrationDraft {
   members: RegistrationDraftMember[];
   iglNameInput: string | null;
   iglContactInput: string | null;
+  iglEmailInput: string | null;
   iglGameId: string;
   player2Name: string;
+  player2Email: string;
   player3Name: string;
+  player3Email: string;
   player4Name: string;
+  player4Email: string;
   confirmed: boolean;
   paid: boolean;
   receipt: string;
@@ -100,10 +104,14 @@ export function readRegistrationDraft(
         : [],
       iglNameInput: typeof parsed.iglNameInput === "string" ? parsed.iglNameInput : null,
       iglContactInput: typeof parsed.iglContactInput === "string" ? parsed.iglContactInput : null,
+      iglEmailInput: typeof parsed.iglEmailInput === "string" ? parsed.iglEmailInput : null,
       iglGameId: typeof parsed.iglGameId === "string" ? parsed.iglGameId : "",
       player2Name: typeof parsed.player2Name === "string" ? parsed.player2Name : "",
+      player2Email: typeof parsed.player2Email === "string" ? parsed.player2Email : "",
       player3Name: typeof parsed.player3Name === "string" ? parsed.player3Name : "",
+      player3Email: typeof parsed.player3Email === "string" ? parsed.player3Email : "",
       player4Name: typeof parsed.player4Name === "string" ? parsed.player4Name : "",
+      player4Email: typeof parsed.player4Email === "string" ? parsed.player4Email : "",
       confirmed,
       paid: confirmed && parsed.paid === true,
       receipt: typeof parsed.receipt === "string" ? parsed.receipt : "",
@@ -132,10 +140,14 @@ export function writeRegistrationDraft(
     draft.members.length > 0 ||
     draft.iglNameInput !== null ||
     draft.iglContactInput !== null ||
+    draft.iglEmailInput !== null ||
     Boolean(draft.iglGameId.trim()) ||
     Boolean(draft.player2Name.trim()) ||
+    Boolean(draft.player2Email.trim()) ||
     Boolean(draft.player3Name.trim()) ||
+    Boolean(draft.player3Email.trim()) ||
     Boolean(draft.player4Name.trim()) ||
+    Boolean(draft.player4Email.trim()) ||
     draft.confirmed ||
     Boolean(draft.receipt) ||
     Boolean(draft.reference.trim()) ||

@@ -222,6 +222,7 @@ export default function OrganiserDashboard() {
   const [editMembers, setEditMembers] = useState<MemberDraft[]>([]);
   const [editIglName, setEditIglName] = useState("");
   const [editIglContact, setEditIglContact] = useState("");
+  const [editIglEmail, setEditIglEmail] = useState("");
   const [editIglGameId, setEditIglGameId] = useState("");
   const [autoLoadDocs, setAutoLoadDocs] = useState(true);
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -388,12 +389,14 @@ export default function OrganiserDashboard() {
       const targetDetails = (target?.details || {}) as {
         iglName?: string;
         iglContact?: string;
+        iglEmail?: string;
         iglGameId?: string;
       };
       setNote("");
       setEditTeam(target?.team_name || "");
       setEditIglName(targetDetails.iglName || target?.participant.name || "");
       setEditIglContact(targetDetails.iglContact || target?.participant.phone || "");
+      setEditIglEmail(targetDetails.iglEmail || target?.participant.email || "");
       setEditIglGameId(targetDetails.iglGameId || "");
       setEditMembers(
         (target?.members || []).map((m) => ({
@@ -426,6 +429,7 @@ export default function OrganiserDashboard() {
       const nextDetails = (selected?.details || {}) as {
         iglName?: string;
         iglContact?: string;
+        iglEmail?: string;
         iglGameId?: string;
       };
       setChecked(false);
@@ -434,6 +438,7 @@ export default function OrganiserDashboard() {
       setEditTeam(selected?.team_name || "");
       setEditIglName(nextDetails.iglName || selected?.participant.name || "");
       setEditIglContact(nextDetails.iglContact || selected?.participant.phone || "");
+      setEditIglEmail(nextDetails.iglEmail || selected?.participant.email || "");
       setEditIglGameId(nextDetails.iglGameId || "");
       setEditMembers(
         (selected?.members || []).map((m) => ({
@@ -540,8 +545,8 @@ export default function OrganiserDashboard() {
       )
         return false;
       if (needle) {
-        const d = (r.details || {}) as { iglName?: string; iglContact?: string; iglGameId?: string };
-        const hay = `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${d.iglName || ""} ${d.iglContact || ""} ${d.iglGameId || ""} ${r.members.map((m) => `${m.name} ${m.email || ""}`).join(" ")}`.toLowerCase();
+        const d = (r.details || {}) as { iglName?: string; iglContact?: string; iglEmail?: string; iglGameId?: string };
+        const hay = `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${d.iglName || ""} ${d.iglContact || ""} ${d.iglEmail || ""} ${d.iglGameId || ""} ${r.members.map((m) => `${m.name} ${m.email || ""}`).join(" ")}`.toLowerCase();
         if (!hay.includes(needle)) return false;
       }
       return true;
@@ -655,8 +660,8 @@ export default function OrganiserDashboard() {
     if (q.length < 2) return null;
     const regMatches = registrations
       .filter((r) => {
-        const d = (r.details || {}) as { iglName?: string; iglContact?: string; iglGameId?: string };
-        return `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${r.ticket_code || ""} ${d.iglName || ""} ${d.iglContact || ""} ${d.iglGameId || ""} ${r.members
+        const d = (r.details || {}) as { iglName?: string; iglContact?: string; iglEmail?: string; iglGameId?: string };
+        return `${r.participant.name} ${r.participant.email} ${r.participant.college} ${r.team_name} ${r.transaction_reference} ${r.ticket_code || ""} ${d.iglName || ""} ${d.iglContact || ""} ${d.iglEmail || ""} ${d.iglGameId || ""} ${r.members
           .map((m) => `${m.name} ${m.email || ""} ${m.college || ""}`)
           .join(" ")}`
           .toLowerCase()
@@ -1704,6 +1709,7 @@ export default function OrganiserDashboard() {
                               const bges = (selected.details || {}) as {
                                 iglName?: string;
                                 iglContact?: string;
+                                iglEmail?: string;
                                 iglGameId?: string;
                               };
                               const fields: Record<string, string> = {
@@ -1717,6 +1723,7 @@ export default function OrganiserDashboard() {
                                   ? {
                                       "IGL Name": bges.iglName || "—",
                                       "IGL Contact": bges.iglContact || "—",
+                                      "IGL Email": bges.iglEmail || selected.participant.email || "—",
                                       "IGL Game ID": bges.iglGameId || "—",
                                     }
                                   : {}),
@@ -1904,6 +1911,16 @@ export default function OrganiserDashboard() {
                                         />
                                       </label>
                                       <label className="block text-xs text-slate-300">
+                                        IGL Email *
+                                        <input
+                                          type="email"
+                                          className={inputClass + " mt-1.5"}
+                                          value={editIglEmail}
+                                          maxLength={254}
+                                          onChange={(e) => setEditIglEmail(e.target.value)}
+                                        />
+                                      </label>
+                                      <label className="block text-xs text-slate-300 sm:col-span-2">
                                         IGL Game ID *
                                         <input
                                           className={inputClass + " mt-1.5 font-mono"}
@@ -1913,30 +1930,55 @@ export default function OrganiserDashboard() {
                                         />
                                       </label>
                                     </div>
-                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                    <div className="space-y-2">
                                       {[0, 1, 2].map((idx) => (
-                                        <label key={idx} className="block text-xs text-slate-300">
-                                          Player {idx + 2} Name
-                                          <input
-                                            className={inputClass + " mt-1"}
-                                            placeholder="Optional"
-                                            value={editMembers[idx]?.name || ""}
-                                            maxLength={160}
-                                            onChange={(e) => {
-                                              const val = e.target.value;
-                                              setEditMembers((prev) => {
-                                                const copy = [0, 1, 2].map((i) => ({
-                                                  name: prev[i]?.name || "",
-                                                  email: "",
-                                                  phone: "",
-                                                  college: "",
-                                                }));
-                                                copy[idx].name = val;
-                                                return copy;
-                                              });
-                                            }}
-                                          />
-                                        </label>
+                                        <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                          <label className="block text-xs text-slate-300">
+                                            Player {idx + 2} Name
+                                            <input
+                                              className={inputClass + " mt-1"}
+                                              placeholder="Optional"
+                                              value={editMembers[idx]?.name || ""}
+                                              maxLength={160}
+                                              onChange={(e) => {
+                                                const val = e.target.value;
+                                                setEditMembers((prev) => {
+                                                  const copy = [0, 1, 2].map((i) => ({
+                                                    name: prev[i]?.name || "",
+                                                    email: prev[i]?.email || "",
+                                                    phone: "",
+                                                    college: "",
+                                                  }));
+                                                  copy[idx].name = val;
+                                                  return copy;
+                                                });
+                                              }}
+                                            />
+                                          </label>
+                                          <label className="block text-xs text-slate-300">
+                                            Player {idx + 2} Email
+                                            <input
+                                              type="email"
+                                              className={inputClass + " mt-1"}
+                                              placeholder="Optional"
+                                              value={editMembers[idx]?.email || ""}
+                                              maxLength={254}
+                                              onChange={(e) => {
+                                                const val = e.target.value;
+                                                setEditMembers((prev) => {
+                                                  const copy = [0, 1, 2].map((i) => ({
+                                                    name: prev[i]?.name || "",
+                                                    email: prev[i]?.email || "",
+                                                    phone: "",
+                                                    college: "",
+                                                  }));
+                                                  copy[idx].email = val;
+                                                  return copy;
+                                                });
+                                              }}
+                                            />
+                                          </label>
+                                        </div>
                                       ))}
                                     </div>
                                   </div>
@@ -2081,6 +2123,7 @@ export default function OrganiserDashboard() {
                                         ? editTeam.trim().length < 2 ||
                                           editIglName.trim().length < 2 ||
                                           editIglContact.trim().length < 6 ||
+                                          !editIglEmail.includes("@") ||
                                           editIglGameId.trim().length < 2
                                         : editMembers.length > 0 && editTeam.trim().length < 2)
                                     }
@@ -2088,9 +2131,13 @@ export default function OrganiserDashboard() {
                                       void work(async () => {
                                         if (selected.event_id === "fifa-addicts") {
                                           const cleanedSquad = editMembers
-                                            .map((m) => m.name.trim())
-                                            .filter(Boolean)
-                                            .map((name) => ({ name, email: "", phone: "", college: "" }));
+                                            .filter((m) => Boolean(m.name.trim() || m.email.trim()))
+                                            .map((m) => ({
+                                              name: m.name.trim(),
+                                              email: m.email.trim().toLowerCase(),
+                                              phone: "",
+                                              college: "",
+                                            }));
                                           await action({
                                             action: "updateMembers",
                                             id: selected.id,
@@ -2100,6 +2147,7 @@ export default function OrganiserDashboard() {
                                             bgesDetails: {
                                               iglName: editIglName.trim(),
                                               iglContact: editIglContact.trim(),
+                                              iglEmail: editIglEmail.trim().toLowerCase(),
                                               iglGameId: editIglGameId.trim(),
                                             },
                                             note,

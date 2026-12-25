@@ -156,4 +156,47 @@ describe("Brevo registration emails", () => {
     expect(r2).toEqual({ sentCount: 1, failedCount: 1, skipped: false });
     errorSpy.mockRestore();
   });
+
+  it("emails PNG gate passes to every BGES squad player (leader/IGL + players 2-4)", async () => {
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ messageId: "msg-bges" }), { status: 201 }))
+    );
+
+    const bgesReg: EmailRegistrationRecord = {
+      id: "reg-bges-1",
+      event_id: "fifa-addicts",
+      event_title: "Battleground ENIGMA Series",
+      team_name: "Team Phantom",
+      amount: 149,
+      transaction_reference: "432198765432",
+      details: {
+        iglName: "Aryan Palekar",
+        iglContact: "+918928221297",
+        iglEmail: "aryan@example.com",
+        iglGameId: "5123456789",
+      },
+      participant: {
+        name: "Aryan Palekar",
+        email: "aryan@example.com",
+        phone: "+918928221297",
+        college: "UDCS",
+        course: "MSc CS",
+      },
+      members: [
+        { name: "Vikram", email: "vikram@example.com" },
+        { name: "Karan", email: "karan@example.com" },
+      ],
+    };
+
+    const res = await sendRegistrationApprovedEmail(bgesReg, {
+      allApprovedRegistrations: [bgesReg],
+      passTokensByEmail: {
+        "aryan@example.com": LEADER_TOKEN,
+        "vikram@example.com": MATE_TOKEN,
+        "karan@example.com": "33333333-3333-4333-8333-333333333333",
+      },
+    });
+    expect(res).toEqual({ sentCount: 3, failedCount: 0, skipped: false });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });

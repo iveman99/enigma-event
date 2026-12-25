@@ -9,7 +9,7 @@ import { sendRegistrationApprovedEmail, type EmailRegistrationRecord } from "@/l
 const memberEditSchema = z
   .object({
     name: z.string().trim().min(2).max(160),
-    email: z.union([z.literal(""), z.email().max(254).transform((v) => v.toLowerCase())]).optional().default(""),
+    email: z.email().max(254).transform((v) => v.toLowerCase()),
     phone: z.union([z.literal(""), phoneSchema]).optional().default(""),
     college: z.string().trim().max(200).optional().default(""),
   })
@@ -151,6 +151,7 @@ export async function POST(request: Request) {
             new Set(
               [
                 data.participant?.email,
+                data.event_id === "fifa-addicts" ? (data.details as { iglEmail?: string } | null)?.iglEmail : undefined,
                 ...((data.members as Array<{ email?: string }> | null) || []).map((m) => m.email),
               ]
                 .map((e) => e?.trim().toLowerCase())

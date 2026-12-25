@@ -70,10 +70,16 @@ function RegistrationFlow({
   const [iglContactInput, setIglContactInput] = useState<string | null>(
     () => initialDraft?.iglContactInput ?? null
   );
+  const [iglEmailInput, setIglEmailInput] = useState<string | null>(
+    () => initialDraft?.iglEmailInput ?? null
+  );
   const [iglGameId, setIglGameId] = useState(() => initialDraft?.iglGameId ?? "");
   const [player2Name, setPlayer2Name] = useState(() => initialDraft?.player2Name ?? "");
+  const [player2Email, setPlayer2Email] = useState(() => initialDraft?.player2Email ?? "");
   const [player3Name, setPlayer3Name] = useState(() => initialDraft?.player3Name ?? "");
+  const [player3Email, setPlayer3Email] = useState(() => initialDraft?.player3Email ?? "");
   const [player4Name, setPlayer4Name] = useState(() => initialDraft?.player4Name ?? "");
+  const [player4Email, setPlayer4Email] = useState(() => initialDraft?.player4Email ?? "");
   const [confirmed, setConfirmed] = useState(() => initialDraft?.confirmed ?? false);
   const [paid, setPaid] = useState(() => initialDraft?.paid ?? false);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -89,14 +95,18 @@ function RegistrationFlow({
   const isBges = eventId === "fifa-addicts";
   const iglName = iglNameInput ?? user?.name ?? "";
   const iglContact = iglContactInput ?? user?.phone ?? "";
+  const iglEmail = iglEmailInput ?? user?.email ?? "";
   const existing = myRegistrations.find((r) => r.event_id === eventId);
   const conflict = registrationConflict(eventId, myRegistrations);
   const prefilledIdRef = useRef<string | null>(initialDraft ? (initialDraft.entryId ?? "__draft__") : null);
   const ready = Boolean(user?.isRegistrationReady);
-  const bgesPlayers = [player2Name, player3Name, player4Name]
-    .map((n) => n.trim())
-    .filter(Boolean)
-    .map((name) => ({ name, email: "", phone: "", college: "" }));
+  const bgesPlayers = [
+    { name: player2Name.trim(), email: player2Email.trim().toLowerCase() },
+    { name: player3Name.trim(), email: player3Email.trim().toLowerCase() },
+    { name: player4Name.trim(), email: player4Email.trim().toLowerCase() },
+  ]
+    .filter((p) => Boolean(p.name || p.email))
+    .map((p) => ({ name: p.name, email: p.email, phone: "", college: "" }));
   const activeMembers = isBges ? bgesPlayers : members;
   const amount = entryFee(activeMembers.length + 1, eventId);
 
@@ -106,10 +116,14 @@ function RegistrationFlow({
     setMembers(draft.members);
     setIglNameInput(draft.iglNameInput);
     setIglContactInput(draft.iglContactInput);
+    setIglEmailInput(draft.iglEmailInput);
     setIglGameId(draft.iglGameId);
     setPlayer2Name(draft.player2Name);
+    setPlayer2Email(draft.player2Email);
     setPlayer3Name(draft.player3Name);
+    setPlayer3Email(draft.player3Email);
     setPlayer4Name(draft.player4Name);
+    setPlayer4Email(draft.player4Email);
     setConfirmed(draft.confirmed);
     setPaid(draft.paid);
     setReceipt(draft.receipt);
@@ -121,6 +135,7 @@ function RegistrationFlow({
       const details = (entry.details || {}) as {
         iglName?: string;
         iglContact?: string;
+        iglEmail?: string;
         iglGameId?: string;
       };
       setStep(1);
@@ -137,10 +152,14 @@ function RegistrationFlow({
       );
       setIglNameInput(details.iglName ? String(details.iglName) : null);
       setIglContactInput(details.iglContact ? String(details.iglContact) : null);
+      setIglEmailInput(details.iglEmail ? String(details.iglEmail) : null);
       setIglGameId(details.iglGameId ? String(details.iglGameId) : "");
       setPlayer2Name(entry.members?.[0]?.name || "");
+      setPlayer2Email(entry.members?.[0]?.email || "");
       setPlayer3Name(entry.members?.[1]?.name || "");
+      setPlayer3Email(entry.members?.[1]?.email || "");
       setPlayer4Name(entry.members?.[2]?.name || "");
+      setPlayer4Email(entry.members?.[2]?.email || "");
       setReceipt(entry.status === "rejected" ? entry.receipt_path || "" : "");
       setReference(entry.status === "rejected" ? entry.transaction_reference || "" : "");
       setPaid(false);
@@ -151,10 +170,14 @@ function RegistrationFlow({
       setTeamName("");
       setIglNameInput(null);
       setIglContactInput(null);
+      setIglEmailInput(null);
       setIglGameId("");
       setPlayer2Name("");
+      setPlayer2Email("");
       setPlayer3Name("");
+      setPlayer3Email("");
       setPlayer4Name("");
+      setPlayer4Email("");
       setPaid(false);
       setReceipt("");
       setReference("");
@@ -192,10 +215,14 @@ function RegistrationFlow({
       members,
       iglNameInput,
       iglContactInput,
+      iglEmailInput,
       iglGameId,
       player2Name,
+      player2Email,
       player3Name,
+      player3Email,
       player4Name,
+      player4Email,
       confirmed,
       paid,
       receipt,
@@ -212,10 +239,14 @@ function RegistrationFlow({
     members,
     iglNameInput,
     iglContactInput,
+    iglEmailInput,
     iglGameId,
     player2Name,
+    player2Email,
     player3Name,
+    player3Email,
     player4Name,
+    player4Email,
     confirmed,
     paid,
     receipt,
@@ -291,14 +322,16 @@ function RegistrationFlow({
       return false;
     }
     if (isBges) {
-      const invalidSlot = [
-        { label: "Player 2 Name", value: player2Name.trim() },
-        { label: "Player 3 Name", value: player3Name.trim() },
-        { label: "Player 4 Name", value: player4Name.trim() },
-      ].find((slot) => slot.value.length > 0 && slot.value.length < 2);
-      if (invalidSlot) {
-        setError(`${invalidSlot.label} must be at least 2 characters (or leave it blank).`);
-        return false;
+      const slots = [
+        { label: "Player 2", name: player2Name.trim(), email: player2Email.trim() },
+        { label: "Player 3", name: player3Name.trim(), email: player3Email.trim() },
+        { label: "Player 4", name: player4Name.trim(), email: player4Email.trim() },
+      ];
+      for (const slot of slots) {
+        if ((slot.name || slot.email) && (!slot.name || !slot.email)) {
+          setError(`${slot.label}: enter both Name and Email (or leave both blank).`);
+          return false;
+        }
       }
     }
     const parsed = registrationSchema.safeParse({
@@ -310,12 +343,13 @@ function RegistrationFlow({
             bgesDetails: {
               iglName,
               iglContact,
+              iglEmail,
               iglGameId,
             },
           }
         : {}),
       receiptPath: "",
-      transactionReference: "123456",
+      transactionReference: "123456789012",
       profileConfirmed: confirmed,
     });
     if (!parsed.success) {
@@ -326,10 +360,7 @@ function RegistrationFlow({
       );
       return false;
     }
-    if (
-      !isBges &&
-      members.some((m) => m.email.toLowerCase() === user?.email.toLowerCase())
-    ) {
+    if (activeMembers.some((m) => m.email.toLowerCase() === user?.email.toLowerCase())) {
       setError("You are already included as leader. Add only your teammates.");
       return false;
     }
@@ -339,8 +370,9 @@ function RegistrationFlow({
 
   const submit = async () => {
     if (busy || uploading) return;
-    if (!receipt || !reference.trim()) {
-      setError("Upload your screenshot and enter its transaction reference / UTR.");
+    const trimmedRef = reference.trim();
+    if (!receipt || !/^[0-9]{12}$/.test(trimmedRef)) {
+      setError("Upload your screenshot and enter the exact 12-digit UPI UTR.");
       return;
     }
     setBusy(true);
@@ -358,12 +390,13 @@ function RegistrationFlow({
                 bgesDetails: {
                   iglName,
                   iglContact,
+                  iglEmail,
                   iglGameId,
                 },
               }
             : {}),
           receiptPath: receipt,
-          transactionReference: reference,
+          transactionReference: trimmedRef,
           profileConfirmed: confirmed,
         }),
       });
@@ -637,7 +670,7 @@ function RegistrationFlow({
                         </div>
 
                         <p className="text-xs leading-relaxed text-slate-400">
-                          Fields marked <span className="text-amber-300">*</span> are compulsory. Add Player 2, 3, and 4 names if registering as a duo, trio, or full 4-player squad.
+                          Fields marked <span className="text-amber-300">*</span> are compulsory. Add Player 2, 3, and 4 with their email IDs so we can email everyone their confirmation and personal QR pass.
                         </p>
 
                         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -683,6 +716,21 @@ function RegistrationFlow({
 
                           <label className="block text-xs text-slate-300">
                             <span>
+                              IGL Email <span className="text-amber-300">*</span>
+                            </span>
+                            <input
+                              type="email"
+                              className={flowField + " mt-1.5"}
+                              placeholder="IGL email for gate pass"
+                              value={iglEmail}
+                              maxLength={254}
+                              required
+                              onChange={(e) => setIglEmailInput(e.target.value)}
+                            />
+                          </label>
+
+                          <label className="block text-xs text-slate-300 sm:col-span-2">
+                            <span>
                               IGL Game ID <span className="text-amber-300">*</span>
                             </span>
                             <input
@@ -697,40 +745,46 @@ function RegistrationFlow({
                         </div>
 
                         <div className="border-t border-white/10 pt-4 space-y-3">
-                          <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
-                            Optional Squad Members (Solo / Duo / Trio / Squad)
-                          </span>
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                            <label className="block text-xs text-slate-300">
-                              <span>Player 2 Name</span>
-                              <input
-                                className={flowField + " mt-1.5"}
-                                placeholder="Optional"
-                                value={player2Name}
-                                maxLength={160}
-                                onChange={(e) => setPlayer2Name(e.target.value)}
-                              />
-                            </label>
-                            <label className="block text-xs text-slate-300">
-                              <span>Player 3 Name</span>
-                              <input
-                                className={flowField + " mt-1.5"}
-                                placeholder="Optional"
-                                value={player3Name}
-                                maxLength={160}
-                                onChange={(e) => setPlayer3Name(e.target.value)}
-                              />
-                            </label>
-                            <label className="block text-xs text-slate-300">
-                              <span>Player 4 Name</span>
-                              <input
-                                className={flowField + " mt-1.5"}
-                                placeholder="Optional"
-                                value={player4Name}
-                                maxLength={160}
-                                onChange={(e) => setPlayer4Name(e.target.value)}
-                              />
-                            </label>
+                          <div>
+                            <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                              Optional Squad Members (Solo / Duo / Trio / Squad)
+                            </span>
+                            <p className="mt-1 text-[11px] text-slate-500">
+                              Fill both Name and Email for each added teammate to shoot their QR pass email.
+                            </p>
+                          </div>
+                          <div className="space-y-3">
+                            {[
+                              { label: "Player 2", name: player2Name, setName: setPlayer2Name, email: player2Email, setEmail: setPlayer2Email },
+                              { label: "Player 3", name: player3Name, setName: setPlayer3Name, email: player3Email, setEmail: setPlayer3Email },
+                              { label: "Player 4", name: player4Name, setName: setPlayer4Name, email: player4Email, setEmail: setPlayer4Email },
+                            ].map((slot) => (
+                              <div key={slot.label} className="grid grid-cols-1 gap-2.5 rounded-xl border border-white/10 bg-[#070f1d] p-3 sm:grid-cols-2">
+                                <label className="block text-xs text-slate-300">
+                                  <span>{slot.label} Name</span>
+                                  <input
+                                    className={flowField + " mt-1"}
+                                    placeholder="Optional"
+                                    value={slot.name}
+                                    maxLength={160}
+                                    onChange={(e) => slot.setName(e.target.value)}
+                                  />
+                                </label>
+                                <label className="block text-xs text-slate-300">
+                                  <span>
+                                    {slot.label} Email {slot.name.trim() && <span className="text-amber-300">*</span>}
+                                  </span>
+                                  <input
+                                    type="email"
+                                    className={flowField + " mt-1"}
+                                    placeholder="Optional (required if playing)"
+                                    value={slot.email}
+                                    maxLength={254}
+                                    onChange={(e) => slot.setEmail(e.target.value)}
+                                  />
+                                </label>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -1038,16 +1092,22 @@ function RegistrationFlow({
                 />
 
                 <label className="block text-xs text-slate-300">
-                  <span>Transaction reference / UTR (numeric digits)</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span>UPI UTR / Transaction Reference (12 digits)</span>
+                    <span className={`font-mono text-[11px] ${reference.length === 12 ? "text-emerald-300" : "text-slate-400"}`}>
+                      {reference.length}/12 digits
+                    </span>
+                  </div>
                   <input
                     className={flowField + " mt-1.5 font-mono tracking-wider"}
                     type="text"
                     inputMode="numeric"
-                    pattern="[0-9]{6,50}"
+                    pattern="[0-9]{12}"
                     autoComplete="off"
-                    maxLength={50}
+                    minLength={12}
+                    maxLength={12}
                     value={reference}
-                    onChange={(e) => setReference(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) => setReference(e.target.value.replace(/\D/g, "").slice(0, 12))}
                     placeholder="e.g. 432198765432"
                   />
                 </label>
@@ -1077,7 +1137,7 @@ function RegistrationFlow({
                 <button
                   type="button"
                   className={flowButton + " w-full"}
-                  disabled={busy || uploading || !receipt || !reference.trim()}
+                  disabled={busy || uploading || !receipt || !/^[0-9]{12}$/.test(reference.trim())}
                   onClick={() => void submit()}
                 >
                   <span>

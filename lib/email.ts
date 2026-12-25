@@ -23,7 +23,7 @@ export interface EmailRegistrationRecord {
   event_title?: string | null;
   team_name?: string | null;
   members?: Array<{ name?: string; email?: string; phone?: string; college?: string }> | null;
-  details?: { iglName?: string; iglContact?: string; iglGameId?: string } | null;
+  details?: { iglName?: string; iglContact?: string; iglEmail?: string; iglGameId?: string } | null;
   participant?: { name?: string; email?: string; phone?: string; college?: string; course?: string } | null;
   amount?: number | null;
   ticket_code?: string | null;
@@ -99,6 +99,7 @@ function collectApprovedEventsForEmail(
   for (const row of rows) {
     const emails = [
       row.participant?.email?.trim().toLowerCase(),
+      row.event_id === "fifa-addicts" ? row.details?.iglEmail?.trim().toLowerCase() : undefined,
       ...(row.members || []).map((m) => m.email?.trim().toLowerCase()),
     ];
     if (!emails.includes(normalizedTarget)) continue;
@@ -347,6 +348,14 @@ export async function sendRegistrationApprovedEmail(
   const leaderName = registration.participant?.name?.trim() || "Participant";
   if (leaderEmail) {
     recipients.set(leaderEmail, { name: leaderName, isLeader: true });
+  }
+  const iglEmail =
+    registration.event_id === "fifa-addicts" ? registration.details?.iglEmail?.trim().toLowerCase() : "";
+  if (iglEmail && !recipients.has(iglEmail)) {
+    recipients.set(iglEmail, {
+      name: registration.details?.iglName?.trim() || "In-Game Leader",
+      isLeader: false,
+    });
   }
   for (const member of registration.members || []) {
     const email = member.email?.trim().toLowerCase();

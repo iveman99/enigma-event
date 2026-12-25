@@ -186,10 +186,14 @@ const BGES_SHEET_HEADERS = [
   "Team Name",
   "IGL Name",
   "IGL Contact",
+  "IGL Email",
   "IGL Game ID",
   "Player 2 Name",
+  "Player 2 Email",
   "Player 3 Name",
+  "Player 3 Email",
   "Player 4 Name",
+  "Player 4 Email",
   "Squad Size",
   "Leader Name",
   "Leader Email",
@@ -228,23 +232,28 @@ function buildBgesSheetBodyRows(
     const details = (entry.details || {}) as {
       iglName?: string;
       iglContact?: string;
+      iglEmail?: string;
       iglGameId?: string;
     };
     const emailKey = (entry.participant.email || "").trim().toLowerCase();
     const pass = emailKey ? attendeeMap.get(emailKey) : undefined;
-    const p2 = entry.members?.[0]?.name || "";
-    const p3 = entry.members?.[1]?.name || "";
-    const p4 = entry.members?.[2]?.name || "";
+    const p2 = entry.members?.[0];
+    const p3 = entry.members?.[1];
+    const p4 = entry.members?.[2];
     return [
       idx + 1,
       title,
       entry.team_name || "Solo Squad",
       details.iglName || entry.participant.name || "",
       details.iglContact || entry.participant.phone || "",
+      details.iglEmail || entry.participant.email || "",
       details.iglGameId || "",
-      p2,
-      p3,
-      p4,
+      p2?.name || "",
+      p2?.email || "",
+      p3?.name || "",
+      p3?.email || "",
+      p4?.name || "",
+      p4?.email || "",
       1 + (entry.members?.length || 0),
       entry.participant.name || "",
       entry.participant.email || "",

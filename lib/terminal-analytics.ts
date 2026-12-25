@@ -200,7 +200,8 @@ export function computeTeammateClashMap(
   const byEventAndEmail = new Map<string, Set<string>>();
   for (const r of registrations) {
     if (r.status === "archived" || r.status === "rejected") continue;
-    const emails = [r.participant?.email, ...(r.members || []).map((m) => m.email)]
+    const iglEmail = r.event_id === "fifa-addicts" ? (r.details as { iglEmail?: string } | null)?.iglEmail : undefined;
+    const emails = [r.participant?.email, iglEmail, ...(r.members || []).map((m) => m.email)]
       .map((e) => (e || "").trim().toLowerCase())
       .filter(Boolean);
     for (const email of new Set(emails)) {
@@ -217,7 +218,8 @@ export function computeTeammateClashMap(
   const clashes = new Map<string, string[]>();
   for (const r of registrations) {
     if (r.status === "archived" || r.status === "rejected") continue;
-    const emails = [r.participant?.email, ...(r.members || []).map((m) => m.email)]
+    const iglEmail = r.event_id === "fifa-addicts" ? (r.details as { iglEmail?: string } | null)?.iglEmail : undefined;
+    const emails = [r.participant?.email, iglEmail, ...(r.members || []).map((m) => m.email)]
       .map((e) => (e || "").trim().toLowerCase())
       .filter(Boolean);
     const hits: string[] = [];

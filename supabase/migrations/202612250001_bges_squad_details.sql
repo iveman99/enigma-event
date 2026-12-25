@@ -1,12 +1,65 @@
 -- Apply after 202612210002_enforce_3_event_limit_and_overlap.sql.
--- Adds BGES squad details (Team Name, IGL Name, IGL Contact, IGL Game ID, optional Players 2-4)
--- while preserving existing 3-event cap and afternoon overlap enforcement.
+-- Adds BGES squad details (Team Name, IGL Name, IGL Contact, IGL Email, IGL Game ID,
+-- optional Players 2-4 with Name + Email for pass issuance) and enforces strict 12-digit UPI UTRs.
 begin;
 
 alter table public.event_registrations
   add column if not exists details jsonb not null default '{}'::jsonb;
 
+create or replace function public.ensure_festival_passes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  person jsonb;
+  person_email text;
+  igl_email text;
+begin
+  if new.status <> 'approved' then
+    return new;
+  end if;
+
+  for person in select value from jsonb_array_elements(jsonb_build_array(new.participant) || new.members)
+  loop
+    person_email := lower(trim(coalesce(person->>'email', '')));
+    if person_email <> '' then
+      insert into public.festival_passes(email, display_name, phone)
+      values(
+        person_email,
+        left(coalesce(person->>'name', ''), 160),
+        left(coalesce(person->>'phone', ''), 30)
+      )
+      on conflict(email) do update set
+        display_name = case when public.festival_passes.display_name = '' then excluded.display_name else public.festival_passes.display_name end,
+        phone = case when public.festival_passes.phone = '' then excluded.phone else public.festival_passes.phone end,
+        updated_at = now();
+    end if;
+  end loop;
+
+  if new.event_id = 'fifa-addicts' then
+    igl_email := lower(trim(coalesce(new.details->>'iglEmail', '')));
+    if igl_email <> '' then
+      insert into public.festival_passes(email, display_name, phone)
+      values(
+        igl_email,
+        left(coalesce(new.details->>'iglName', ''), 160),
+        left(coalesce(new.details->>'iglContact', ''), 30)
+      )
+      on conflict(email) do update set
+        display_name = case when public.festival_passes.display_name = '' then excluded.display_name else public.festival_passes.display_name end,
+        phone = case when public.festival_passes.phone = '' then excluded.phone else public.festival_passes.phone end,
+        updated_at = now();
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
 drop function if exists public.submit_event_registration(uuid, text, text, jsonb, text, text);
+drop function if exists public.submit_event_registration(uuid, text, text, jsonb, text, text, jsonb);
 
 create or replace function public.submit_event_registration(
   p_actor uuid,
@@ -32,6 +85,8 @@ declare
   team_size integer;
   active_other_count integer;
   clean_details jsonb := '{}'::jsonb;
+  clean_igl_email text;
+  member_item jsonb;
 begin
   select * into p from public.profiles where id = p_actor for share;
   select email into participant_email from auth.users where id = p_actor and email_confirmed_at is not null;
@@ -42,6 +97,10 @@ begin
   select * into settings from public.payment_settings where id = true for share;
   if not settings.enabled or not (p_event = any(settings.open_events)) then
     raise exception 'REGISTRATIONS_CLOSED';
+  end if;
+
+  if trim(coalesce(p_reference, '')) !~ '^[0-9]{12}$' then
+    raise exception 'INVALID_REFERENCE';
   end if;
 
   if jsonb_typeof(p_members) <> 'array' then
@@ -66,15 +125,27 @@ begin
   end if;
 
   if p_event = 'fifa-addicts' then
+    clean_igl_email := lower(trim(coalesce(p_details->>'iglEmail', participant_email)));
     if jsonb_typeof(coalesce(p_details, '{}'::jsonb)) <> 'object'
       or length(trim(coalesce(p_details->>'iglName', ''))) < 2
       or length(trim(coalesce(p_details->>'iglContact', ''))) < 6
+      or clean_igl_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
       or length(trim(coalesce(p_details->>'iglGameId', ''))) < 2 then
       raise exception 'INVALID_BGES_DETAILS';
     end if;
+
+    for member_item in select value from jsonb_array_elements(p_members)
+    loop
+      if length(trim(coalesce(member_item->>'name', ''))) < 2
+        or lower(trim(coalesce(member_item->>'email', ''))) !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+        raise exception 'INVALID_BGES_DETAILS';
+      end if;
+    end loop;
+
     clean_details := jsonb_build_object(
       'iglName', left(trim(p_details->>'iglName'), 160),
       'iglContact', left(trim(p_details->>'iglContact'), 30),
+      'iglEmail', left(clean_igl_email, 254),
       'iglGameId', left(trim(p_details->>'iglGameId'), 40)
     );
   end if;
@@ -140,7 +211,7 @@ begin
     ),
     p.id_card_path,
     p_receipt,
-    upper(trim(p_reference)),
+    trim(p_reference),
     case p_event when 'blind-dates' then 199 else 149 end
   )
   on conflict (user_id, event_id) do update set
@@ -167,7 +238,7 @@ begin
     result.id,
     p_actor,
     case when existing.id is null then 'submitted' else 'resubmitted' end,
-    jsonb_build_object('receipt_path', p_receipt, 'transaction_reference', upper(trim(p_reference)))
+    jsonb_build_object('receipt_path', p_receipt, 'transaction_reference', trim(p_reference))
   );
 
   return result;
@@ -241,6 +312,7 @@ revoke all on function public.manage_event_registration(uuid, uuid, integer, tex
 grant execute on function public.manage_event_registration(uuid, uuid, integer, text, text, text) to service_role;
 
 drop function if exists public.update_registration_members(uuid, uuid, integer, text, jsonb, text);
+drop function if exists public.update_registration_members(uuid, uuid, integer, text, jsonb, text, jsonb);
 
 create or replace function public.update_registration_members(
   p_actor uuid,
@@ -263,6 +335,7 @@ declare
   person_email text;
   is_allowed boolean := false;
   next_details jsonb;
+  next_igl_email text;
 begin
   if to_regprocedure('public.is_authorised_organiser(uuid)') is not null then
     execute 'select public.is_authorised_organiser($1)' into is_allowed using p_actor;
@@ -298,15 +371,18 @@ begin
 
   next_details := result.details;
   if result.event_id = 'fifa-addicts' and p_details is not null then
+    next_igl_email := lower(trim(coalesce(p_details->>'iglEmail', result.participant->>'email', '')));
     if jsonb_typeof(p_details) <> 'object'
       or length(trim(coalesce(p_details->>'iglName', ''))) < 2
       or length(trim(coalesce(p_details->>'iglContact', ''))) < 6
+      or next_igl_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'
       or length(trim(coalesce(p_details->>'iglGameId', ''))) < 2 then
       raise exception 'INVALID_MANAGEMENT';
     end if;
     next_details := jsonb_build_object(
       'iglName', left(trim(p_details->>'iglName'), 160),
       'iglContact', left(trim(p_details->>'iglContact'), 30),
+      'iglEmail', left(next_igl_email, 254),
       'iglGameId', left(trim(p_details->>'iglGameId'), 40)
     );
   end if;
@@ -323,7 +399,7 @@ begin
   if result.status = 'approved' then
     for person in select value from jsonb_array_elements(jsonb_build_array(result.participant) || result.members)
     loop
-      person_email := lower(trim(person->>'email'));
+      person_email := lower(trim(coalesce(person->>'email', '')));
       if person_email <> '' then
         insert into public.festival_passes(email, display_name, phone)
         values(person_email, left(coalesce(person->>'name', ''), 160), left(coalesce(person->>'phone', ''), 30))
@@ -333,6 +409,18 @@ begin
           updated_at = now();
       end if;
     end loop;
+
+    if result.event_id = 'fifa-addicts' then
+      next_igl_email := lower(trim(coalesce(result.details->>'iglEmail', '')));
+      if next_igl_email <> '' then
+        insert into public.festival_passes(email, display_name, phone)
+        values(next_igl_email, left(coalesce(result.details->>'iglName', ''), 160), left(coalesce(result.details->>'iglContact', ''), 30))
+        on conflict(email) do update set
+          display_name = case when coalesce(result.details->>'iglName', '') <> '' then left(result.details->>'iglName', 160) else public.festival_passes.display_name end,
+          phone = case when coalesce(result.details->>'iglContact', '') <> '' then left(result.details->>'iglContact', 30) else public.festival_passes.phone end,
+          updated_at = now();
+      end if;
+    end if;
   end if;
 
   insert into public.registration_audit(registration_id, actor_id, action, note, details)

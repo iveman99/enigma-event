@@ -41,6 +41,7 @@ export const bgesDetailsSchema = z
   .object({
     iglName: z.string().trim().min(2, "Enter the IGL Name.").max(160),
     iglContact: phoneSchema,
+    iglEmail: z.email("Enter a valid IGL Email.").max(254).transform((v) => v.toLowerCase()),
     iglGameId: z.string().trim().min(2, "Enter the IGL Game ID.").max(40),
   })
   .strict();
@@ -56,13 +57,19 @@ const standardMemberSchema = z
   })
   .strict();
 
+const bgesPlayerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Enter a valid player name (at least 2 characters).").max(160),
+    email: z.email("Enter a valid email address for every squad player.").max(254).transform((v) => v.toLowerCase()),
+    phone: z.union([z.literal(""), phoneSchema]).optional().default(""),
+    college: z.string().trim().max(200).optional().default(""),
+  })
+  .strict();
+
 const memberOrPlayerInputSchema = z
   .object({
     name: z.string().trim().min(2, "Enter a valid player name (at least 2 characters).").max(160),
-    email: z
-      .union([z.literal(""), z.email().max(254).transform((v) => v.toLowerCase())])
-      .optional()
-      .default(""),
+    email: z.email("Enter a valid email address.").max(254).transform((v) => v.toLowerCase()),
     phone: z.union([z.literal(""), phoneSchema]).optional().default(""),
     college: z.string().trim().max(200).optional().default(""),
   })
@@ -78,7 +85,7 @@ export const registrationSchema = z
     transactionReference: z
       .string()
       .trim()
-      .regex(/^[0-9]{6,50}$/, "Enter a numeric transaction reference / UTR (6–50 digits)."),
+      .regex(/^[0-9]{12}$/, "Enter the 12-digit UPI UTR / Transaction Reference number."),
     profileConfirmed: z.literal(true),
   })
   .strict()
@@ -99,12 +106,25 @@ export const registrationSchema = z
       if (!value.bgesDetails) {
         ctx.addIssue({
           code: "custom",
-          message: "Please enter IGL Name, IGL Contact, and IGL Game ID.",
+          message: "Please enter IGL Name, IGL Contact, IGL Email, and IGL Game ID.",
         });
       }
-      const nonEmptyEmails = value.members.map((m) => m.email).filter(Boolean);
-      if (new Set(nonEmptyEmails).size !== nonEmptyEmails.length) {
-        ctx.addIssue({ code: "custom", message: "Each teammate needs a different email." });
+      for (let i = 0; i < value.members.length; i++) {
+        const check = bgesPlayerSchema.safeParse(value.members[i]);
+        if (!check.success) {
+          ctx.addIssue({
+            code: "custom",
+            message: `Player ${i + 2}: ${check.error.issues[0]?.message || "Enter valid name and email."}`,
+          });
+          return;
+        }
+      }
+      const memberEmails = value.members.map((m) => m.email);
+      if (new Set(memberEmails).size !== memberEmails.length) {
+        ctx.addIssue({ code: "custom", message: "Each squad player needs a different email." });
+      }
+      if (value.bgesDetails && memberEmails.includes(value.bgesDetails.iglEmail)) {
+        ctx.addIssue({ code: "custom", message: "Squad player email cannot duplicate the IGL Email." });
       }
       return;
     }

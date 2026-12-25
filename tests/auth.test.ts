@@ -54,7 +54,7 @@ describe("signup validation", () => {
       teamName: "Cipher Crew",
       members: [{ name: "Teammate One", email: "mate@example.com", phone: "98765 43210", college: "UDCS" }],
       receiptPath: "",
-      transactionReference: "123456",
+      transactionReference: "123456789012",
       profileConfirmed: true,
     });
     expect(reg.members[0].phone).toBe("+919876543210");

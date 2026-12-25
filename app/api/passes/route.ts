@@ -5,7 +5,15 @@ import { eventTitle } from "@/lib/registration";
 import type { FestivalEvent, FestivalPass } from "@/lib/festival-pass";
 
 type Person = { name?: string; email?: string; phone?: string };
-type Registration = { user_id: string; event_id: string; event_title: string; team_name: string; participant: Person; members: Person[] };
+type Registration = {
+  user_id: string;
+  event_id: string;
+  event_title: string;
+  team_name: string;
+  participant: Person;
+  members: Person[];
+  details?: { iglName?: string; iglContact?: string; iglEmail?: string; iglGameId?: string } | null;
+};
 
 export async function GET() {
   return authRoute(async () => {
@@ -13,14 +21,20 @@ export async function GET() {
     const ownEmail = user.email!.toLowerCase();
     const service = serviceClient();
     const { data, error } = await service.from("event_registrations")
-      .select("user_id,event_id,event_title,team_name,participant,members")
+      .select("user_id,event_id,event_title,team_name,participant,members,details")
       .eq("status", "approved").limit(2000);
     if (error) throw new AuthHttpError(503, "Your passes couldn't be loaded.");
     const visible = new Map<string, { person: Person; events: FestivalEvent[] }>();
     for (const r of (data || []) as Registration[]) {
-      for (const person of [r.participant, ...(r.members || [])]) {
-        const email = person.email?.toLowerCase();
-        if (!email || (email !== ownEmail && r.user_id !== user.id)) continue;
+      const seenInReg = new Set<string>();
+      const people: Person[] = [r.participant, ...(r.members || [])];
+      if (r.event_id === "fifa-addicts" && r.details?.iglEmail) {
+        people.push({ name: r.details.iglName, email: r.details.iglEmail, phone: r.details.iglContact });
+      }
+      for (const person of people) {
+        const email = person.email?.trim().toLowerCase();
+        if (!email || seenInReg.has(email) || (email !== ownEmail && r.user_id !== user.id)) continue;
+        seenInReg.add(email);
         const entry = visible.get(email) || { person, events: [] };
         entry.events.push({ id: r.event_id, title: eventTitle(r.event_id, r.event_title), team: r.team_name });
         visible.set(email, entry);

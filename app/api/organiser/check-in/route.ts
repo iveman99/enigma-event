@@ -10,7 +10,16 @@ const inputSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reverse"), code: z.string().trim().max(100), reason: z.string().trim().min(5).max(500), fast: z.boolean().optional() }).strict(),
 ]);
 type Person = { name?: string; email?: string; phone?: string; college?: string; course?: string };
-type Registration = { event_id: string; event_title: string; team_name: string; participant: Person; members: Person[]; created_at?: string; updated_at?: string };
+type Registration = {
+  event_id: string;
+  event_title: string;
+  team_name: string;
+  participant: Person;
+  members: Person[];
+  details?: { iglName?: string; iglContact?: string; iglEmail?: string; iglGameId?: string } | null;
+  created_at?: string;
+  updated_at?: string;
+};
 
 function toTimestamp(value: string | null | undefined): number {
   if (!value) return 0;
@@ -20,10 +29,14 @@ function toTimestamp(value: string | null | undefined): number {
 
 async function eventList(service: ReturnType<typeof import("@/lib/registration-server").serviceClient>, email: string) {
   const { data, error } = await service.from("event_registrations")
-    .select("event_id,event_title,team_name,participant,members").eq("status", "approved").limit(2000);
+    .select("event_id,event_title,team_name,participant,members,details").eq("status", "approved").limit(2000);
   if (error) throw new AuthHttpError(503, "Approved events couldn't be loaded.");
-  return ((data || []) as Registration[]).filter(r => [r.participant, ...(r.members || [])]
-    .some(p => p.email?.toLowerCase() === email))
+  return ((data || []) as Registration[]).filter(r => [
+    r.participant,
+    ...(r.members || []),
+    ...(r.event_id === "fifa-addicts" && r.details?.iglEmail ? [{ email: r.details.iglEmail }] : []),
+  ]
+    .some(p => p.email?.trim().toLowerCase() === email))
     .map(r => ({ id: r.event_id, title: eventTitle(r.event_id, r.event_title), team: r.team_name }));
 }
 
@@ -35,7 +48,7 @@ export async function GET() {
       { data: registrations, error: registrationsError },
     ] = await Promise.all([
       service.from("festival_passes").select("email,token,display_name,phone,checked_in_at,created_at").order("created_at", { ascending: false }).limit(2000),
-      service.from("event_registrations").select("event_id,event_title,team_name,participant,members,created_at,updated_at").eq("status", "approved").order("updated_at", { ascending: false }).limit(2000),
+      service.from("event_registrations").select("event_id,event_title,team_name,participant,members,details,created_at,updated_at").eq("status", "approved").order("updated_at", { ascending: false }).limit(2000),
     ]);
     if (error) throw new AuthHttpError(503, "The attendance desk is being connected.");
     if (registrationsError) throw new AuthHttpError(503, "Approved events couldn't be loaded.");
@@ -58,6 +71,12 @@ export async function GET() {
         { person: r.participant || {}, role: "Leader" },
         ...(r.members || []).map((person) => ({ person, role: "Member" as const })),
       ];
+      if (r.event_id === "fifa-addicts" && r.details?.iglEmail) {
+        people.push({
+          person: { name: r.details.iglName, email: r.details.iglEmail, phone: r.details.iglContact },
+          role: "Member",
+        });
+      }
       for (const { person, role } of people) {
         const email = person.email?.trim().toLowerCase();
         if (!email) continue;
